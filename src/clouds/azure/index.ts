@@ -1,9 +1,90 @@
 import { link, node, plate, scene } from '../../engine/scene';
-import type { Cloud } from '../types';
+import { arrange } from '../catalog';
+import type { Cloud, Level } from '../types';
+import { catalog } from './catalog';
 import { build } from './lessons/build';
 import { grow } from './lessons/grow';
+import { builder } from './lessons/more-builder';
+import { expert } from './lessons/more-expert';
+import { pro } from './lessons/more-pro';
 import { start } from './lessons/start';
 import { commands, commandsNote, glossary, services } from './reference';
+
+const levels: Level[] = [
+  {
+    name: 'Beginner',
+    about: 'The words, the account, and your first app, file and database.',
+    slugs: [
+      'what-is-the-cloud',
+      'regions-and-zones',
+      'tools',
+      'resource-groups',
+      'entra-id',
+      'costs',
+      'virtual-machines',
+      'app-service',
+      'blob-storage',
+      'virtual-network',
+      'azure-sql',
+      'scaling',
+      'functions',
+      'monitor',
+    ],
+  },
+  {
+    name: 'Builder',
+    about: 'Everything a real web app needs, up to the first automatic release.',
+    slugs: [
+      'storage-types',
+      'front-door',
+      'cosmos-db',
+      'caching',
+      'containers',
+      'api-management',
+      'external-id',
+      'messaging',
+      'web-app',
+      'bicep',
+      'cicd',
+    ],
+  },
+  {
+    name: 'Professional',
+    about: 'Networks, governance and services under real load.',
+    slugs: [
+      'network-security',
+      'hybrid-network',
+      'conditional-access',
+      'governance',
+      'key-vault',
+      'sql-advanced',
+      'functions-advanced',
+      'workflows',
+      'event-driven',
+      'aks',
+      'tracing',
+      'operations',
+    ],
+  },
+  {
+    name: 'Expert',
+    about: 'Data at scale, AI, disasters, and thinking like an architect.',
+    slugs: [
+      'defender-sentinel',
+      'choose-database',
+      'streaming',
+      'data-lake',
+      'warehouse',
+      'machine-learning',
+      'ai-foundry',
+      'iot',
+      'global-apps',
+      'disaster-recovery',
+      'migration',
+      'well-architected',
+    ],
+  },
+];
 
 export const azure: Cloud = {
   id: 'azure',
@@ -13,7 +94,6 @@ export const azure: Cloud = {
   home: {
     headline: 'Azure, taken apart and explained',
     lead: 'Start from nothing. Each lesson builds one part of Azure in front of you, says what it is for, and shows what goes wrong without it.',
-    door: '18 lessons, from resource groups to a full web app',
     scene: scene(
       [
         plate('sub', -1, -1, 25, 19.6, 'Subscription', 'land'),
@@ -86,8 +166,9 @@ export const azure: Cloud = {
       all: 'web-app',
     },
   },
-  lessons: [...start, ...build, ...grow],
-  services,
+  levels,
+  lessons: arrange(levels, [...start, ...build, ...grow, ...builder, ...pro, ...expert]),
+  services: [...services, ...catalog],
   glossary,
   commands,
   commandsNote,
