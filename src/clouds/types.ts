@@ -11,6 +11,13 @@ export interface Service {
   lesson?: string;
 }
 
+/** A stage of the course. */
+export interface Level {
+  name: string;
+  about: string;
+  slugs: string[];
+}
+
 export type CloudId = 'aws' | 'azure';
 
 export interface Cloud {
@@ -21,13 +28,13 @@ export interface Cloud {
   home: {
     headline: string;
     lead: string;
-    /** One line for the front page. */
-    door: string;
     scene: SceneDef;
     flows: Flow[];
     /** Which lesson each building opens. */
     places: Record<string, string>;
   };
+  levels: Level[];
+  /** In teaching order. */
   lessons: Lesson[];
   services: Service[];
   glossary: { term: string; means: string }[];
