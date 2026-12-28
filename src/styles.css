@@ -1672,7 +1672,7 @@ h2:focus {
   transform: translate(7px, 6.5px);
 }
 [data-cloud='azure'] .sign text {
-  transform: translateX(4px);
+  transform: translateX(5px);
 }
 [data-cloud='azure'] .note path {
   stroke: var(--ink);
@@ -1681,4 +1681,28 @@ h2:focus {
 }
 [data-cloud='azure'] .note.bad path {
   stroke: var(--bad);
+}
+
+/* Too narrow for seven step names in a row: the panel shows the current one anyway. */
+.rail {
+  container-type: inline-size;
+}
+@container (max-width: 46rem) {
+  .rail a span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .rail li:last-child {
+    flex: none;
+  }
+  .rail a {
+    padding: 0.35rem 0;
+    margin: -0.35rem 0;
+  }
+  .rail i {
+    margin: 0;
+  }
 }
