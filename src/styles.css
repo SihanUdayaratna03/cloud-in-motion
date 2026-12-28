@@ -1213,7 +1213,7 @@ h2:focus {
   padding: 0.5rem 0;
   cursor: pointer;
 }
-.toggle.off {
+.toggle.is-off {
   opacity: 0.6;
   cursor: default;
 }
