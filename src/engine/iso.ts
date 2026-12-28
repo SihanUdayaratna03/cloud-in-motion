@@ -84,7 +84,7 @@ export interface Box {
 }
 
 /** Room a sign needs on screen, in CSS pixels. */
-export const signWidth = (text: string) => text.length * 6.7 + 22;
+export const signWidth = (text: string) => text.length * 6.8 + 28;
 
 export function boundsOf(def: SceneDef, ids: Iterable<string>, notes: Record<string, string> = {}, signScale = 1): Box | null {
   const set = new Set(ids);
@@ -165,7 +165,7 @@ export function layoutSigns(
     if (!text) continue;
     const [x, y] = noteAnchor(def, n);
     const w = (signWidth(text) / 2) * k;
-    place(`note-${n.id}`, (d) => ({ x0: x - w, x1: x + w, y0: y + d - 24 * k, y1: y + d + 4 * k }), [0, -8, -16, -24, -32, -42, -54, -68]);
+    place(`note-${n.id}`, (d) => ({ x0: x - w, x1: x + w, y0: y + d - 24 * k, y1: y + d + 4 * k }), [0, -8, -16, -24, -32, -42, -54, -68, -84, -100, -118]);
   }
   return out;
 }

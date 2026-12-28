@@ -586,7 +586,7 @@ export const start: Lesson[] = [
         node('pip', 'card', -3.4, 3.6, 'Public IP', 'network', 'tag'),
         node('web', 'server', 5, 3.6, 'Web VM', 'compute'),
         node('db', 'server', 15, 3.6, 'Data VM', 'database'),
-        node('nsg', 'card', 9.6, 8.8, 'NSG', 'security', 'list'),
+        node('nsg', 'card', 9.6, 11, 'NSG', 'security', 'list'),
         node('nat', 'block', -3.4, 9.4, 'NAT gateway', 'network', 'route'),
         node('pe', 'tile', 15, 9.4, 'Private endpoint', 'network', 'lock'),
         node('sql', 'db', 24.6, 9.4, 'Azure SQL', 'database'),
