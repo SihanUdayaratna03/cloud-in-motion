@@ -868,36 +868,7 @@ h2:focus {
   padding: clamp(3rem, 8vh, 6rem) clamp(1.25rem, 4vw, 4rem) 3rem;
 }
 .path h2 {
-  max-width: 22ch;
-  margin-bottom: 2.5rem;
   font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
-}
-.group {
-  display: grid;
-  grid-template-columns: 14rem 1fr;
-  gap: 1rem 2rem;
-  padding: 1.25rem 0;
-  border-top: 2px solid var(--ink);
-}
-.group h3 {
-  padding-top: 0.75rem;
-  font-size: 1.25rem;
-}
-.group li a {
-  display: grid;
-  grid-template-columns: 2.25rem 1fr auto 5.5rem;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 0.75rem;
-  border-radius: var(--r);
-  color: var(--ink);
-  text-decoration: none;
-}
-.group li + li {
-  border-top: 1px solid var(--line);
-}
-.group li a:hover {
-  background: var(--paper);
 }
 .num {
   color: var(--soft);
@@ -923,11 +894,6 @@ h2:focus {
 }
 .meter .full {
   background: var(--accent);
-}
-.score {
-  color: var(--soft);
-  font-size: 0.9375rem;
-  text-align: right;
 }
 .foot {
   max-width: 76rem;
@@ -1123,11 +1089,10 @@ h2:focus {
   padding-left: 1.4rem;
   font-weight: 650;
 }
-.reference tbody th small {
+.reference td small {
   display: block;
   color: var(--soft);
-  font-size: 0.875rem;
-  font-weight: 400;
+  font-size: 0.9375rem;
 }
 .swatch {
   position: absolute;
@@ -1430,9 +1395,6 @@ h2:focus {
     height: clamp(20rem, 80vw, 34rem);
     margin: 0;
   }
-  .group {
-    grid-template-columns: 1fr;
-  }
   .practice {
     display: flex;
     flex-direction: column-reverse;
@@ -1475,21 +1437,6 @@ h2:focus {
   }
   .hero-actions .btn {
     width: 100%;
-  }
-  .group li a {
-    grid-template-columns: 1.75rem 1fr;
-    gap: 0.35rem 0.75rem;
-    padding-inline: 0;
-  }
-  .meter {
-    grid-column: 2;
-  }
-  .score {
-    grid-column: 2;
-    text-align: left;
-  }
-  .score:empty {
-    display: none;
   }
   .readout dl {
     gap: 0.4rem 1.35rem;
@@ -1536,61 +1483,12 @@ h2:focus {
   color: var(--on-accent);
 }
 
-/* Front page */
-.landing-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 1rem 3rem;
-  padding: clamp(1.75rem, 5vh, 3.5rem) clamp(1.25rem, 4vw, 4rem) clamp(1.5rem, 4vh, 2.5rem);
-}
-.landing-head h1 {
-  max-width: 17ch;
-  font-size: clamp(2.25rem, 1.4rem + 2.8vw, 4rem);
-  line-height: 1.03;
-  letter-spacing: -0.02em;
-}
-.landing-head p {
-  max-width: 34rem;
-  font-size: 1.125rem;
-}
-.doors {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-.door {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  height: max(30rem, calc(100dvh - 19rem));
-  background: var(--stage-bg);
-  color: var(--ink);
-  font-family: var(--font);
-}
-.door-text {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 0 1.5rem;
-  padding: 1.5rem clamp(1.25rem, 3vw, 2.5rem) 0;
-}
-.door h2 {
-  font-size: clamp(2rem, 1.4rem + 1.6vw, 3rem);
-}
-.door p {
-  grid-row: 2;
-  color: var(--soft);
-}
-.door .btn {
-  grid-column: 2;
-  grid-row: 1 / 3;
-}
 .pairs {
   max-width: 82rem;
   margin: 0 auto;
   padding: clamp(3rem, 8vh, 5.5rem) clamp(1.25rem, 4vw, 4rem) 2rem;
 }
-.pairs h1,
-.pairs h2 {
+.pairs h1 {
   font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
 }
 .pairs > p {
@@ -1643,23 +1541,11 @@ h2:focus {
   .brand span {
     display: none;
   }
-  .landing-head {
-    grid-template-columns: 1fr;
-  }
-  .doors {
-    grid-template-columns: 1fr;
-  }
-  .door {
-    height: 30rem;
-  }
 }
 @media (max-width: 44rem) {
   .top nav.few a:only-child {
     flex-direction: row;
     gap: 0.5rem;
-  }
-  .door {
-    height: 25rem;
   }
   .switch a {
     min-width: 3.4rem;
@@ -1704,5 +1590,484 @@ h2:focus {
   }
   .rail i {
     margin: 0;
+  }
+}
+
+.reference .area th {
+  padding: 2rem 0 0.6rem;
+  border-bottom: 2px solid var(--ink);
+  font: 700 1.25rem/1.2 var(--font-head);
+}
+.reference tbody:first-of-type .area th {
+  padding-top: 1rem;
+}
+.ref-note {
+  color: var(--soft);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Lesson list by level */
+html {
+  scroll-padding-top: calc(var(--top) + 1rem);
+}
+.path-head nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+.path-head nav a {
+  display: grid;
+  gap: 0.15rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.path-head nav a:hover strong {
+  text-decoration: underline;
+}
+.path-head nav strong {
+  font: 700 1.25rem/1.3 var(--font-head);
+}
+.path-head nav span {
+  color: var(--soft);
+}
+.path-head progress {
+  appearance: none;
+  width: 100%;
+  height: 0.5rem;
+  margin-top: 0.4rem;
+  border: 0;
+  background: var(--line);
+}
+.path-head progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.path-head progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.path-head progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.level {
+  margin-top: 4rem;
+}
+.level header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 2px solid var(--ink);
+}
+.level h3 {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem);
+}
+.level header p {
+  color: var(--soft);
+}
+.level ol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 2.5rem;
+}
+.level li {
+  border-bottom: 1px solid var(--line);
+}
+.level li a {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 1rem 0.75rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.level li a:hover {
+  background: var(--paper);
+}
+.level .num {
+  padding-top: 0.15rem;
+}
+.tail {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+/* Front page: one click, followed */
+.journey {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: calc(100dvh - var(--top));
+  min-height: 43rem;
+  background: var(--stage-bg);
+  color: var(--ink);
+  font-family: var(--font);
+}
+.journey .stage {
+  grid-area: 1 / 1;
+  margin-left: 17%;
+}
+.journey-text {
+  grid-area: 1 / 1;
+  z-index: 1;
+  align-self: start;
+  justify-self: start;
+  max-width: 36rem;
+  padding: clamp(1.5rem, 5vh, 3.5rem) clamp(1.25rem, 4vw, 4rem);
+  pointer-events: none;
+}
+.journey-text > * {
+  pointer-events: auto;
+}
+.journey h1 {
+  font:
+    700 clamp(2.3rem, min(1.4rem + 3vw, 8.4vh), 4.25rem) / 1 'Schibsted Grotesk Variable',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.journey-text p {
+  max-width: 27rem;
+  margin-top: 1.1rem;
+  font-size: 1.125rem;
+}
+.journey-text .btn {
+  min-width: 9.5rem;
+}
+.journey .node polygon,
+.journey .node path,
+.journey .node ellipse,
+.journey .node circle,
+.journey .face,
+.journey .edge,
+.journey .sign-bar {
+  transition: fill 0.5s;
+}
+.journey-bar {
+  z-index: 1;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+.journey-say {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  min-height: 4.5rem;
+  padding: 0.75rem clamp(1.25rem, 4vw, 4rem);
+}
+.journey-say p {
+  max-width: 44rem;
+  font-size: 1.1875rem;
+  font-weight: 550;
+  line-height: 1.35;
+}
+.journey-tools {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+.switch button {
+  height: 2.1rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: var(--r);
+  background: none;
+  color: var(--soft);
+  font-weight: 650;
+  line-height: 1;
+}
+.switch button:hover {
+  color: var(--ink);
+}
+.switch button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.stops {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding: 0 clamp(1.25rem, 4vw, 4rem) 1.1rem;
+}
+.stops li {
+  min-width: 0;
+}
+.stops button {
+  display: grid;
+  width: 100%;
+  padding: 0 1rem 0 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  line-height: 1.35;
+}
+.stops i {
+  position: relative;
+  height: 6px;
+  margin: 0 -1rem 0.6rem 0;
+  background: var(--line);
+  overflow: hidden;
+}
+.stops i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.stops .past i::after,
+.stops .now i::after {
+  transform: none;
+}
+.stops .now i.run::after {
+  animation: fill var(--time) linear;
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.stops span {
+  color: var(--soft);
+}
+.stops .now strong {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+.stops a {
+  font-size: 0.9375rem;
+}
+
+/* Front page: the two lines */
+.lines {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: clamp(3.5rem, 10vh, 7rem) clamp(1.25rem, 4vw, 4rem) 2rem;
+}
+.lines header h2 {
+  font-size: clamp(2rem, 1.3rem + 2.4vw, 3.5rem);
+  letter-spacing: -0.015em;
+}
+.lines header p {
+  max-width: 42rem;
+  margin-top: 0.9rem;
+  font-size: 1.125rem;
+}
+.line-levels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem 4rem;
+  margin-top: 3.5rem;
+}
+.line-levels h3 {
+  font-size: 1.75rem;
+  text-align: center;
+}
+.line-levels section > p {
+  max-width: 24rem;
+  margin: 0.4rem auto 1.4rem;
+  color: var(--soft);
+  text-align: center;
+  text-wrap: balance;
+}
+.line-heads,
+.lines li {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.line-heads b {
+  justify-self: end;
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--r);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.line-heads b + b {
+  justify-self: start;
+}
+.line-heads {
+  gap: 0.75rem;
+  margin-bottom: -1px;
+}
+.station {
+  --line-c: #f08a00;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 2.9rem;
+  padding: 0.3rem 4rem 0.3rem 0;
+  color: var(--ink);
+  line-height: 1.25;
+  text-align: right;
+  text-decoration: none;
+}
+.station.azure {
+  --line-c: #1577e6;
+  justify-content: flex-start;
+  padding: 0.3rem 0 0.3rem 4rem;
+  text-align: left;
+}
+.station::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 1.75rem;
+  width: 0.5rem;
+  background: var(--line-c);
+}
+.station.azure::before {
+  right: auto;
+  left: 1.75rem;
+}
+.station:not(.empty)::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: 1.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: -0.75rem;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.station.azure:not(.empty)::after {
+  right: auto;
+  left: 1.25rem;
+}
+.station.done::after {
+  background: var(--line-c) !important;
+}
+.station:not(.empty):hover span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.station:hover::after {
+  transform: scale(1.18);
+}
+.lines li {
+  position: relative;
+}
+.lines .pair::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(50% - 2rem);
+  width: 4rem;
+  height: 0.6rem;
+  margin-top: -0.3rem;
+  background: var(--ink);
+}
+.more {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5rem;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 3.5rem clamp(1.25rem, 4vw, 4rem) 2.5rem;
+}
+.more a {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  padding-top: 1.1rem;
+  border-top: 4px solid var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+}
+.more a:hover strong {
+  text-decoration: underline;
+}
+.more strong {
+  font: 700 1.375rem/1.25 var(--font-head);
+}
+.more span {
+  color: var(--soft);
+}
+
+@media (max-width: 68rem) {
+  .journey-say {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .line-levels {
+    gap: 3.5rem 1.5rem;
+  }
+}
+@media (max-width: 58rem) {
+  .journey {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+  .journey-text {
+    padding-bottom: 0.5rem;
+  }
+  .journey .stage {
+    height: clamp(18rem, 78vw, 30rem);
+    margin: 0;
+  }
+  .path-head nav {
+    grid-template-columns: 1fr 1fr;
+  }
+  .level ol,
+  .line-levels,
+  .more {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 44rem) {
+  .journey-say p {
+    min-height: 3.3rem;
+  }
+  .journey-tools {
+    flex-wrap: wrap;
+  }
+  .journey .hero-actions .btn {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .stops {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 1rem;
+  }
+  .station {
+    padding-right: 3.4rem;
+    font-size: 0.9375rem;
+  }
+  .station.azure {
+    padding-left: 3.4rem;
+  }
+}
+
+.landing .foot {
+  max-width: 82rem;
+}
+.side h2 {
+  margin: 1.5rem 0 0.35rem;
+  padding: 0 0.75rem;
+  font-size: 1.125rem;
+}
+@media (min-width: 58.01rem) and (max-height: 50rem) {
+  .journey .stage {
+    margin-left: 25%;
   }
 }

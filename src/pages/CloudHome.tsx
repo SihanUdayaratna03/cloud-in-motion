@@ -1,35 +1,34 @@
-import { Stage } from '../engine/Stage';
-import { Link } from '../lib/router';
-import { useMapState, usePick } from '../lib/map';
-import { useProgress } from '../lib/store';
 import { useCloud } from '../clouds/context';
 import { Footer } from '../components/Footer';
+import { Stage } from '../engine/Stage';
+import { useMapState, usePick } from '../lib/map';
+import { Link } from '../lib/router';
+import { useProgress } from '../lib/store';
 
 export function CloudHome() {
-  const site = useCloud();
-  const base = `/${site.id}`;
+  const cloud = useCloud();
+  const base = `/${cloud.id}`;
   const progress = useProgress();
-  const seen = (slug: string) => progress.seen[`${site.id}/${slug}`];
-  const best = (slug: string) => progress.best[`${site.id}/${slug}`];
-  const steps = (slug: string) => seen(slug)?.length ?? 0;
-  const { pick, pickLabel } = usePick(site);
-  const open = site.lessons.filter((l) => steps(l.slug) < l.steps.length);
-  const resume = open.find((l) => steps(l.slug) > 0) ?? open[0] ?? site.lessons[0];
-  const started = site.lessons.some((l) => steps(l.slug) > 0);
-  const groups = [...new Set(site.lessons.map((l) => l.group))];
+  const seen = (slug: string) => progress.seen[`${cloud.id}/${slug}`] ?? [];
+  const best = (slug: string) => progress.best[`${cloud.id}/${slug}`];
+  const { pick, pickLabel } = usePick(cloud);
+  const state = useMapState(cloud);
 
-  const state = useMapState(site);
+  const open = cloud.lessons.filter((l) => seen(l.slug).length < l.steps.length);
+  const resume = open.find((l) => seen(l.slug).length > 0) ?? open[0] ?? cloud.lessons[0];
+  const started = cloud.lessons.some((l) => seen(l.slug).length > 0);
+  const finished = (slugs: string[]) => slugs.filter((s) => !open.some((l) => l.slug === s)).length;
 
   return (
     <main className="home">
       <section className="hero">
         <div className="hero-text">
-          <h1>{site.home.headline}</h1>
-          <p>{site.home.lead}</p>
+          <h1>{cloud.home.headline}</h1>
+          <p>{cloud.home.lead}</p>
           <div className="hero-actions">
             <Link
               className="btn primary big"
-              to={`${base}/learn/${resume.slug}/${started ? Math.min(steps(resume.slug) + 1, resume.steps.length) : 1}`}
+              to={`${base}/learn/${resume.slug}/${started ? Math.min(seen(resume.slug).length + 1, resume.steps.length) : 1}`}
             >
               {started ? `Continue: ${resume.title}` : 'Start the first lesson'}
             </Link>
@@ -39,42 +38,61 @@ export function CloudHome() {
           </div>
           <p className="hint">Every building on the map opens a lesson.</p>
         </div>
-        <Stage def={site.home.scene} state={state} label={`Map of ${site.name}`} onPick={pick} pickLabel={pickLabel} maxScale={1.6} />
+        <Stage def={cloud.home.scene} state={state} label={`Map of ${cloud.name}`} onPick={pick} pickLabel={pickLabel} maxScale={1.6} />
       </section>
 
       <section className="path" id="lessons" aria-labelledby="path-title">
-        <h2 id="path-title">{site.lessons.length} lessons, in the order that makes sense</h2>
-        {groups.map((g) => (
-          <div className="group" key={g}>
-            <h3>{g}</h3>
-            <ol start={site.lessons.findIndex((l) => l.group === g) + 1}>
-              {site.lessons
-                .filter((l) => l.group === g)
-                .map((l) => {
-                  const n = steps(l.slug);
-                  return (
-                    <li key={l.slug}>
-                      <Link to={`${base}/learn/${l.slug}`}>
-                        <span className="num">{site.lessons.indexOf(l) + 1}</span>
-                        <span className="what">
-                          <strong>{l.title}</strong>
-                          <span>{l.blurb}</span>
+        <div className="path-head">
+          <h2 id="path-title">{cloud.lessons.length} lessons in four levels</h2>
+          <nav aria-label="Levels">
+            {cloud.levels.map((level) => (
+              <a key={level.name} href={`#${level.name.toLowerCase()}`}>
+                <strong>{level.name}</strong>
+                <span>
+                  {finished(level.slugs)} of {level.slugs.length} done
+                </span>
+                <progress max={level.slugs.length} value={finished(level.slugs)} aria-label={`${level.name} progress`} />
+              </a>
+            ))}
+          </nav>
+        </div>
+        {cloud.levels.map((level) => (
+          <section className="level" key={level.name} id={level.name.toLowerCase()} aria-labelledby={`${level.name}-title`}>
+            <header>
+              <h3 id={`${level.name}-title`}>{level.name}</h3>
+              <p>{level.about}</p>
+            </header>
+            <ol start={cloud.lessons.findIndex((l) => l.slug === level.slugs[0]) + 1}>
+              {level.slugs.map((slug) => {
+                const l = cloud.lessons.find((x) => x.slug === slug)!;
+                return (
+                  <li key={slug}>
+                    <Link to={`${base}/learn/${slug}`}>
+                      <span className="num">{cloud.lessons.indexOf(l) + 1}</span>
+                      <span className="what">
+                        <strong>{l.title}</strong>
+                        <span>{l.blurb}</span>
+                        <span className="tail">
+                          <span className="meter" aria-label={`${seen(slug).length} of ${l.steps.length} steps seen`} role="img">
+                            {l.steps.map((s, i) => (
+                              <i key={s.title} className={seen(slug).includes(i) ? 'full' : ''} />
+                            ))}
+                          </span>
+                          {best(slug) !== undefined && (
+                            <span>
+                              Quiz {best(slug)}/{l.quiz.length}
+                            </span>
+                          )}
                         </span>
-                        <span className="meter" aria-label={`${n} of ${l.steps.length} steps seen`} role="img">
-                          {l.steps.map((s, i) => (
-                            <i key={s.title} className={seen(l.slug)?.includes(i) ? 'full' : ''} />
-                          ))}
-                        </span>
-                        <span className="score">{best(l.slug) !== undefined ? `Quiz ${best(l.slug)}/${l.quiz.length}` : ''}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ol>
-          </div>
+          </section>
         ))}
       </section>
-
       <Footer />
     </main>
   );

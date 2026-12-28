@@ -27,13 +27,28 @@ interface Props {
   onPick?: (id: string) => void;
   pickLabel?: (id: string) => string | undefined;
   maxScale?: number;
+  /** What a node is when it can be picked: a way to a lesson, or a switch. */
+  pickRole?: 'link' | 'button';
+  /** On a phone, let the camera go where the focus is. */
+  follow?: boolean;
   /** Name tags under the nodes. */
   signs?: boolean;
 }
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function Stage({ def, state, label, playing = true, onPick, pickLabel, maxScale = 1.35, signs: wantSigns = true }: Props) {
+export function Stage({
+  def,
+  state,
+  label,
+  playing = true,
+  onPick,
+  pickLabel,
+  maxScale = 1.35,
+  pickRole = 'link',
+  follow = !onPick,
+  signs: wantSigns = true,
+}: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const view = useRef<Box | null>(null);
@@ -41,7 +56,7 @@ export function Stage({ def, state, label, playing = true, onPick, pickLabel, ma
   const { visible, focus, down, flows, notes } = state;
   const narrow = !!size && size[0] < 560;
   // A phone-sized map has no room for names. The list below it has them all.
-  const signs = wantSigns && !(narrow && onPick);
+  const signs = wantSigns && !(narrow && !follow);
 
   useLayoutEffect(() => {
     const el = wrap.current!;
@@ -56,7 +71,7 @@ export function Stage({ def, state, label, playing = true, onPick, pickLabel, ma
   const fit = useMemo(() => {
     if (!size?.[0] || !size[1]) return null;
     const [cw, ch] = size;
-    const ids = narrow && focus?.length && !onPick ? focus : visible;
+    const ids = narrow && focus?.length && follow ? focus : visible;
     const sign = (narrow ? 0.86 : 1) * (signs ? 1 : 0);
     let scale = 1;
     let goal: Box | null = null;
@@ -70,7 +85,7 @@ export function Stage({ def, state, label, playing = true, onPick, pickLabel, ma
       goal = { x0: mx - cw / scale / 2, y0: my - ch / scale / 2, x1: mx + cw / scale / 2, y1: my + ch / scale / 2 };
     }
     return { goal: goal!, k: (narrow ? 0.86 : 1) / scale };
-  }, [def, visible, focus, notes, size, narrow, maxScale, onPick, signs]);
+  }, [def, visible, focus, notes, size, narrow, maxScale, follow, signs]);
 
   const nudge = useMemo(
     () => (fit ? layoutSigns(def, visible, notes, fit.k, narrow ? focus : undefined) : {}),
@@ -200,11 +215,16 @@ export function Stage({ def, state, label, playing = true, onPick, pickLabel, ma
                   style={{ transitionDelay: `${(i % 6) * 45}ms` }}
                   {...(pick
                     ? {
-                        role: 'link',
+                        role: pickRole,
+                        ...(pickRole === 'button' ? { 'aria-pressed': !!isDown } : {}),
                         tabIndex: 0,
                         'aria-label': name,
                         onClick: pick,
-                        onKeyDown: (e: React.KeyboardEvent) => e.key === 'Enter' && pick(),
+                        onKeyDown: (e: React.KeyboardEvent) => {
+                          if (e.key !== 'Enter' && (e.key !== ' ' || pickRole !== 'button')) return;
+                          e.preventDefault();
+                          pick();
+                        },
                       }
                     : {})}
                 >
