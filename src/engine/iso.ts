@@ -1,0 +1,171 @@
+import type { Kind, LinkItem, NodeItem, PlateItem, SceneDef } from './types';
+
+/** One grid unit in pixels. */
+export const U = 34;
+const CX = 0.866;
+const CY = 0.5;
+/** How far each nested plate rises above the one under it. */
+export const LIFT = 0.16;
+
+export type Pt = [number, number];
+
+export const iso = (x: number, y: number, z = 0): Pt => [(x - y) * U * CX, (x + y) * U * CY - z * U];
+
+export const pts = (list: Pt[]) => list.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' ');
+
+/** Lay flat artwork on the ground, on the left-facing wall or on the right-facing wall. */
+export const onTop = (x: number, y: number, z: number) => {
+  const [a, b] = iso(x, y, z);
+  return `matrix(${CX},${CY},${-CX},${CY},${a},${b})`;
+};
+export const onLeft = (x: number, y: number, z: number) => {
+  const [a, b] = iso(x, y, z);
+  return `matrix(${CX},${CY},0,1,${a},${b})`;
+};
+
+/** Footprint radius and height of each kind, used for labels and framing. */
+export const SIZE: Record<Kind, { r: number; h: number }> = {
+  server: { r: 0.65, h: 1.9 },
+  db: { r: 0.75, h: 1.45 },
+  bucket: { r: 0.8, h: 1.25 },
+  tile: { r: 0.8, h: 0.4 },
+  card: { r: 0.55, h: 1.7 },
+  browser: { r: 0.6, h: 1.6 },
+  person: { r: 0.45, h: 1.5 },
+  queue: { r: 1, h: 0.75 },
+  gate: { r: 0.8, h: 1.6 },
+  globe: { r: 0.6, h: 1.7 },
+  container: { r: 0.8, h: 1 },
+  block: { r: 0.65, h: 1.1 },
+  disk: { r: 0.75, h: 0.55 },
+  building: { r: 1, h: 1.9 },
+};
+
+const inside = (p: PlateItem, x: number, y: number) => x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.d;
+
+export const heightAt = (def: SceneDef, x: number, y: number) => def.plates.filter((p) => inside(p, x, y)).length * LIFT;
+
+/** Number of plates this one is stacked on, itself included. */
+export const plateLevel = (def: SceneDef, p: PlateItem) =>
+  def.plates.filter((q) => q.x <= p.x && q.y <= p.y && q.x + q.w >= p.x + p.w && q.y + q.d >= p.y + p.d).length;
+
+export function linkPoints(def: SceneDef, l: LinkItem): Pt[] {
+  const a = def.nodes.find((n) => n.id === l.from);
+  const b = def.nodes.find((n) => n.id === l.to);
+  if (!a || !b) throw new Error(`Link ${l.id} joins a missing node (${l.from} → ${l.to})`);
+  const corners: Pt[] = l.via ?? (a.x === b.x || a.y === b.y ? [] : [[b.x, a.y]]);
+  const grid: Pt[] = [[a.x, a.y], ...corners, [b.x, b.y]];
+  return grid.map(([x, y]) => iso(x, y, heightAt(def, x, y) + 0.04));
+}
+
+export function flowPath(def: SceneDef, path: string[]): { d: string; length: number } {
+  const all: Pt[] = [];
+  for (const raw of path) {
+    const back = raw.startsWith('-');
+    const l = def.links.find((k) => k.id === raw.replace(/^-/, ''));
+    if (!l) throw new Error(`Flow uses a missing link: ${raw}`);
+    const p = linkPoints(def, l);
+    if (back) p.reverse();
+    p.forEach((q) => {
+      const last = all[all.length - 1];
+      if (!last || Math.hypot(last[0] - q[0], last[1] - q[1]) > 0.5) all.push(q);
+    });
+  }
+  let length = 0;
+  for (let i = 1; i < all.length; i++) length += Math.hypot(all[i][0] - all[i - 1][0], all[i][1] - all[i - 1][1]);
+  return { d: `M${all.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L')}`, length };
+}
+
+export interface Box {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/** Room a sign needs on screen, in CSS pixels. */
+export const signWidth = (text: string) => text.length * 6.7 + 22;
+
+export function boundsOf(def: SceneDef, ids: Iterable<string>, notes: Record<string, string> = {}, signScale = 1): Box | null {
+  const set = new Set(ids);
+  const b: Box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  const eat = (x: number, y: number) => {
+    b.x0 = Math.min(b.x0, x);
+    b.y0 = Math.min(b.y0, y);
+    b.x1 = Math.max(b.x1, x);
+    b.y1 = Math.max(b.y1, y);
+  };
+  for (const p of def.plates) {
+    if (!set.has(p.id)) continue;
+    for (const [x, y] of [
+      [p.x, p.y],
+      [p.x + p.w, p.y],
+      [p.x, p.y + p.d],
+      [p.x + p.w, p.y + p.d],
+    ])
+      eat(...iso(x, y));
+  }
+  for (const n of def.nodes) {
+    if (!set.has(n.id)) continue;
+    const s = SIZE[n.kind];
+    const [x, y] = iso(n.x, n.y, heightAt(def, n.x, n.y));
+    const half = Math.max(s.r * U * 1.2, (signWidth(n.label ?? '') / 2) * signScale);
+    eat(x - half, y - s.h * U - 12);
+    eat(x + half, y + s.r * U + 30 * signScale);
+    const note = notes[n.id];
+    if (note) {
+      const w = (signWidth(note) / 2) * signScale;
+      eat(x - w, y - s.h * U - 42 * signScale);
+      eat(x + w, y);
+    }
+  }
+  return Number.isFinite(b.x0) ? b : null;
+}
+
+export const signAnchor = (def: SceneDef, n: NodeItem): Pt => {
+  const [x, y] = iso(n.x, n.y, heightAt(def, n.x, n.y));
+  return [x, y + SIZE[n.kind].r * U * 0.95 + 4];
+};
+
+export const noteAnchor = (def: SceneDef, n: NodeItem): Pt => {
+  const [x, y] = iso(n.x, n.y, heightAt(def, n.x, n.y));
+  return [x, y - SIZE[n.kind].h * U - 14];
+};
+
+/**
+ * Move name tags down and notes up, just enough that no two of them overlap.
+ * Returns the shift for each, in scene units.
+ */
+export function layoutSigns(
+  def: SceneDef,
+  visible: Set<string>,
+  notes: Record<string, string> = {},
+  k: number,
+  only?: string[],
+): Record<string, number> {
+  const placed: Box[] = [];
+  const out: Record<string, number> = {};
+  const clear = (b: Box) => placed.every((p) => b.x1 <= p.x0 + 1 || b.x0 >= p.x1 - 1 || b.y1 <= p.y0 + 1 || b.y0 >= p.y1 - 1);
+  const place = (id: string, box: (d: number) => Box, tries: number[]) => {
+    const d = tries.find((t) => clear(box(t * k))) ?? 0;
+    out[id] = d * k;
+    placed.push(box(d * k));
+  };
+  const nodes = def.nodes
+    .filter((n) => visible.has(n.id) && (!only?.length || only.includes(n.id)))
+    .sort((a, b) => a.x + a.y - (b.x + b.y));
+  for (const n of nodes) {
+    if (!n.label) continue;
+    const [x, y] = signAnchor(def, n);
+    const w = (signWidth(n.label) / 2) * k;
+    place(n.id, (d) => ({ x0: x - w, x1: x + w, y0: y + d, y1: y + d + 21 * k }), [0, 6, 12, 18, 24]);
+  }
+  for (const n of nodes) {
+    const text = notes[n.id];
+    if (!text) continue;
+    const [x, y] = noteAnchor(def, n);
+    const w = (signWidth(text) / 2) * k;
+    place(`note-${n.id}`, (d) => ({ x0: x - w, x1: x + w, y0: y + d - 24 * k, y1: y + d + 4 * k }), [0, -8, -16, -24, -32, -42, -54, -68]);
+  }
+  return out;
+}
