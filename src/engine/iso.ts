@@ -132,6 +132,9 @@ export const noteAnchor = (def: SceneDef, n: NodeItem): Pt => {
   return [x, y - SIZE[n.kind].h * U - 14];
 };
 
+/** How far a note may rise to find a free spot, in CSS pixels. */
+const LIFTS = Array.from({ length: 40 }, (_, i) => -4 * i);
+
 /**
  * Move name tags down and notes up, just enough that no two of them overlap.
  * Returns the shift for each, in scene units.
@@ -165,7 +168,7 @@ export function layoutSigns(
     if (!text) continue;
     const [x, y] = noteAnchor(def, n);
     const w = (signWidth(text) / 2) * k;
-    place(`note-${n.id}`, (d) => ({ x0: x - w, x1: x + w, y0: y + d - 24 * k, y1: y + d + 4 * k }), [0, -8, -16, -24, -32, -42, -54, -68, -84, -100, -118]);
+    place(`note-${n.id}`, (d) => ({ x0: x - w, x1: x + w, y0: y + d - 24 * k, y1: y + d + 4 * k }), LIFTS);
   }
   return out;
 }
