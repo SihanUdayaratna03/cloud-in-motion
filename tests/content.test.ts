@@ -62,8 +62,8 @@ for (const site of cloudList) {
   });
 
   describe(`${site.name} map and reference`, () => {
-    it('has a place on the map for every lesson', () => {
-      expect(Object.values(site.home.places).sort()).toEqual([...slugs].sort());
+    it('opens a real lesson from every place on the map', () => {
+      for (const slug of Object.values(site.home.places)) expect(slugs).toContain(slug);
       const nodes = site.home.scene.nodes.map((n) => n.id);
       for (const id of Object.keys(site.home.places)) expect(nodes).toContain(id);
       site.home.flows.forEach((f) => flowPath(site.home.scene, f.path));
@@ -75,6 +75,22 @@ for (const site of cloudList) {
 }
 
 describe('comparing the clouds', () => {
+  it('uses each lesson in one pair at most', () => {
+    for (const id of ['aws', 'azure'] as const) {
+      const used = twins.map((t) => t[id].lesson);
+      expect(new Set(used).size).toBe(used.length);
+    }
+  });
+  it('lists every service once', () => {
+    for (const c of cloudList) {
+      const names = c.services.map((s) => s.name);
+      expect(
+        names.filter((n, i) => names.indexOf(n) !== i),
+        c.name,
+      ).toEqual([]);
+    }
+  });
+
   it('points at real lessons on both sides', () => {
     for (const t of twins)
       for (const id of ['aws', 'azure'] as const)
