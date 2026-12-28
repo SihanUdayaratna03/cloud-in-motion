@@ -1,9 +1,89 @@
 import { link, node, plate, scene } from '../../engine/scene';
 import { build } from './lessons/build';
 import { grow } from './lessons/grow';
+import { builder } from './lessons/more-builder';
+import { expert } from './lessons/more-expert';
+import { pro } from './lessons/more-pro';
 import { start } from './lessons/start';
 import { commands, commandsNote, glossary, services } from './reference';
-import type { Cloud } from '../types';
+import { arrange } from '../catalog';
+import type { Cloud, Level } from '../types';
+import { catalog } from './catalog';
+
+const levels: Level[] = [
+  {
+    name: 'Beginner',
+    about: 'The words, the account, and your first server, file and database.',
+    slugs: [
+      'what-is-the-cloud',
+      'regions-and-zones',
+      'tools',
+      'iam',
+      'costs',
+      'ec2',
+      's3',
+      'vpc',
+      'rds',
+      'scaling',
+      'lambda',
+      'monitoring',
+    ],
+  },
+  {
+    name: 'Builder',
+    about: 'Everything a real web app needs, up to the first automatic release.',
+    slugs: [
+      'storage-types',
+      'route53-cloudfront',
+      'dynamodb',
+      'caching',
+      'run-code',
+      'containers',
+      'api-gateway',
+      'cognito',
+      'sqs-sns',
+      'web-app',
+      'infrastructure-as-code',
+      'cicd',
+    ],
+  },
+  {
+    name: 'Professional',
+    about: 'Networks, permissions and services under real load.',
+    slugs: [
+      'vpc-advanced',
+      'hybrid-network',
+      'iam-advanced',
+      'organizations',
+      'encryption',
+      'aurora',
+      'lambda-advanced',
+      'step-functions',
+      'event-driven',
+      'eks',
+      'tracing',
+      'systems-manager',
+    ],
+  },
+  {
+    name: 'Expert',
+    about: 'Data at scale, AI, disasters, and thinking like an architect.',
+    slugs: [
+      'threat-detection',
+      'choose-database',
+      'streaming',
+      'data-lake',
+      'warehouse',
+      'machine-learning',
+      'bedrock',
+      'iot',
+      'global-apps',
+      'disaster-recovery',
+      'migration',
+      'well-architected',
+    ],
+  },
+];
 
 export const aws: Cloud = {
   id: 'aws',
@@ -13,7 +93,6 @@ export const aws: Cloud = {
   home: {
     headline: 'See how AWS really works',
     lead: 'Short lessons for complete beginners. Each step moves the picture and explains it in plain words, from your first server to a full web app.',
-    door: '16 lessons, from your first server to a full web app',
     scene: scene(
       [
         plate('reg', 0, 0, 23, 21, 'One Region', 'land'),
@@ -89,8 +168,9 @@ export const aws: Cloud = {
       app: 'web-app',
     },
   },
-  lessons: [...start, ...build, ...grow],
-  services,
+  levels,
+  lessons: arrange(levels, [...start, ...build, ...grow, ...builder, ...pro, ...expert]),
+  services: [...services, ...catalog],
   glossary,
   commands,
   commandsNote,
