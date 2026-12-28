@@ -16,6 +16,7 @@ export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
   const key = `${cloud.id}/${lesson.slug}`;
   const s = lesson.steps[step];
   const twin = twinOf(cloud.id, lesson.slug);
+  const level = cloud.levels.find((l) => l.slugs.includes(lesson.slug));
   const at = cloud.lessons.indexOf(lesson);
   const next = cloud.lessons[at + 1];
   const last = step === lesson.steps.length - 1;
@@ -65,7 +66,7 @@ export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
       <section className="view" aria-label="Picture">
         <div className="lesson-title">
           <Link to={base} className="crumb">
-            {lesson.group}
+            {level?.name}: {lesson.group}
           </Link>
           <h1>{lesson.title}</h1>
         </div>
@@ -155,7 +156,7 @@ export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
             <div className="plain">
               <h3>Same idea on {cloud.other}</h3>
               <p>
-                {twin.idea}: <Link to={twin.to}>{twin.name}</Link>
+                <Link to={twin.to}>{twin.name}</Link>. {twin.differs}
               </p>
             </div>
           )}

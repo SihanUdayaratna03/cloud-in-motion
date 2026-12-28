@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Text } from '../components/Text';
 import { Icon } from '../engine/icons';
 import type { Question } from '../engine/types';
@@ -65,11 +65,18 @@ export function Practice({ slug }: { slug?: string }) {
         <Link to={`${base}/practice`} aria-current={!slug ? 'page' : undefined}>
           <span>Mixed, 10 questions</span>
         </Link>
-        {cloud.lessons.map((l) => (
-          <Link key={l.slug} to={`${base}/practice/${l.slug}`} aria-current={l.slug === slug ? 'page' : undefined}>
-            <span>{l.title}</span>
-            <small>{bestOf(l.slug) !== undefined ? `${bestOf(l.slug)}/${l.quiz.length}` : ''}</small>
-          </Link>
+        {cloud.levels.map((level) => (
+          <Fragment key={level.name}>
+            <h2>{level.name}</h2>
+            {cloud.lessons
+              .filter((l) => level.slugs.includes(l.slug))
+              .map((l) => (
+                <Link key={l.slug} to={`${base}/practice/${l.slug}`} aria-current={l.slug === slug ? 'page' : undefined}>
+                  <span>{l.title}</span>
+                  <small>{bestOf(l.slug) !== undefined ? `${bestOf(l.slug)}/${l.quiz.length}` : ''}</small>
+                </Link>
+              ))}
+          </Fragment>
         ))}
       </nav>
 

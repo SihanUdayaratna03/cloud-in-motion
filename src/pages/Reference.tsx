@@ -20,6 +20,7 @@ export function Reference({ tab = 'services' }: { tab?: string }) {
   const services = useMemo(() => cloud.services.filter((s) => has(s.name, s.what, s.when, s.twin, s.area)), [q, cloud]);
   const terms = useMemo(() => cloud.glossary.filter((g) => has(g.term, g.means)), [q, cloud]);
   const commands = useMemo(() => cloud.commands.filter((c) => has(c.note, c.code)), [q, cloud]);
+  const areas = [...new Set(services.map((s) => s.area))];
   const count = { services, glossary: terms, commands }[at as 'services']!.length;
 
   return (
@@ -45,32 +46,44 @@ export function Reference({ tab = 'services' }: { tab?: string }) {
       {!count && <p className="none">Nothing here matches “{q}”.</p>}
 
       {at === 'services' && !!count && (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="Services">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Service</th>
-                <th scope="col">What it is</th>
-                <th scope="col">Reach for it when</th>
-                <th scope="col">On {cloud.other}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {services.map((s) => (
-                <tr key={s.name}>
-                  <th scope="row">
-                    <i className={`swatch cat-${s.cat}`} aria-hidden="true" />
-                    {s.lesson ? <Link to={`${base}/learn/${s.lesson}`}>{s.name}</Link> : s.name}
-                    <small>{s.area}</small>
-                  </th>
-                  <td>{s.what}</td>
-                  <td>{s.when}</td>
-                  <td>{s.twin}</td>
+        <>
+          <p className="ref-note">{count} services. The ones with a link have a lesson.</p>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Services">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Service</th>
+                  <th scope="col">What it is for</th>
+                  <th scope="col">Closest on {cloud.other}</th>
                 </tr>
+              </thead>
+              {areas.map((area) => (
+                <tbody key={area}>
+                  <tr className="area">
+                    <th colSpan={3} scope="rowgroup">
+                      {area}
+                    </th>
+                  </tr>
+                  {services
+                    .filter((s) => s.area === area)
+                    .map((s) => (
+                      <tr key={s.name}>
+                        <th scope="row">
+                          <i className={`swatch cat-${s.cat}`} aria-hidden="true" />
+                          {s.lesson ? <Link to={`${base}/learn/${s.lesson}`}>{s.name}</Link> : s.name}
+                        </th>
+                        <td>
+                          {s.what}
+                          {s.when && <small>Use it when: {s.when.charAt(0).toLowerCase() + s.when.slice(1)}</small>}
+                        </td>
+                        <td>{s.twin}</td>
+                      </tr>
+                    ))}
+                </tbody>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </>
       )}
 
       {at === 'glossary' && !!count && (
