@@ -8,10 +8,11 @@ Learn AWS and Azure from the basics by watching them work. Every lesson is an an
 
 ## What is inside
 
-- **34 lessons**: 16 for AWS and 18 for Azure, about six steps each, from "what is the cloud" to a complete web app
+- **97 lessons in four levels**: 48 for AWS and 49 for Azure, from "what is the cloud" to multi-region design, data platforms and AI
+- **A front page you can break**: follow one click through the cloud, switch between AWS and Azure names, and knock out a server
 - **Playground**: build a web app, send it traffic, then break a server, a zone or the database and see what users notice
 - **Practice**: questions for every lesson, with an explanation after each answer
-- **Reference**: services, glossary and CLI commands, with the matching name on the other cloud
+- **Reference**: more than 380 services with their match on the other cloud, the ones being retired, a glossary and CLI commands
 - **Compare**: the same ideas on both clouds, and what trips people up when they switch
 - Search across everything (`Ctrl K`), light and dark themes, keyboard control, phone layout. Progress is kept in the browser, with no account.
 
@@ -39,18 +40,22 @@ React, TypeScript and Vite. No drawing library: the scenes are SVG, projected fr
 
 ### Add a lesson
 
-A lesson is data. Describe the scene once, then say what changes in each step:
+A lesson is data. Describe the scene once, then say what changes in each step. `src/engine/compact.ts` explains the short notation:
 
 ```ts
-scene: scene(
-  [plate('vpc', 0, 0, 12, 10, 'VPC', 'net')],
-  [node('web', 'server', 3, 4, 'Web server', 'compute'), node('db', 'db', 9, 4, 'Database', 'database')],
-  [link('q', 'web', 'db')],
-),
-steps: [
-  { kind: 'Idea', title: 'A server and its data', body: ['...'], add: ['vpc', 'web', 'db'], flows: [{ path: ['q', '-q'] }] },
-]
+lesson({
+  slug: 'my-lesson',
+  // title, group, blurb, learn …
+  plates: 'vpc 0,0 12x10 net VPC',
+  nodes: `web server 3,4 compute Web server
+db db 9,4 database Database`,
+  links: 'web db',
+  steps: [idea('A server and its data', ['…'], { add: 'vpc web db', flow: 'web>db>web' })],
+  quiz: [ask('Question?', 'Right answer', ['Wrong', 'Wrong', 'Wrong'], 'Why it is right')],
+});
 ```
+
+Then add its address to a level in `src/clouds/aws/index.ts` or `src/clouds/azure/index.ts`.
 
 `npm test` reports any step that points at something that is not on screen.
 
