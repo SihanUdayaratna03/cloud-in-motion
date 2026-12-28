@@ -2,6 +2,10 @@
 
 Learn AWS and Azure from the basics by watching them work. Every lesson is an animated, isometric model that changes step by step, with a plain-language explanation beside it.
 
+**Live: [cloud-in-motion.vercel.app](https://cloud-in-motion.vercel.app)**
+
+![The front page, with AWS and Azure side by side](public/og.png)
+
 ## What is inside
 
 - **34 lessons**: 16 for AWS and 18 for Azure, about six steps each, from "what is the cloud" to a complete web app
