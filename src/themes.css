@@ -1,0 +1,242 @@
+/* AWS: a surveyor's model on a cool grey table. Square corners, wide signage type, amber. */
+:root {
+  --top: 3.75rem;
+  --tabs: 3.75rem;
+}
+[data-cloud='aws'] {
+  --r: 3px;
+  --dot-r: 1px;
+  --switch-r: 2px;
+  --sign-r: 1px;
+  --font: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-head: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --head-stretch: 112%;
+
+  --ground: #e4e9ec;
+  --paper: #f8fafb;
+  --ink: #16202e;
+  --soft: #4d5c6d;
+  --line: #ccd5db;
+  --line-strong: #97a5b1;
+  --tint: #e4eaee;
+  --accent: #f59a14;
+  --accent-deep: #e08500;
+  --on-accent: #16202e;
+  --link: #8a4600;
+  --focus: #2f6bff;
+  --good: #1d7f43;
+  --warn: #c97b00;
+  --bad: #c7283c;
+  --term: #16202e;
+  --term-ink: #f1f5f8;
+  --term-soft: #b2c0cd;
+
+  --cat-compute: #f08a00;
+  --cat-storage: #4c942c;
+  --cat-database: #3f5fdd;
+  --cat-network: #7d50d6;
+  --cat-security: #d23a4c;
+  --cat-integration: #cf3f8c;
+  --cat-ops: #0f8a88;
+  --cat-neutral: #73828f;
+
+  --p-land: #f6f8f9;
+  --pl-land: #a5b2bc;
+  --p-zone: #edf2f5;
+  --pl-zone: #8496a5;
+  --p-net: #efeafa;
+  --pl-net: #a288dc;
+  --p-public: #e6f2de;
+  --pl-public: #86b46d;
+  --p-private: #e0ecf8;
+  --pl-private: #7fa5cc;
+  --p-plain: #eef2f4;
+  --pl-plain: #a5b2bc;
+
+  --pipe: #c5cfd7;
+  --pipe-edge: #98a7b3;
+  --flow-ok: #16202e;
+  --flow-data: #d97900;
+  --sign: #ffffff;
+  --sign-line: #97a5b1;
+  --shadow: rgb(22 32 46 / 0.13);
+  --dim: grayscale(0.75) contrast(0.45) brightness(1.32);
+  --stage-bg:
+    linear-gradient(#d3dbe0 1px, transparent 1px) 0 0 / 100% 4rem, linear-gradient(90deg, #d3dbe0 1px, transparent 1px) 0 0 / 4rem 100%,
+    var(--ground);
+}
+[data-theme='dark'] [data-cloud='aws'],
+[data-theme='dark'][data-cloud='aws'] {
+  --ground: #0f1720;
+  --paper: #17212d;
+  --ink: #ebf0f4;
+  --soft: #a5b4c1;
+  --line: #2b3947;
+  --line-strong: #51647a;
+  --tint: #243140;
+  --accent: #ffa826;
+  --accent-deep: #ffbb52;
+  --link: #ffbe5c;
+  --focus: #7ea6ff;
+  --good: #5fcb86;
+  --warn: #ffbb52;
+  --bad: #e5495d;
+  --term: #0a1018;
+  --cat-database: #5f7ff0;
+  --cat-network: #9a72ea;
+  --cat-security: #e5505f;
+  --cat-neutral: #8595a3;
+
+  --p-land: #1b2734;
+  --pl-land: #46586a;
+  --p-zone: #202e3d;
+  --pl-zone: #5d7287;
+  --p-net: #2a2843;
+  --pl-net: #7461b4;
+  --p-public: #22362b;
+  --pl-public: #568a55;
+  --p-private: #1f3349;
+  --pl-private: #4d7aa8;
+  --p-plain: #1f2b38;
+  --pl-plain: #4a5c6e;
+
+  --pipe: #4b5d6f;
+  --pipe-edge: #2c3a48;
+  --flow-ok: #ffffff;
+  --flow-data: #ffa826;
+  --sign: #0f1720;
+  --sign-line: #51647a;
+  --shadow: rgb(0 0 0 / 0.3);
+  --dim: grayscale(0.7) brightness(0.5);
+  --stage-bg:
+    linear-gradient(#18222d 1px, transparent 1px) 0 0 / 100% 4rem, linear-gradient(90deg, #18222d 1px, transparent 1px) 0 0 / 4rem 100%,
+    var(--ground);
+}
+
+/* Azure: glass blocks in open sky. Round corners, a softer face, bright blue. */
+[data-cloud='azure'],
+[data-cloud='both'] {
+  --r: 12px;
+  --dot-r: 50%;
+  --switch-r: 1rem;
+  --sign-r: 10px;
+  --font: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-head: 'Schibsted Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+  --head-stretch: normal;
+  --facet: rgb(255 255 255 / 0.45);
+
+  --ground: #dcecfb;
+  --paper: #fdfeff;
+  --ink: #0b2340;
+  --soft: #47617e;
+  --line: #cbdded;
+  --line-strong: #8fabc7;
+  --tint: #e3effb;
+  --accent: #0b63ce;
+  --accent-deep: #084da3;
+  --on-accent: #ffffff;
+  --link: #0a55b0;
+  --focus: #d45500;
+  --good: #14794a;
+  --warn: #b86e00;
+  --bad: #c42b3a;
+  --term: #0b2340;
+  --term-ink: #eef6ff;
+  --term-soft: #a9c4e0;
+
+  --cat-compute: #1577e6;
+  --cat-storage: #2b9a5e;
+  --cat-database: #5a4bd3;
+  --cat-network: #0b93a8;
+  --cat-security: #d9434a;
+  --cat-integration: #c9489f;
+  --cat-ops: #c47a00;
+  --cat-neutral: #6b84a0;
+
+  --p-land: #f8fcff;
+  --pl-land: #9dbcd9;
+  --p-zone: #eaf4fd;
+  --pl-zone: #7ea6cc;
+  --p-net: #dff3f5;
+  --pl-net: #6fb5c1;
+  --p-public: #e4f5e9;
+  --pl-public: #7cba93;
+  --p-private: #e9e8fb;
+  --pl-private: #9b93dc;
+  --p-plain: #eef5fc;
+  --pl-plain: #a5c0da;
+
+  --pipe: #bcd3e8;
+  --pipe-edge: #8eadca;
+  --flow-ok: #0b63ce;
+  --flow-data: #a03cbb;
+  --sign: #ffffff;
+  --sign-line: #9db8d2;
+  --shadow: rgb(11 55 105 / 0.14);
+  --dim: grayscale(0.6) contrast(0.5) brightness(1.28);
+  --stage-bg: linear-gradient(#cfe5fa, #eef6fe);
+}
+[data-theme='dark'] [data-cloud='azure'],
+[data-theme='dark'][data-cloud='azure'],
+[data-theme='dark'][data-cloud='both'] {
+  --facet: rgb(255 255 255 / 0.18);
+  --ground: #071a30;
+  --paper: #0e2542;
+  --ink: #eaf3fd;
+  --soft: #a3bcd8;
+  --line: #1e3b5e;
+  --line-strong: #456a94;
+  --tint: #17345a;
+  --accent: #4d9fff;
+  --accent-deep: #7bb8ff;
+  --on-accent: #04162b;
+  --link: #86bfff;
+  --focus: #ffb067;
+  --good: #5fd09a;
+  --warn: #ffbf5c;
+  --bad: #e5505c;
+  --term: #041122;
+
+  --cat-compute: #3d92f5;
+  --cat-database: #7a6cf0;
+  --cat-network: #18a9bf;
+  --cat-neutral: #7f99b6;
+
+  --p-land: #102b4b;
+  --pl-land: #3b6390;
+  --p-zone: #153459;
+  --pl-zone: #4f7eb0;
+  --p-net: #0f3a4c;
+  --pl-net: #2f8496;
+  --p-public: #153f3a;
+  --pl-public: #3f8f6e;
+  --p-private: #262f66;
+  --pl-private: #6a63c4;
+  --p-plain: #13304f;
+  --pl-plain: #416a97;
+
+  --pipe: #3b5f87;
+  --pipe-edge: #1d3a5c;
+  --flow-ok: #8cc6ff;
+  --flow-data: #e08bf5;
+  --sign: #071a30;
+  --sign-line: #456a94;
+  --shadow: rgb(0 0 0 / 0.28);
+  --dim: grayscale(0.6) brightness(0.5);
+  --stage-bg: linear-gradient(#0a213d, #071a30);
+}
+
+/* The front page belongs to neither cloud, so its own parts stay plain. */
+[data-cloud='both'] {
+  --ground: #f1f4f7;
+  --tint: #e6ebf0;
+  --accent: #0b2340;
+  --accent-deep: #1f3d61;
+}
+[data-theme='dark'][data-cloud='both'] {
+  --ground: #0b1420;
+  --paper: #121e2d;
+  --tint: #1c2b3d;
+  --accent: #eaf3fd;
+  --accent-deep: #ffffff;
+}
