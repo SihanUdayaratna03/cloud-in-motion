@@ -1,0 +1,301 @@
+import { useMemo, useState } from 'react';
+import { Icon } from '../engine/icons';
+import { link, node, plate, scene } from '../engine/scene';
+import { Stage } from '../engine/Stage';
+import type { Flow, LinkItem, NodeItem, StageState } from '../engine/types';
+import { MAX_AUTO, MISSIONS, simulate, type Design, type Result, type Trouble } from '../lib/sim';
+import { useCloud } from '../clouds/context';
+import type { Cloud } from '../clouds/types';
+
+const START: Design = { servers: 1, zones: 1, lb: false, autoscale: false, cdn: false, cache: false, standby: false };
+const CALM: Trouble = { server: false, zone: false, db: false };
+const RATES = [100, 300, 500, 1000, 2000, 3000, 4000, 6000, 8000, 10000];
+const SPOTS: [number, number][] = [
+  [6.6, 1.2],
+  [8.8, 1.2],
+  [6.6, 3.1],
+  [8.8, 3.1],
+];
+const ZONE_D = 4.6;
+const STEP = 5.4;
+
+function draw(names: Cloud['play'], d: Design, t: Trouble, r: Result) {
+  const mid = (d.zones * STEP - (STEP - ZONE_D)) / 2;
+  const entry = d.zones === 1 ? 1.2 : mid;
+  const plates = [
+    plate('region', 1, -0.8, 17.2, d.zones * STEP + 0.9, names.region, 'land'),
+    ...Array.from({ length: d.zones }, (_, i) => ({
+      ...plate(
+        `zone${i}`,
+        4.8,
+        i * STEP,
+        12.6,
+        ZONE_D,
+        `${names.zone} ${'ABC'[i]}: ${t.zone && i === 0 ? 'down' : `${r.alive[i]} of ${r.started[i]} up`}`,
+        'zone',
+      ),
+      labelAt: 5,
+    })),
+  ];
+  const nodes: NodeItem[] = [node('users', 'person', -5.6, entry, 'Users', 'neutral')];
+  const links: LinkItem[] = [];
+  const down: string[] = [];
+  const flows: Flow[] = [];
+
+  if (d.cdn) nodes.push(node('cdn', 'globe', -1.6, entry, names.cdn, 'network'));
+  if (d.lb) nodes.push(node('lb', 'block', 2.7, entry, names.lb, 'network', 'fork'));
+  nodes.push(node('db', 'db', 15.4, 1.9, names.db, 'database'));
+  if (d.cache) nodes.push(node('cache', 'block', 12.1, 1.9, names.cache, 'database', 'bolt'));
+  if (d.standby) nodes.push(node('standby', 'db', 15.4, d.zones > 1 ? STEP + 1.9 : 3.9, 'Standby', 'database'));
+
+  const chain = ['users', ...(d.cdn ? ['cdn'] : []), ...(d.lb ? ['lb'] : [])];
+  const trunk: string[] = [];
+  for (let i = 1; i < chain.length; i++) {
+    links.push(link(`t${i}`, chain[i - 1], chain[i]));
+    trunk.push(`t${i}`);
+  }
+  const from = chain[chain.length - 1];
+
+  for (let z = 0; z < d.zones; z++) {
+    const show = Math.min(4, r.started[z]);
+    for (let i = 0; i < show; i++) {
+      const id = `s${z}${i}`;
+      nodes.push(node(id, 'server', SPOTS[i][0], z * STEP + SPOTS[i][1], '', 'compute'));
+      // The first server is the one that fails.
+      const dead = t.zone && z === 0 ? true : r.alive[z] < r.started[z] && i === 0;
+      if (dead) down.push(id);
+    }
+    if (!r.started[z]) continue;
+    const y = z * STEP + SPOTS[0][1];
+    links.push(
+      link(
+        `in${z}`,
+        from,
+        `s${z}0`,
+        d.zones === 1
+          ? undefined
+          : [
+              [4, mid],
+              [4, y],
+            ],
+      ),
+    );
+    const target = d.cache ? 'cache' : 'db';
+    const tx = d.cache ? 12.1 : 15.4;
+    links.push(
+      link(
+        `out${z}`,
+        `s${z}0`,
+        target,
+        z === 0
+          ? [
+              [10.6, y],
+              [10.6, 1.9],
+            ]
+          : [
+              [10.6, y],
+              [10.6, 1.9],
+              [tx, 1.9],
+            ],
+      ),
+    );
+    const live = r.alive[z] > 0 && (d.lb || z === 0);
+    if (live) flows.push({ path: [...trunk, `in${z}`, `out${z}`], n: 3, tone: r.ok > 0.999 ? 'ok' : 'data' });
+    else if (z === 0 && !r.serverLoad) flows.push({ path: [...trunk, `in${z}`], tone: 'bad', stop: 0.86 });
+  }
+  if (d.cache) links.push(link('cachedb', 'cache', 'db'));
+  if (d.standby) links.push(link('sync', 'db', 'standby'));
+
+  if (t.db || t.zone) {
+    down.push('db');
+    if (t.zone && d.cache) down.push('cache');
+    if (d.standby && d.zones === 1 && t.zone) down.push('standby');
+  }
+  const notes: Record<string, string> = {};
+  if (r.failedOver) notes.standby = 'Now the primary';
+  if (r.dbLoad > 1) notes[r.failedOver ? 'standby' : 'db'] = 'Full';
+  if (r.serverLoad > 1 && r.serverLoad < Infinity) notes.s00 = 'Overloaded';
+
+  const def = scene(plates, nodes, links);
+  const state: StageState = { visible: new Set([...plates, ...nodes, ...links].map((x) => x.id)), down, flows, notes };
+  return { def, state };
+}
+
+function Toggle({ on, set, label, note, off }: { on: boolean; set: (v: boolean) => void; label: string; note: string; off?: boolean }) {
+  return (
+    <label className={`toggle${off ? ' off' : ''}`}>
+      <input type="checkbox" role="switch" checked={on && !off} disabled={off} onChange={(e) => set(e.target.checked)} />
+      <i aria-hidden="true" />
+      <span>
+        <strong>{label}</strong>
+        <small>{note}</small>
+      </span>
+    </label>
+  );
+}
+
+function Count({ label, value, min, max, set }: { label: string; value: number; min: number; max: number; set: (n: number) => void }) {
+  return (
+    <div className="count-row" role="group" aria-label={label}>
+      <span>{label}</span>
+      <button type="button" aria-label={`Fewer ${label.toLowerCase()}`} disabled={value <= min} onClick={() => set(value - 1)}>
+        −
+      </button>
+      <output>{value}</output>
+      <button type="button" aria-label={`More ${label.toLowerCase()}`} disabled={value >= max} onClick={() => set(value + 1)}>
+        +
+      </button>
+    </div>
+  );
+}
+
+export function Playground() {
+  const cloud = useCloud();
+  const names = cloud.play;
+  const [d, setD] = useState(START);
+  const [t, setT] = useState(CALM);
+  const [rate, setRate] = useState(1);
+  const [won, setWon] = useState<string[]>([]);
+  const rps = RATES[rate];
+  const r = useMemo(() => simulate(d, t, rps), [d, t, rps]);
+  const { def, state } = useMemo(() => draw(names, d, t, r), [names, d, t, r]);
+
+  const fresh = MISSIONS.filter((m) => !won.includes(m.id) && m.done(d, t, rps, r)).map((m) => m.id);
+  if (fresh.length) setWon([...won, ...fresh]);
+
+  const put = (p: Partial<Design>) => setD({ ...d, ...p });
+  const hit = (p: Partial<Trouble>) => setT({ ...t, ...p });
+  const pct = r.ok >= 0.9995 ? '100%' : `${(Math.floor(r.ok * 1000) / 10).toFixed(1)}%`;
+  const next = MISSIONS.find((m) => !won.includes(m.id));
+
+  return (
+    <main className="play">
+      <section className="view" aria-label="Your design">
+        <div className="lesson-title">
+          <h1>{cloud.name} playground</h1>
+          <p>Build a web app, send it traffic, then break it.</p>
+        </div>
+        <Stage def={def} state={state} label={`Your design: ${r.why}`} maxScale={1.1} />
+        <div className={`readout ${r.ok > 0.999 ? 'good' : r.ok > 0.5 ? 'warn' : 'bad'}`}>
+          <dl>
+            <div className="lead">
+              <dt>Requests answered</dt>
+              <dd>{pct}</dd>
+            </div>
+            <div>
+              <dt>Typical wait</dt>
+              <dd>{r.served ? `${Math.round(r.latency)} ms` : 'No answer'}</dd>
+            </div>
+            <div>
+              <dt>Servers busy</dt>
+              <dd>{r.serverLoad ? `${Math.min(100, Math.round(r.serverLoad * 100))}%` : 'None up'}</dd>
+            </div>
+            <div>
+              <dt>Database busy</dt>
+              <dd>{r.dbUp ? `${Math.min(100, Math.round(r.dbLoad * 100))}%` : 'Down'}</dd>
+            </div>
+            <div>
+              <dt>Cost units</dt>
+              <dd>{r.cost}</dd>
+            </div>
+          </dl>
+          <p role="status">{r.why}</p>
+        </div>
+      </section>
+
+      <aside className="panel controls" aria-label="Controls">
+        <div className="panel-body">
+          <section>
+            <h2>Traffic</h2>
+            <label className="slider">
+              <span>
+                <b>{rps.toLocaleString('en-US')}</b> requests a second
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={RATES.length - 1}
+                value={rate}
+                onChange={(e) => setRate(+e.target.value)}
+                aria-valuetext={`${rps} requests a second`}
+              />
+            </label>
+          </section>
+          <section>
+            <h2>Build</h2>
+            <Count label="Servers" value={d.servers} min={1} max={6} set={(servers) => put({ servers })} />
+            <Count label="Zones" value={d.zones} min={1} max={3} set={(zones) => put({ zones })} />
+            <Toggle on={d.lb} set={(lb) => put({ lb })} label={names.lbLong} note="Shares requests between servers" />
+            <Toggle
+              on={d.autoscale}
+              off={!d.lb}
+              set={(autoscale) => put({ autoscale })}
+              label={names.autoscale}
+              note={d.lb ? `Adds servers when busy, up to ${MAX_AUTO}` : 'Needs a load balancer first'}
+            />
+            <Toggle on={d.cdn} set={(cdn) => put({ cdn })} label={names.cdnLong} note="Answers for images and files near the user" />
+            <Toggle on={d.cache} set={(cache) => put({ cache })} label={names.cacheLong} note="Remembers common database answers" />
+            <Toggle on={d.standby} set={(standby) => put({ standby })} label={names.standby} note="A live copy that takes over" />
+          </section>
+          <section>
+            <h2>Break</h2>
+            <div className="breakers">
+              {(
+                [
+                  ['server', 'A server'],
+                  ['zone', `${names.zoneShort} A`],
+                  ['db', 'The database'],
+                ] as const
+              ).map(([k, label]) => (
+                <button key={k} type="button" aria-pressed={t[k]} onClick={() => hit({ [k]: !t[k] })}>
+                  <Icon name={t[k] ? 'cross' : 'bolt'} size={18} />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </section>
+          {!!r.weak.length && (
+            <section>
+              <h2>Weak spots</h2>
+              <ul className="weak">
+                {r.weak.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <section>
+            <h2>Missions</h2>
+            <ul className="missions">
+              {MISSIONS.map((m) => (
+                <li key={m.id} className={won.includes(m.id) ? 'won' : ''}>
+                  <Icon name={won.includes(m.id) ? 'check' : 'play'} size={18} />
+                  <span>
+                    {m.title}
+                    {won.includes(m.id) && <b>Done</b>}
+                    {m === next && <small>{m.hint}</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              setD(START);
+              setT(CALM);
+              setRate(1);
+            }}
+          >
+            <Icon name="retry" size={18} /> Start over
+          </button>
+          <p className="fineprint">
+            This is a teaching model with round numbers, such as 500 requests a second for each server. It shows cause and effect, not real{' '}
+            {cloud.name} performance or prices.
+          </p>
+        </div>
+      </aside>
+    </main>
+  );
+}
