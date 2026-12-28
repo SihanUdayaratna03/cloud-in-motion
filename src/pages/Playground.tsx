@@ -123,7 +123,7 @@ function draw(names: Cloud['play'], d: Design, t: Trouble, r: Result) {
 
 function Toggle({ on, set, label, note, off }: { on: boolean; set: (v: boolean) => void; label: string; note: string; off?: boolean }) {
   return (
-    <label className={`toggle${off ? ' off' : ''}`}>
+    <label className={`toggle${off ? ' is-off' : ''}`}>
       <input type="checkbox" role="switch" checked={on && !off} disabled={off} onChange={(e) => set(e.target.checked)} />
       <i aria-hidden="true" />
       <span>
