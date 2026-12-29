@@ -5,51 +5,121 @@ import { Icon } from '../engine/icons';
 import { cloudListNow, t } from '../i18n';
 import { useExams } from '../lib/exam';
 import { Link } from '../lib/router';
+import { lessonState, levelDone } from '../lib/learning';
 import { useProgress } from '../lib/store';
 import { deleteAccount, signOut, startSignIn, useAccount } from '../lib/account';
 import { createCode, deleteCopy, leave, openCode, useSaving, useSync } from '../lib/sync';
 import { examId } from './Exam';
 
+function Bar({ n, all, label }: { n: number; all: number; label: string }) {
+  return (
+    <span className="bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={all} aria-valuenow={n}>
+      <span style={{ width: `${all ? (n / all) * 100 : 0}%` }} />
+    </span>
+  );
+}
+
+/** Where somebody is with each cloud, and what comes next. */
 function Clouds() {
   const { seen } = useProgress();
   const exams = useExams();
   return (
-    <div className="progress-clouds">
+    <div className="cloud-cards">
       {cloudListNow().map((c) => {
-        const done = (slug: string) => (seen[`${c.id}/${slug}`]?.length ?? 0) >= c.lessons.find((l) => l.slug === slug)!.steps.length;
-        const next = c.lessons.find((l) => !done(l.slug));
-        const started = c.lessons.some((l) => seen[`${c.id}/${l.slug}`]?.length);
-        const at = next ? (seen[`${c.id}/${next.slug}`]?.length ?? 0) : 0;
+        const states = c.lessons.map((l) => lessonState(c, l.slug, seen));
+        const done = states.filter((x) => x.state === 'done').length;
+        const next = states.find((x) => x.state === 'started') ?? states.find((x) => x.state !== 'done');
+        const percent = Math.round((done / c.lessons.length) * 100);
         return (
-          <section key={c.id} aria-labelledby={`progress-${c.id}`}>
-            <h2 id={`progress-${c.id}`}>{c.name}</h2>
-            <ul>
+          <article key={c.id} className="cloud-card" data-line={c.id} aria-labelledby={`progress-${c.id}`}>
+            <header>
+              <h3 id={`progress-${c.id}`}>{c.name}</h3>
+              <p className="cloud-percent">
+                <strong>{percent}%</strong>
+                <span>{t('{n} of {all} lessons', { n: done, all: c.lessons.length })}</span>
+              </p>
+            </header>
+            <ul className="cloud-levels">
               {c.levels.map((level, k) => {
-                const n = level.slugs.filter(done).length;
+                const { n, all } = levelDone(c, k, seen);
                 const certificate = exams.certificate[examId(c, k)];
+                const to = `/${c.id}/exam/${level.name.toLowerCase()}`;
                 return (
                   <li key={level.name}>
                     <strong>{t(level.name)}</strong>
-                    <progress max={level.slugs.length} value={n} aria-label={t(level.name)} />
-                    <span>{t('{n} of {all} lessons', { n, all: level.slugs.length })}</span>
-                    {certificate && (
-                      <Link to={`/${c.id}/exam/${level.name.toLowerCase()}`}>
-                        <Icon name="certificate" size={18} /> {t('Certificate, {n}%', { n: certificate.score })}
+                    <Bar n={n} all={all} label={t(level.name)} />
+                    <span className="count">
+                      {n}/{all}
+                    </span>
+                    {certificate ? (
+                      <Link className="exam-state passed" to={to}>
+                        <Icon name="certificate" size={16} /> {t('Passed, {n}%', { n: certificate.score })}
                       </Link>
+                    ) : n >= all ? (
+                      <Link className="exam-state open" to={to}>
+                        <Icon name="checklist" size={16} /> {t('Take the exam')}
+                      </Link>
+                    ) : (
+                      <span className="exam-state locked">
+                        <Icon name="lock" size={16} /> {t('Exam locked')}
+                      </span>
                     )}
                   </li>
                 );
               })}
             </ul>
-            {next && (
-              <Link className="btn" to={`/${c.id}/learn/${next.slug}/${at + 1}`}>
-                {started ? t('Go on: {lesson}', { lesson: next.title }) : t('Start: {lesson}', { lesson: next.title })}
+            {next ? (
+              <Link className="btn primary continue" to={`/${c.id}/learn/${next.lesson.slug}${next.n ? `/${next.n + 1}` : ''}`}>
+                <span>
+                  <small>{next.n ? t('Go on with') : done ? t('Next lesson') : t('Start with')}</small>
+                  {next.lesson.title}
+                </span>
+                <Icon name="right" size={20} />
               </Link>
+            ) : (
+              <p className="all-done">
+                <Icon name="check" size={18} /> {t('Every lesson is finished.')}
+              </p>
             )}
-          </section>
+          </article>
         );
       })}
     </div>
+  );
+}
+
+function Certificates() {
+  const exams = useExams();
+  const clouds = cloudListNow();
+  const mine = Object.values(exams.certificate).filter((x): x is NonNullable<typeof x> => !!x);
+  return (
+    <section className="profile-block" aria-labelledby="certificates-title">
+      <h2 id="certificates-title">{t('Certificates')}</h2>
+      {mine.length ? (
+        <ul className="my-certificates">
+          {mine.map((x) => {
+            const c = clouds.find((y) => y.id === x.cloud)!;
+            return (
+              <li key={x.number}>
+                <Link to={`/certificate/${encodeURIComponent(x.number)}`} data-line={x.cloud}>
+                  <Icon name="certificate" size={28} />
+                  <span>
+                    <strong>{t('{cloud} {level}', { cloud: c.name, level: t(c.levels[x.level].name) })}</strong>
+                    <small>
+                      {x.score}% ·{' '}
+                      {new Date(`${x.date}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} ·{' '}
+                      {x.number}
+                    </small>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="empty">{t('None yet. Finish the lessons of a level, then pass its exam with 70% to get one.')}</p>
+      )}
+    </section>
   );
 }
 
@@ -82,7 +152,7 @@ function Devices() {
 
   if (code)
     return (
-      <section className="devices">
+      <section className="profile-block devices">
         <h2>{t('Your code')}</h2>
         <p className="sync-code">{code}</p>
         <p>{t('Open this page on another device and type the code there. Lessons, scores and certificates then stay the same on both.')}</p>
@@ -121,10 +191,10 @@ function Devices() {
     );
 
   return (
-    <section className="devices">
-      <h2>{t('Use it on more than one device')}</h2>
+    <section className="profile-block devices">
+      <h2>{t('No Google account? Use a code')}</h2>
       {gone && <p role="alert">{t('The copy was deleted on another device. What you did is still here.')}</p>}
-      <p>{t('Your progress is kept in this browser only. Get a code, and you can go on with it on your phone or another computer.')}</p>
+      <p>{t('Get a code, and type it on your phone or another computer to go on there. No account and no e-mail address.')}</p>
       <button type="button" className="btn primary big" disabled={busy} onClick={() => run(createCode)}>
         {t('Get a code')}
       </button>
@@ -187,16 +257,20 @@ export function SignInButton({ big }: { big?: boolean }) {
 function Welcome() {
   return (
     <section className="welcome">
-      <h2>{t('Sign in to keep your progress')}</h2>
-      <p>
-        {t(
-          'With an account, your lessons, scores and certificates are the same on every device, and your name is filled in for the exams.',
-        )}
-      </p>
-      <SignInButton big />
-      <p className="hint">
-        {t('Google tells the site only your name and your e-mail address.')} <Link to="/privacy">{t('Read the privacy policy')}</Link>
-      </p>
+      <div>
+        <h2>{t('Keep your progress on every device')}</h2>
+        <p>
+          {t(
+            'Sign in, and your lessons, scores and certificates follow you to your phone and any other computer. Your name is filled in for the exams.',
+          )}
+        </p>
+      </div>
+      <div className="welcome-go">
+        <SignInButton big />
+        <p className="hint">
+          {t('Google tells the site only your name and your e-mail address.')} <Link to="/privacy">{t('Read the privacy policy')}</Link>
+        </p>
+      </div>
     </section>
   );
 }
@@ -210,58 +284,77 @@ function Me({ name, email, since }: { name: string; email: string; since: string
     const failed = await deleteAccount();
     setState(failed ? { failed } : '');
   };
+  const when = new Date(`${since}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
   return (
     <>
-      <header className="me">
+      <header className="profile-head">
         <Initials name={name} />
-        <div>
+        <div className="who">
           <h1>{name}</h1>
           <p>{email}</p>
-          <p className="hint">
-            {t('Signed in with Google. Member since {date}.', {
-              date: new Date(`${since}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }),
-            })}{' '}
-            <span role="status">
-              {saving === 'busy'
-                ? t('Saving')
-                : saving === 'offline'
-                  ? t('The server does not answer now. Your progress is safe here, and is sent later.')
-                  : t('Everything is saved.')}
-            </span>
-          </p>
+          <ul className="facts">
+            <li>
+              <Icon name="shield-check" size={16} /> {t('Signed in with Google')}
+            </li>
+            <li>
+              <Icon name="history" size={16} /> {t('Member since {date}', { date: when })}
+            </li>
+            <li role="status" className={`saved ${saving}`}>
+              <Icon name={saving === 'offline' ? 'clock' : 'check'} size={16} />{' '}
+              {saving === 'busy' ? t('Saving') : saving === 'offline' ? t('Saved here, sent later') : t('Everything is saved')}
+            </li>
+          </ul>
         </div>
-      </header>
-      <div className="row">
         <button type="button" className="btn" onClick={() => signOut()}>
-          {t('Sign out')}
+          <Icon name="exit" size={18} /> {t('Sign out')}
         </button>
-        <button type="button" className="btn" onClick={() => signOut(true)}>
-          {t('Sign out on all devices')}
-        </button>
-      </div>
-      <Clouds />
-      <section className="devices">
-        <h2>{t('Delete your account')}</h2>
-        <p>
-          {t(
-            'Your name, your e-mail address and your progress are deleted from the server. What you did stays in this browser. Certificates stay valid, and you can remove each of them on the page of its exam.',
-          )}
-        </p>
-        {form === 'delete' ? (
-          <div className="row">
-            <button type="button" className="btn primary" disabled={state === 'busy'} onClick={remove}>
-              {t('Delete it for good')}
-            </button>
-            <button type="button" className="btn" onClick={() => setForm('')}>
-              {t('Keep it')}
+      </header>
+
+      <section className="profile-block" aria-labelledby="learning-title">
+        <h2 id="learning-title">{t('Your learning')}</h2>
+        <Clouds />
+      </section>
+      <Certificates />
+
+      <section className="profile-block" aria-labelledby="account-title">
+        <h2 id="account-title">{t('Account')}</h2>
+        <div className="settings">
+          <div className="setting">
+            <div>
+              <h3>{t('Sign out on all devices')}</h3>
+              <p>{t('For a phone you lost, or a computer that others use. Every device has to sign in again.')}</p>
+            </div>
+            <button type="button" className="btn" onClick={() => signOut(true)}>
+              {t('Sign out everywhere')}
             </button>
           </div>
-        ) : (
-          <button type="button" className="btn" onClick={() => setForm('delete')}>
-            {t('Delete your account')}
-          </button>
-        )}
-        {typeof state === 'object' && <Trouble code={state.failed} />}
+          <div className="setting danger">
+            <div>
+              <h3>{t('Delete your account')}</h3>
+              <p>
+                {t(
+                  'Your name, your e-mail address and your progress are deleted from the server. What you did stays in this browser. Certificates stay valid, and you can remove each of them on the page of its exam.',
+                )}
+              </p>
+              {form === 'delete' && (
+                <div className="row confirm">
+                  <button type="button" className="btn bad" disabled={state === 'busy'} onClick={remove}>
+                    {t('Delete it for good')}
+                  </button>
+                  <button type="button" className="btn" onClick={() => setForm('')}>
+                    {t('Keep it')}
+                  </button>
+                </div>
+              )}
+              {typeof state === 'object' && <Trouble code={state.failed} />}
+            </div>
+            {form !== 'delete' && (
+              <button type="button" className="btn bad-line" onClick={() => setForm('delete')}>
+                {t('Delete account')}
+              </button>
+            )}
+          </div>
+        </div>
       </section>
     </>
   );
@@ -269,30 +362,23 @@ function Me({ name, email, since }: { name: string; email: string; since: string
 
 function Kept() {
   return (
-    <section className="devices">
-      <h2>{t('What the server keeps')}</h2>
-      <p>{t('Names are encrypted, each with a key that the server does not keep. Somebody who steals the database cannot read them.')}</p>
-      <ul className="kept">
+    <section className="profile-block" aria-labelledby="kept-title">
+      <h2 id="kept-title">{t('Your data')}</h2>
+      <ul className="data-facts">
         <li>
-          {t(
-            'For an account: your name, your e-mail address and your progress, locked with your Google account. No password, because Google checks who you are.',
-          )}
+          <Icon name="lock" size={22} />
+          <span>{t('Names and e-mail addresses are encrypted, with keys that the server does not keep.')}</span>
         </li>
         <li>
-          {t(
-            'For an exam: the name and the date, until you hand it in. If you do not pass, the name is deleted. Your answers stay, without a name.',
-          )}
+          <Icon name="eye" size={22} />
+          <span>{t('No advertising, no tracking, and no password to leak.')}</span>
         </li>
         <li>
-          {t('For a certificate: the name, the date and the score. Only its number opens it. You can remove it on the page of the exam.')}
+          <Icon name="cross" size={22} />
+          <span>{t('Delete your account or a certificate whenever you like.')}</span>
         </li>
-        <li>{t('For a code: which steps you have seen, your practice scores and your certificates. Only the code opens it.')}</li>
-        <li>{t('For a report: the message and the address of the page.')}</li>
       </ul>
       <p>
-        {t(
-          'No advertising and no tracking. Your internet address is not kept. To stop misuse, the site only counts how often it asks for something, in a form that cannot be read back.',
-        )}{' '}
         <Link to="/privacy">{t('Read the whole privacy policy')}</Link>
       </p>
     </section>
@@ -302,14 +388,19 @@ function Kept() {
 export function Progress() {
   const account = useAccount();
   return (
-    <main className="page progress-page">
+    <main className="page profile">
       {account ? (
         <Me {...account.profile} />
       ) : (
         <>
           <h1>{t('Your progress')}</h1>
+          <p className="lead">{t('Kept in this browser. Nothing to sign up for to learn.')}</p>
           <Welcome />
-          <Clouds />
+          <section className="profile-block" aria-labelledby="learning-title">
+            <h2 id="learning-title">{t('Your learning')}</h2>
+            <Clouds />
+          </section>
+          <Certificates />
           <Devices />
         </>
       )}
