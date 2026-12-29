@@ -5,7 +5,7 @@ export const ui: Record<string, string> = {
   'AWS and Azure side by side': 'AWS සහ Azure එක ළඟ',
   'Learn {cloud}': '{cloud} ඉගෙන ගමු',
   '{lesson}, step {n}': '{lesson}, පියවර {n}',
-  '{cloud} playground': '{cloud} අත්හදා බැලීම',
+  '{cloud} playground': '{cloud} playground එක',
   '{cloud} practice': '{cloud} ප්‍රශ්න',
   '{cloud} reference': '{cloud} වචන සහ commands',
   '{cloud} lessons': '{cloud} පාඩම්',
@@ -20,8 +20,9 @@ export const ui: Record<string, string> = {
   'Language of the explanations': 'පැහැදිලි කිරීම් වල භාෂාව',
   'Choose a cloud': 'Cloud එක තෝරන්න',
   Main: 'ප්‍රධාන menu එක',
+  Notes: 'සටහන්',
   Lessons: 'පාඩම්',
-  Playground: 'අත්හදා බලමු',
+  Playground: 'Playground',
   Practice: 'ප්‍රශ්න',
   Reference: 'වචන',
   Compare: 'සසඳමු',
@@ -98,7 +99,6 @@ export const ui: Record<string, string> = {
     'බිංදුවෙන් පටන් ගන්න. හැම පාඩමක්ම Azure වල එක කොටසක් ඔයා ඉස්සරහම හදනවා, ඒක මොකටද කියනවා, ඒක නැති වුණොත් වෙන දේත් පෙන්නනවා.',
   'Start the first lesson': 'පළවෙනි පාඩම පටන් ගන්න',
   'Continue: {lesson}': 'දිගටම යමු: {lesson}',
-  'Break things in the playground': 'Playground එකේ කඩලා බලන්න',
   'Every building on the map opens a lesson.': 'Map එකේ තියෙන හැම දෙයක්ම click කරාම පාඩමක් open වෙනවා.',
   'Map of {cloud}': '{cloud} map එක',
   '{n} lessons, from zero to industry level': 'බිංදුවේ ඉඳන් industry මට්ටම දක්වා පාඩම් {n} ක්',
@@ -174,6 +174,50 @@ export const ui: Record<string, string> = {
   'The idea': 'අදහස',
   'What is different': 'වෙනස මොකක්ද',
 
+  // Notes
+  'What each {cloud} service does': '{cloud} වල හැම service එකකින්ම වෙන දේ',
+  'Read this before the lessons. You do not need to remember it. It is enough to know which name does which job.':
+    'පාඩම් වලට කලින් මේක කියවන්න. කටපාඩම් කරන්න ඕනෙ නැහැ. කොයි නමෙන් කොයි වැඩේද වෙන්නේ කියලා දැනගත්තාම ඇති.',
+  'How many notes': 'සටහන් කීයක් පෙන්නන්නද',
+  'Start with these {n}': 'මුලින්ම මේ {n}',
+  'All {n}': 'ඔක්කොම {n}',
+  'Use it when': 'පාවිච්චි කරන්නේ',
+  'On {cloud}': '{cloud} වල',
+  'What does each service do?': 'හැම service එකකින්ම වෙන්නේ මොකක්ද?',
+  'First, know the tools': 'මුලින්ම tools අඳුරගමු',
+  '{cloud} has hundreds of services. Most jobs need only these. Read what each one does, then start the lessons.':
+    '{cloud} වල services සිය ගාණක් තියෙනවා. ගොඩක් වැඩ වලට ඕනෙ වෙන්නේ මේ ටික විතරයි. හැම එකකින්ම වෙන දේ කියවලා, ඊට පස්සේ පාඩම් පටන් ගන්න.',
+  'Notes on all {n} services': 'Services {n} ගැනම සටහන්',
+  'In this lesson': 'මේ පාඩමේ තියෙන services',
+  'New to the cloud? Learn in this order': 'Cloud එකට අලුත්ද? මේ පිළිවෙළට ඉගෙන ගන්න',
+  'Read what each tool does': 'හැම tool එකකින්ම වෙන දේ කියවන්න',
+  'Short notes, in plain words. One sentence for the job, one for when to use it.':
+    'සරල වචන වලින් ලියපු කෙටි සටහන්. වැඩේ මොකක්ද, පාවිච්චි කරන්නේ කොයි වෙලාවටද කියලා.',
+  'Watch it work, step by step': 'පියවරෙන් පියවර වැඩ කරන හැටි බලන්න',
+  'Each lesson moves one picture and explains one thing at a time. Start with Beginner.':
+    'හැම පාඩමකම පින්තූරයක් ටිකෙන් ටික වෙනස් වෙනවා, එක වෙලාවකට එක දෙයයි කියලා දෙන්නේ. "මූලික" මට්ටමෙන් පටන් ගන්න.',
+  'Check that you understood': 'තේරුණාද කියලා බලන්න',
+  'Three questions after every lesson, with the reason behind each answer.': 'හැම පාඩමකටම පස්සේ ප්‍රශ්න තුනක්, හැම උත්තරයකටම හේතුවත් එක්ක.',
+
+  // What the services do, by area
+  Compute: 'Compute: වැඩේ කරන කොටස',
+  'The part that does the work. Your code runs here.': 'ඔයාගේ code එක run වෙන්නේ මෙතන.',
+  Containers: 'Containers',
+  'Apps packed in a box, so they run the same way everywhere.': 'පෙට්ටියකට pack කරපු apps. ඒ නිසා හැමතැනම එකම විදිහට run වෙනවා.',
+  Storage: 'Storage: තියාගන්න තැන',
+  'Where files, disks and backups are kept.': 'Files, disks සහ backups තියාගන්නේ මෙතන.',
+  'Organised data that an app can ask questions about.': 'පිළිවෙළකට තියපු data. App එකකට මේකෙන් ප්‍රශ්න අහන්න පුළුවන්.',
+  Networking: 'Networking: පාරවල්',
+  'The roads, gates and signs between users, servers and data.': 'Users, servers සහ data අතරේ තියෙන පාරවල්, ගේට්ටු සහ නාම පුවරු.',
+  Security: 'Security: ආරක්ෂාව',
+  'Who may come in, what they may do, and who keeps watch.': 'ඇතුළට එන්න පුළුවන් කාටද, මොනවා කරන්න පුළුවන්ද, බලාගන්නේ කවුද.',
+  Messages: 'Messages: පණිවිඩ',
+  'Passing work from one part of a system to another.': 'System එකේ එක කොටසකින් අනිකට වැඩ යවන එක.',
+  'Building and running': 'හදලා, බලාගැනීම',
+  'Setting things up, watching them, and keeping the bill small.': 'දේවල් හදන එක, බලාගන්න එක, bill එක අඩුවෙන් තියාගන්න එක.',
+  'Data and AI': 'Data සහ AI',
+  'Finding answers in a lot of data, and using AI models.': 'ලොකු data ගොඩකින් උත්තර හොයන එක, AI models පාවිච්චි කරන එක.',
+
   // Practice
   Topics: 'මාතෘකා',
   'Mixed, 10 questions': 'මිශ්‍ර ප්‍රශ්න 10 ක්',
@@ -191,7 +235,6 @@ export const ui: Record<string, string> = {
   'Next question': 'ඊළඟ ප්‍රශ්නය',
 
   // Reference
-  Services: 'Services',
   Glossary: 'වචන',
   Commands: 'Commands',
   'Reference sections': 'කොටස්',

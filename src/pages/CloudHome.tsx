@@ -1,10 +1,13 @@
 import { useCloud } from '../clouds/context';
 import { Footer } from '../components/Footer';
+import { Icon } from '../engine/icons';
 import { Stage } from '../engine/Stage';
 import { t } from '../i18n';
 import { useMapState, usePick } from '../lib/map';
 import { Link } from '../lib/router';
 import { useProgress } from '../lib/store';
+import { areas } from '../clouds/notes';
+import { AreaMark } from './Notes';
 
 export function CloudHome() {
   const cloud = useCloud();
@@ -33,8 +36,8 @@ export function CloudHome() {
             >
               {started ? t('Continue: {lesson}', { lesson: resume.title }) : t('Start the first lesson')}
             </Link>
-            <Link className="btn big" to={`${base}/playground`}>
-              {t('Break things in the playground')}
+            <Link className="btn big" to={`${base}/notes`}>
+              {t('What does each service do?')}
             </Link>
           </div>
           <p className="hint">{t('Every building on the map opens a lesson.')}</p>
@@ -47,6 +50,42 @@ export function CloudHome() {
           pickLabel={pickLabel}
           maxScale={1.6}
         />
+      </section>
+
+      <section className="toolbox" aria-labelledby="toolbox-title">
+        <header>
+          <h2 id="toolbox-title">{t('First, know the tools')}</h2>
+          <p>
+            {t('{cloud} has hundreds of services. Most jobs need only these. Read what each one does, then start the lessons.', {
+              cloud: cloud.name,
+            })}
+          </p>
+        </header>
+        <div className="tool-areas">
+          {areas.map((area) => {
+            const list = cloud.services.filter((s) => s.first && s.area === area.name);
+            return (
+              !!list.length && (
+                <section key={area.id} aria-labelledby={`tools-${area.id}`}>
+                  <AreaMark area={area} size={56} />
+                  <h3 id={`tools-${area.id}`}>{t(area.name)}</h3>
+                  <dl>
+                    {list.map((s) => (
+                      <div key={s.name}>
+                        <dt>{s.lesson ? <Link to={`${base}/learn/${s.lesson}`}>{s.name}</Link> : s.name}</dt>
+                        <dd>{s.what}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )
+            );
+          })}
+        </div>
+        <Link className="btn" to={`${base}/notes/all`}>
+          {t('Notes on all {n} services', { n: cloud.services.length })}
+          <Icon name="right" size={18} />
+        </Link>
       </section>
 
       <section className="path" id="lessons" aria-labelledby="path-title">

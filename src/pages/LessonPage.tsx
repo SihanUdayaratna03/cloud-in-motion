@@ -19,6 +19,7 @@ export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
   const level = cloud.levels.find((l) => l.slugs.includes(lesson.slug));
   const at = cloud.lessons.indexOf(lesson);
   const next = cloud.lessons[at + 1];
+  const tools = step === 0 ? cloud.services.filter((x) => x.lesson === lesson.slug) : [];
   const last = step === lesson.steps.length - 1;
   const seen = useProgress().seen[key] ?? [];
   const [playing, setPlaying] = useState(true);
@@ -99,6 +100,16 @@ export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
             <span>{t('Step {n} of {all}', { n: step + 1, all: lesson.steps.length })}</span>
           </p>
           <h2 tabIndex={-1}>{s.title}</h2>
+          {!!tools.length && (
+            <dl className="tools-here" aria-label={t('In this lesson')}>
+              {tools.map((x) => (
+                <div key={x.name} className={`cat-${x.cat}`}>
+                  <dt>{x.name}</dt>
+                  <dd>{x.what}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
           {s.body.map((p) => (
             <p key={p}>
               <Text>{p}</Text>

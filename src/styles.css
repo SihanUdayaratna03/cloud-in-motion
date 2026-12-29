@@ -863,7 +863,7 @@ h2:focus {
   margin-left: 29%;
 }
 .path {
-  max-width: 76rem;
+  max-width: 82rem;
   margin: 0 auto;
   padding: clamp(3rem, 8vh, 6rem) clamp(1.25rem, 4vw, 4rem) 3rem;
 }
@@ -896,7 +896,7 @@ h2:focus {
   background: var(--accent);
 }
 .foot {
-  max-width: 76rem;
+  max-width: 82rem;
   margin: 0 auto;
   padding: 2rem clamp(1.25rem, 4vw, 4rem) 3rem;
   color: var(--soft);
@@ -1065,43 +1065,6 @@ h2:focus {
 }
 .table-wrap {
   overflow-x: auto;
-}
-.reference table {
-  width: 100%;
-  min-width: 52rem;
-  border-collapse: collapse;
-}
-.reference th,
-.reference td {
-  padding: 0.8rem 1.25rem 0.8rem 0;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  vertical-align: top;
-  line-height: 1.45;
-}
-.reference thead th {
-  color: var(--soft);
-  font-weight: 550;
-}
-.reference tbody th {
-  position: relative;
-  width: 15rem;
-  padding-left: 1.4rem;
-  font-weight: 650;
-}
-.reference td small {
-  display: block;
-  color: var(--soft);
-  font-size: 0.9375rem;
-}
-.swatch {
-  position: absolute;
-  left: 0;
-  top: 1.1rem;
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: calc(var(--dot-r) / 3);
-  background: var(--c);
 }
 .glossary {
   columns: 2 24rem;
@@ -1328,6 +1291,40 @@ h2:focus {
     display: none;
   }
 }
+@media (min-width: 58.01rem) and (max-width: 64rem) {
+  .lesson,
+  .play {
+    height: calc(100dvh - var(--top) - var(--tabs));
+  }
+}
+@media (max-width: 64rem) {
+  .top nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    justify-content: space-around;
+    height: var(--tabs);
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .top nav a {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 0;
+    font-size: 0.8125rem;
+  }
+  .top nav a[aria-current] {
+    box-shadow: inset 0 3px 0 var(--accent);
+  }
+  body {
+    padding-bottom: var(--tabs);
+  }
+  .moves {
+    bottom: var(--tabs);
+  }
+}
 @media (max-width: 58rem) {
   .lesson,
   .play {
@@ -1408,32 +1405,6 @@ h2:focus {
   .top {
     gap: 0.5rem;
     padding: 0 0.9rem;
-  }
-  .top nav {
-    position: fixed;
-    inset: auto 0 0;
-    z-index: 30;
-    justify-content: space-around;
-    height: var(--tabs);
-    border-top: 1px solid var(--line);
-    background: var(--paper);
-  }
-  .top nav a {
-    flex: 1;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.15rem;
-    padding: 0;
-    font-size: 0.8125rem;
-  }
-  .top nav a[aria-current] {
-    box-shadow: inset 0 3px 0 var(--accent);
-  }
-  body {
-    padding-bottom: var(--tabs);
-  }
-  .moves {
-    bottom: var(--tabs);
   }
   .hero-actions .btn {
     width: 100%;
@@ -1529,7 +1500,7 @@ h2:focus {
   margin-right: auto;
 }
 
-@media (max-width: 68rem) {
+@media (min-width: 64.01rem) and (max-width: 68rem) {
   .top {
     gap: 0.9rem;
   }
@@ -1542,7 +1513,7 @@ h2:focus {
     display: none;
   }
 }
-@media (max-width: 44rem) {
+@media (max-width: 64rem) {
   .top nav.few a:only-child {
     flex-direction: row;
     gap: 0.5rem;
@@ -1593,17 +1564,6 @@ h2:focus {
   }
 }
 
-.reference .area th {
-  padding: 2rem 0 0.6rem;
-  border-bottom: 2px solid var(--ink);
-  font: 700 1.25rem/1.2 var(--font-head);
-}
-.reference tbody:first-of-type .area th {
-  padding-top: 1rem;
-}
-.ref-note {
-  color: var(--soft);
-}
 .sr {
   position: absolute;
   width: 1px;
@@ -1977,7 +1937,7 @@ html {
 }
 .more {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr;
   gap: 2.5rem;
   max-width: 82rem;
   margin: 0 auto;
@@ -2059,9 +2019,6 @@ html {
   }
 }
 
-.landing .foot {
-  max-width: 82rem;
-}
 .side h2 {
   margin: 1.5rem 0 0.35rem;
   padding: 0 0.75rem;
@@ -2133,9 +2090,11 @@ html[lang='si'] .journey-text {
 html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button, .stops button, .journey-say p) {
   line-height: 1.6;
 }
-html[lang='si'] .top nav a {
-  padding: 0 0.6rem;
-  font-size: 0.9375rem;
+@media (min-width: 64.01rem) {
+  html[lang='si'] .top nav a {
+    padding: 0 0.6rem;
+    font-size: 0.9375rem;
+  }
 }
 
 @media (max-width: 80rem) {
@@ -2162,8 +2121,271 @@ html[lang='si'] .top nav a {
     min-width: 0;
     padding: 0 0.6rem;
   }
-  html[lang='si'] .top nav a {
+}
+
+@media (max-width: 104rem) {
+  .top nav:not(.few) ~ .tools .search-open {
+    min-width: 2.5rem;
     padding: 0;
-    font-size: 0.75rem;
   }
+  .top nav:not(.few) ~ .tools .search-open :is(span, kbd) {
+    display: none;
+  }
+}
+@media (max-width: 88rem) {
+  .top nav:not(.few) ~ .tools .langs > .icon,
+  .top nav:not(.few) ~ .tools .langs .long {
+    display: none;
+  }
+  .top nav:not(.few) ~ .tools .langs .short {
+    display: inline;
+  }
+}
+@media (min-width: 64.01rem) and (max-width: 76rem) {
+  .top nav:not(.few) a .icon {
+    display: none;
+  }
+}
+
+/* Notes: what each service does */
+.area-mark {
+  flex: none;
+  overflow: visible;
+}
+.notes > header > p {
+  max-width: 42rem;
+  margin-top: 0.9rem;
+  font-size: 1.125rem;
+}
+.notes-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.6rem;
+}
+.notes-bar .switch a {
+  height: 2.35rem;
+  white-space: nowrap;
+}
+.notes > section {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 1.5rem 3rem;
+  margin-top: 3.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--ink);
+}
+.area-head {
+  position: sticky;
+  top: calc(var(--top) + 1.5rem);
+  align-self: start;
+}
+.area-head h2 {
+  margin-top: 0.75rem;
+  font-size: 1.5rem;
+}
+.area-head p {
+  margin-top: 0.35rem;
+  color: var(--soft);
+}
+.notes li {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) auto;
+  gap: 0.5rem 1.75rem;
+  padding: 1.15rem 0 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.notes li:first-child {
+  padding-top: 0;
+}
+.notes li h3 {
+  font-size: 1.1875rem;
+  line-height: 1.35;
+}
+.notes li p {
+  max-width: 38rem;
+}
+.notes li dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.75rem;
+  margin-top: 0.45rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.notes li dl div {
+  display: flex;
+  gap: 0.45rem;
+}
+.notes dt {
+  flex: none;
+  font-weight: 650;
+}
+.notes li > a {
+  white-space: nowrap;
+}
+
+.toolbox {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 8vh, 5.5rem) clamp(1.25rem, 4vw, 4rem) 1rem;
+}
+.toolbox h2,
+.learn-path h2 {
+  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
+}
+.toolbox header p {
+  max-width: 44rem;
+  margin-top: 0.75rem;
+  font-size: 1.125rem;
+}
+.tool-areas {
+  columns: 3;
+  column-gap: 3rem;
+  margin: 2.25rem 0 1.75rem;
+}
+.tool-areas section {
+  position: relative;
+  break-inside: avoid;
+  padding: 0 0 2.25rem;
+}
+.tool-areas .area-mark {
+  float: right;
+  margin: -0.35rem 0 0.25rem 0.5rem;
+}
+.tool-areas h3 {
+  min-height: 3.6rem;
+  padding-top: 1.4rem;
+  font-size: 1.25rem;
+}
+.tool-areas dl {
+  clear: both;
+  border-top: 2px solid var(--ink);
+}
+.tool-areas dl div {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.tool-areas dt {
+  font-weight: 700;
+}
+.tools-here {
+  border-block: 1px solid var(--line);
+}
+.tools-here div {
+  position: relative;
+  padding: 0.65rem 0 0.7rem 1.35rem;
+}
+.tools-here div + div {
+  border-top: 1px solid var(--line);
+}
+.tools-here div::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1.1rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: var(--dot-r);
+  background: var(--c);
+}
+.tools-here dt {
+  font-weight: 700;
+}
+.tools-here dd {
+  font-size: 0.9375rem;
+}
+
+/* Front page: the order to learn in */
+.learn-path {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 9vh, 6rem) clamp(1.25rem, 4vw, 4rem) 0;
+}
+.learn-path ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5rem 3rem;
+  margin-top: 2.25rem;
+}
+.learn-path li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+}
+.learn-path .num {
+  color: var(--ink);
+  font-size: 3.5rem;
+  line-height: 0.95;
+}
+.learn-path li > div {
+  display: flex;
+  flex-direction: column;
+}
+.learn-path h3 {
+  font-size: 1.375rem;
+}
+.learn-path h3 + p {
+  margin: 0.5rem 0 1.1rem;
+  color: var(--soft);
+}
+.both {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+.both .btn {
+  border-color: var(--accent);
+  border-width: 2px;
+}
+.both .btn:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+@media (max-width: 68rem) {
+  .tool-areas {
+    columns: 2;
+  }
+  .notes > section {
+    grid-template-columns: 1fr;
+  }
+  .area-head {
+    position: static;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1.25rem;
+  }
+  .area-head .area-mark {
+    grid-row: span 2;
+  }
+  .area-head h2 {
+    align-self: end;
+  }
+}
+@media (max-width: 58rem) {
+  .learn-path ol {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 44rem) {
+  .tool-areas {
+    columns: 1;
+  }
+  .notes li {
+    grid-template-columns: 1fr;
+  }
+  .notes li > a {
+    justify-self: start;
+  }
+  .notes-bar > * {
+    flex: 1;
+  }
+  .notes-bar .switch a {
+    flex: 1;
+  }
+}
+
+.page .foot {
+  padding-inline: 0;
 }

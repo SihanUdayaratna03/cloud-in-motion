@@ -7,6 +7,7 @@ import type { Cloud, CloudId } from '../clouds/types';
 import { Search } from './Search';
 
 const NAV = [
+  { to: '/notes', label: 'Notes', icon: 'doc', on: ['notes'] },
   { to: '', label: 'Lessons', icon: 'book', on: ['', 'learn'] },
   { to: '/playground', label: 'Playground', icon: 'pulse', on: ['playground'] },
   { to: '/practice', label: 'Practice', icon: 'check', on: ['practice'] },
@@ -21,7 +22,7 @@ function across(path: string, to: CloudId) {
     const twin = twinOf(from, slug);
     return twin ? `/${to}/${area}/${twin.slug}` : `/${to}`;
   }
-  return `/${to}${area ? `/${area}` : ''}${area === 'reference' && slug ? `/${slug}` : ''}`;
+  return `/${to}${area ? `/${area}` : ''}${(area === 'reference' || area === 'notes') && slug ? `/${slug}` : ''}`;
 }
 
 export function Mark() {

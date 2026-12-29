@@ -1,4 +1,3 @@
-
 /** The same idea on both clouds. Lessons are named by their address. */
 export interface Twin {
   idea: string;

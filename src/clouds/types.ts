@@ -4,11 +4,14 @@ export interface Service {
   name: string;
   area: string;
   cat: Cat;
+  /** What it does, in one or two plain sentences. */
   what: string;
   when: string;
   /** The closest match on the other cloud. */
   twin: string;
   lesson?: string;
+  /** One of the services to learn first. */
+  first: boolean;
 }
 
 /** A stage of the course. */

@@ -11,6 +11,8 @@ export interface Pack {
   /** Interface text, keyed by the English sentence. */
   ui: Record<string, string>;
   lessons: Record<CloudId, Record<string, LessonText>>;
+  /** What each service does and when to use it, keyed by its name. */
+  notes: Record<CloudId, Record<string, [what: string, when: string]>>;
   /** Glossary terms stay in English, because that is what the consoles show. */
   glossary: Record<CloudId, Record<string, string>>;
   /** In the same order as the commands. */
@@ -30,6 +32,10 @@ export function translate(p: Pack) {
     ...c,
     home: { ...c.home, headline: p.ui[c.home.headline] ?? c.home.headline, lead: p.ui[c.home.lead] ?? c.home.lead },
     lessons: c.lessons.map((l) => (p.lessons[c.id][l.slug] ? applyLesson(l, p.lessons[c.id][l.slug]) : l)),
+    services: c.services.map((s) => {
+      const [what, when] = p.notes[c.id][s.name] ?? [s.what, s.when];
+      return { ...s, what, when };
+    }),
     glossary: c.glossary.map((g) => ({ ...g, means: p.glossary[c.id][g.term] ?? g.means })),
     commands: c.commands.map((x, i) => ({ ...x, note: p.commands[c.id][i] ?? x.note })),
     commandsNote: p.ui[c.commandsNote] ?? c.commandsNote,
