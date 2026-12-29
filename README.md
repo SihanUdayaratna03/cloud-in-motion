@@ -55,6 +55,16 @@ In the [playground](https://cloud-in-motion.vercel.app/azure/playground) you bui
   </tr>
 </table>
 
+## Take the exam
+
+Each level ends with an exam, separately for AWS and for Azure: 40 questions in 60 minutes, and 70% to pass. Most of them show something real, such as an error message, a policy, a route table or a bill, and ask what you would do.
+
+You give your name and the date before you start. If you pass, both go on a certificate that you can download as a PDF.
+
+<a href="https://cloud-in-motion.vercel.app/aws#lessons"><img src="docs/images/certificates.webp" width="100%" alt="Three certificates of achievement: AWS Builder Level, Azure Builder Level and AWS Industry Level"></a>
+
+The site has no server, so nobody checks who sat the exam. The certificate shows what you learned. It is not an AWS or Microsoft certification.
+
 There is also a glossary, a list of commands, and a search over everything (`Ctrl K`). The arrow keys move through a lesson. Your progress stays in your browser.
 
 ## සිංහලෙන්
@@ -183,6 +193,7 @@ lesson({
 | --- | --- |
 | `src/engine` | The grid, the shapes, the camera and the moving traffic |
 | `src/clouds/aws`, `src/clouds/azure` | Lessons, notes, map and reference for each cloud |
+| `src/exams` | The questions of the six exams, in English and Sinhala |
 | `src/clouds/twins.ts` | Which lesson matches which on the other cloud |
 | `src/i18n` | The language switch, and all Sinhala text in `src/i18n/si` |
 | `src/lib/sim.ts` | The model behind the playground |
@@ -195,6 +206,13 @@ lesson({
 Write it as above. `src/engine/compact.ts` explains the short notation. Then add its address to a level in `src/clouds/aws/index.ts` or `src/clouds/azure/index.ts`, its icon to `src/clouds/lesson-icons.ts`, its Sinhala text to a file in `src/i18n/si`, and its link to this page.
 
 `npm test` reports any step that points at something that is not on screen, and any lesson, note or button without Sinhala text.
+
+</details>
+
+<details>
+<summary><b>Add an exam question</b></summary>
+
+The exams are plain text in `src/exams/*.txt`. Each question names its lesson and has both languages, and `src/exams/index.ts` explains the marks. `npm test` checks that every question is complete, and that the right answer is not usually the longest one.
 
 </details>
 

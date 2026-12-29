@@ -32,6 +32,15 @@ function buildIndex(): Hit[] {
         to: `/${c.id}/learn/${l.slug}`,
         hay: `${c.name} ${l.title} ${l.blurb} ${l.learn.join(' ')} ${en.lessons[i].title} ${en.lessons[i].blurb}`,
       })),
+      ...c.levels.map((l) => ({
+        cloud: c.id,
+        title: t('{level} exam and certificate', { level: t(l.name) }),
+        where: c.name,
+        lesson: true,
+        icon: { icon: 'certificate', cat: 'neutral' as const },
+        to: `/${c.id}/exam/${l.name.toLowerCase()}`,
+        hay: `${c.name} ${l.name} exam test certificate ${t(l.name)}`,
+      })),
       ...c.lessons.flatMap((l, i) =>
         l.steps
           .map((s, n) => ({
