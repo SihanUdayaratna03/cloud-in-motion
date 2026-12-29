@@ -531,4 +531,48 @@ export const ui: Record<string, string> = {
   'The sign-in did not work': 'Sign-in එක වැඩ කළේ නැහැ',
   'Opening Google': 'Google open වෙනවා',
   'Continue with Google': 'Google වලින් ඉස්සරහට යන්න',
+  // Clearer profile and route
+  'Only in {cloud}': '{cloud} වල විතරයි',
+  '{n} of {all} steps': 'පියවර {all} න් {n} යි',
+  '{n} steps': 'පියවර {n}',
+  '{cloud} {level} exam': '{cloud} {level} exam එක',
+  'Passed with {n}%. See your certificate': '{n}% කින් pass වුණා. Certificate එක බලන්න',
+  'Ready. 40 questions, 60 minutes': 'ලෑස්තියි. ප්‍රශ්න 40, විනාඩි 60',
+  'Opens when the lessons are finished: {n} of {all} done': 'පාඩම් ඉවර වුණාම open වෙනවා: {all} න් {n} ක් ඉවරයි',
+  'Pick a level and go down the list. Each row is one idea: on the left as AWS calls it, on the right as Azure calls it. Learn one cloud, or both side by side.':
+    'Level එකක් තෝරලා list එකේ පහළට යන්න. හැම පේළියක්ම එක අදහසක්: වම් පැත්තේ AWS කියන නම, දකුණු පැත්තේ Azure කියන නම. එක cloud එකක් හරි, දෙකම එකට හරි ඉගෙන ගන්න.',
+  'What the marks mean': 'ලකුණු වල තේරුම',
+  'Same idea in both clouds': 'Clouds දෙකේම එකම අදහස',
+  'Passed, {n}%': 'Pass, {n}%',
+  'Exam locked': 'Exam එක lock',
+  'Go on with': 'දිගටම යන්න',
+  'Next lesson': 'ඊළඟ පාඩම',
+  'Start with': 'පටන් ගන්න',
+  'Every lesson is finished.': 'හැම පාඩමක්ම ඉවරයි.',
+  Certificates: 'Certificates',
+  '{cloud} {level}': '{cloud} {level}',
+  'None yet. Finish the lessons of a level, then pass its exam with 70% to get one.':
+    'තාම නැහැ. Level එකක පාඩම් ඉවර කරලා, ඒකේ exam එක 70% කින් pass වුණාම එකක් ලැබෙනවා.',
+  'No Google account? Use a code': 'Google account එකක් නැද්ද? Code එකක් පාවිච්චි කරන්න',
+  'Get a code, and type it on your phone or another computer to go on there. No account and no e-mail address.':
+    'Code එකක් අරන්, phone එකේ හරි වෙන computer එකක හරි type කරලා එතනින් දිගටම යන්න. Account එකක්වත් email address එකක්වත් ඕනේ නැහැ.',
+  'Keep your progress on every device': 'හැම device එකකම progress එක තියාගන්න',
+  'Sign in, and your lessons, scores and certificates follow you to your phone and any other computer. Your name is filled in for the exams.':
+    'Sign in වුණාම පාඩම්, ලකුණු සහ certificates ඔයාගේ phone එකටයි ඕනෙම computer එකකටයි එනවා. Exams වලට නමත් තනියම පිරෙනවා.',
+  'Signed in with Google': 'Google වලින් sign in වෙලා',
+  'Member since {date}': '{date} ඉඳන් සාමාජිකයෙක්',
+  'Saved here, sent later': 'මෙතන save වෙලා, පස්සේ යවනවා',
+  'Everything is saved': 'ඔක්කොම save වෙලා',
+  'Your learning': 'ඔයාගේ ඉගෙනීම',
+  Account: 'Account එක',
+  'For a phone you lost, or a computer that others use. Every device has to sign in again.':
+    'නැති වුණු phone එකකට, නැත්නම් අනිත් අයත් පාවිච්චි කරන computer එකකට. හැම device එකකින්ම ආයෙ sign in වෙන්න වෙනවා.',
+  'Sign out everywhere': 'හැම තැනින්ම sign out වෙන්න',
+  'Delete account': 'Account එක delete කරන්න',
+  'Your data': 'ඔයාගේ data',
+  'Names and e-mail addresses are encrypted, with keys that the server does not keep.':
+    'නම් සහ email addresses encrypt කරලා තියෙන්නේ, server එක තියාගන්නේ නැති keys වලින්.',
+  'No advertising, no tracking, and no password to leak.': 'Ads නැහැ, tracking නැහැ, leak වෙන්න password එකකුත් නැහැ.',
+  'Delete your account or a certificate whenever you like.': 'ඕනෙම වෙලාවක account එක හරි certificate එකක් හරි delete කරන්න පුළුවන්.',
+  'Kept in this browser. Nothing to sign up for to learn.': 'මේ browser එකේ තියෙනවා. ඉගෙන ගන්න මුකුත් register වෙන්න ඕනේ නැහැ.',
 };
