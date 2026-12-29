@@ -1,4 +1,3 @@
-import type { CloudId } from './types';
 
 /** The same idea on both clouds. Lessons are named by their address. */
 export interface Twin {
@@ -253,17 +252,3 @@ export const twins: Twin[] = [
     'AWS adds sustainability as its own pillar.',
   ),
 ];
-
-export function twinOf(cloud: CloudId, slug: string) {
-  const other: CloudId = cloud === 'aws' ? 'azure' : 'aws';
-  const hit = twins.find((x) => x[cloud].lesson === slug);
-  return (
-    hit && {
-      idea: hit.idea,
-      name: hit[other].name,
-      slug: hit[other].lesson,
-      to: `/${other}/learn/${hit[other].lesson}`,
-      differs: hit.differs,
-    }
-  );
-}

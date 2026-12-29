@@ -8,7 +8,7 @@ import type { Lesson, StageState } from '../engine/types';
 import { go, Link } from '../lib/router';
 import { markSeen, useProgress } from '../lib/store';
 import { useCloud } from '../clouds/context';
-import { twinOf } from '../clouds/twins';
+import { t, twinOf } from '../i18n';
 
 export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
   const cloud = useCloud();
@@ -63,10 +63,10 @@ export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
 
   return (
     <main className="lesson">
-      <section className="view" aria-label="Picture">
+      <section className="view" aria-label={t('Picture')}>
         <div className="lesson-title">
           <Link to={base} className="crumb">
-            {level?.name}: {lesson.group}
+            {level && t(level.name)}: {t(lesson.group)}
           </Link>
           <h1>{lesson.title}</h1>
         </div>
@@ -74,12 +74,12 @@ export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
         {!!s.flows?.length && (
           <button type="button" className="pause" onClick={() => setPlaying(!playing)}>
             <Icon name={playing ? 'pause' : 'play'} size={16} />
-            {playing ? 'Pause' : 'Play'}
+            {t(playing ? 'Pause' : 'Play')}
           </button>
         )}
       </section>
 
-      <nav className="rail" aria-label="Steps">
+      <nav className="rail" aria-label={t('Steps')}>
         <ol>
           {lesson.steps.map((x, i) => (
             <li key={x.title} className={i < step ? 'past' : i === step ? 'now' : ''}>
@@ -92,13 +92,11 @@ export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
         </ol>
       </nav>
 
-      <aside className="panel" aria-label="Explanation">
+      <aside className="panel" aria-label={t('Explanation')}>
         <div className="panel-body" ref={panel}>
           <p className="where">
-            <span className={`kind kind-${s.kind.replace(/ /g, '-').toLowerCase()}`}>{s.kind}</span>
-            <span>
-              Step {step + 1} of {lesson.steps.length}
-            </span>
+            <span className={`kind kind-${s.kind.replace(/ /g, '-').toLowerCase()}`}>{t(s.kind)}</span>
+            <span>{t('Step {n} of {all}', { n: step + 1, all: lesson.steps.length })}</span>
           </p>
           <h2 tabIndex={-1}>{s.title}</h2>
           {s.body.map((p) => (
@@ -146,7 +144,7 @@ export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
           )}
           {s.plain && (
             <div className="plain">
-              <h3>Think of it like this</h3>
+              <h3>{t('Think of it like this')}</h3>
               <p>
                 <Text>{s.plain}</Text>
               </p>
@@ -154,7 +152,7 @@ export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
           )}
           {last && twin && (
             <div className="plain">
-              <h3>Same idea on {cloud.other}</h3>
+              <h3>{t('Same idea on {cloud}', { cloud: cloud.other })}</h3>
               <p>
                 <Link to={twin.to}>{twin.name}</Link>. {twin.differs}
               </p>
@@ -162,17 +160,17 @@ export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
           )}
           {last && (
             <Link className="check-link" to={`${base}/practice/${lesson.slug}`}>
-              Check yourself with {lesson.quiz.length} questions
+              {t('Check yourself with {n} questions', { n: lesson.quiz.length })}
             </Link>
           )}
         </div>
         <div className="moves">
           <Link className="btn" to={step > 0 ? to(step - 1) : base} keepScroll={step > 0}>
             <Icon name="left" size={18} />
-            {step > 0 ? 'Back' : 'All lessons'}
+            {t(step > 0 ? 'Back' : 'All lessons')}
           </Link>
           <Link className="btn primary" to={forward} keepScroll={!last}>
-            {last ? (next ? `Next: ${next.title}` : 'Practice') : 'Next'}
+            {last ? (next ? t('Next: {lesson}', { lesson: next.title }) : t('Practice')) : t('Next')}
             <Icon name="right" size={18} />
           </Link>
         </div>

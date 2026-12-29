@@ -8,8 +8,8 @@
   --dot-r: 1px;
   --switch-r: 2px;
   --sign-r: 1px;
-  --font: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
-  --font-head: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font: 'Archivo Variable', 'Noto Sans Sinhala Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-head: 'Archivo Variable', 'Yaldevi Variable', 'Helvetica Neue', Arial, sans-serif;
   --head-stretch: 112%;
 
   --ground: #e4e9ec;
@@ -120,8 +120,8 @@
   --dot-r: 50%;
   --switch-r: 1rem;
   --sign-r: 10px;
-  --font: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-head: 'Schibsted Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Hanken Grotesk Variable', 'Noto Sans Sinhala Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-head: 'Schibsted Grotesk Variable', 'Yaldevi Variable', 'Segoe UI', system-ui, sans-serif;
   --head-stretch: normal;
   --facet: rgb(255 255 255 / 0.45);
 

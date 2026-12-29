@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Icon } from '../engine/icons';
 import { Link } from '../lib/router';
 import { cloudList } from '../clouds';
-import { twinOf } from '../clouds/twins';
+import { setLang, t, twinOf, useLang, type Lang } from '../i18n';
 import type { Cloud, CloudId } from '../clouds/types';
 import { Search } from './Search';
 
@@ -31,6 +31,37 @@ export function Mark() {
       <path className="m-r" d="M28 12l-12 6v11l12-6z" />
       <path className="m-t" d="M16 6l12 6-12 6L4 12z" />
     </svg>
+  );
+}
+
+const LANGS: { id: Lang; name: string; short: string; ask: string }[] = [
+  { id: 'en', name: 'English', short: 'EN', ask: 'Read this site in English' },
+  { id: 'si', name: 'සිංහල', short: 'සිං', ask: 'මේ site එක සිංහලෙන් කියවන්න' },
+];
+
+function Language() {
+  const lang = useLang();
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const choose = async (id: Lang) => {
+    if (id === lang) return;
+    setState('busy');
+    setState((await setLang(id)) ? 'idle' : 'failed');
+  };
+  return (
+    <div className="switch langs" role="group" aria-label={t('Language of the explanations')} aria-busy={state === 'busy'}>
+      <Icon name="translate" size={18} />
+      {LANGS.map((l) => (
+        <button key={l.id} type="button" lang={l.id} aria-pressed={l.id === lang} aria-label={l.ask} onClick={() => choose(l.id)}>
+          <span className="long">{l.name}</span>
+          <span className="short">{l.short}</span>
+        </button>
+      ))}
+      {state === 'failed' && (
+        <p role="alert" className="lang-failed">
+          Sinhala did not load. Check your connection and press it again.
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -68,37 +99,43 @@ export function Header({ path, cloud }: { path: string; cloud?: Cloud }) {
         <Mark />
         <span>Cloud in Motion</span>
       </Link>
-      <div className="switch" role="group" aria-label="Choose a cloud">
+      <div className="switch" role="group" aria-label={t('Choose a cloud')}>
         {cloudList.map((c) => (
-          <Link key={c.id} to={across(path, c.id)} aria-current={c === cloud ? 'true' : undefined}>
+          <Link key={c.id} to={across(path, c.id)} aria-current={c.id === cloud?.id ? 'true' : undefined}>
             {c.name}
           </Link>
         ))}
       </div>
       {cloud ? (
-        <nav aria-label="Main">
+        <nav aria-label={t('Main')}>
           {NAV.map((n) => (
             <Link key={n.to} to={`/${cloud.id}${n.to}`} aria-current={n.on.includes(area) ? 'page' : undefined}>
               <Icon name={n.icon} size={18} />
-              <span>{n.label}</span>
+              <span>{t(n.label)}</span>
             </Link>
           ))}
         </nav>
       ) : (
-        <nav aria-label="Main" className="few">
+        <nav aria-label={t('Main')} className="few">
           <Link to="/compare" aria-current={path === '/compare' ? 'page' : undefined}>
             <Icon name="scale" size={18} />
-            <span>Compare</span>
+            <span>{t('Compare')}</span>
           </Link>
         </nav>
       )}
       <div className="tools">
-        <button type="button" className="search-open" onClick={() => setOpen(true)} aria-label="Search">
+        <Language />
+        <button type="button" className="search-open" onClick={() => setOpen(true)} aria-label={t('Search')}>
           <Icon name="search" size={18} />
-          <span>Search</span>
+          <span>{t('Search')}</span>
           <kbd>Ctrl K</kbd>
         </button>
-        <button type="button" className="square" onClick={flip} aria-label={`Use the ${theme === 'dark' ? 'light' : 'dark'} theme`}>
+        <button
+          type="button"
+          className="square"
+          onClick={flip}
+          aria-label={theme === 'dark' ? t('Use the light theme') : t('Use the dark theme')}
+        >
           <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
         </button>
       </div>

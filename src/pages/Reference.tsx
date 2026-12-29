@@ -3,6 +3,7 @@ import { Command } from '../components/Command';
 import { Text } from '../components/Text';
 import { Link } from '../lib/router';
 import { useCloud } from '../clouds/context';
+import { t } from '../i18n';
 import { Footer } from '../components/Footer';
 
 const TABS = [
@@ -15,7 +16,7 @@ export function Reference({ tab = 'services' }: { tab?: string }) {
   const cloud = useCloud();
   const base = `/${cloud.id}`;
   const [q, setQ] = useState('');
-  const at = TABS.some((t) => t.id === tab) ? tab : 'services';
+  const at = TABS.some((x) => x.id === tab) ? tab : 'services';
   const has = (...text: string[]) => text.join(' ').toLowerCase().includes(q.trim().toLowerCase());
   const services = useMemo(() => cloud.services.filter((s) => has(s.name, s.what, s.when, s.twin, s.area)), [q, cloud]);
   const terms = useMemo(() => cloud.glossary.filter((g) => has(g.term, g.means)), [q, cloud]);
@@ -25,25 +26,25 @@ export function Reference({ tab = 'services' }: { tab?: string }) {
 
   return (
     <main className="page reference">
-      <h1>{cloud.name} reference</h1>
+      <h1>{t('{cloud} reference', { cloud: cloud.name })}</h1>
       <div className="ref-bar">
-        <nav aria-label="Reference sections">
-          {TABS.map((t) => (
-            <Link key={t.id} to={`${base}/reference${t.to}`} keepScroll aria-current={at === t.id ? 'page' : undefined}>
-              {t.label}
+        <nav aria-label={t('Reference sections')}>
+          {TABS.map((x) => (
+            <Link key={x.id} to={`${base}/reference${x.to}`} keepScroll aria-current={at === x.id ? 'page' : undefined}>
+              {t(x.label)}
             </Link>
           ))}
         </nav>
         <input
           type="search"
-          placeholder="Filter this list"
-          aria-label="Filter this list"
+          placeholder={t('Filter this list')}
+          aria-label={t('Filter this list')}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
       </div>
 
-      {!count && <p className="none">Nothing here matches “{q}”.</p>}
+      {!count && <p className="none">{t('Nothing here matches “{q}”.', { q })}</p>}
 
       {at === 'services' && !!count && (
         <>

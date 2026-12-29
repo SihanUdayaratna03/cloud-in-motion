@@ -6,6 +6,7 @@ import { lesson } from '../engine/compact';
 import { visibleAt } from '../engine/scene';
 import { Stage } from '../engine/Stage';
 import type { Flow, NodeItem, SceneDef, StageState } from '../engine/types';
+import { t, useLang } from '../i18n';
 import { Link } from '../lib/router';
 
 /** One click on a shop, followed from the browser to the database and back. */
@@ -90,22 +91,23 @@ export function Journey() {
   const [at, setAt] = useState(0);
   const [auto, setAuto] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [down, setDown] = useState<string[]>([]);
+  const lang = useLang();
   const name = NAMES[cloud];
 
   // After a full trip the same trip starts again with the other cloud's names.
   useEffect(() => {
     if (!auto) return;
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       if (at < STOPS.length - 1) return setAt(at + 1);
       setAt(0);
       if (!down.length) setCloud(cloud === 'aws' ? 'azure' : 'aws');
     }, SECONDS * 1000);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [auto, at, cloud, down]);
 
   const def: SceneDef = useMemo(
-    () => ({ ...scene, nodes: scene.nodes.map((n): NodeItem => ({ ...n, label: NAMES[cloud][n.id] })) }),
-    [cloud],
+    () => ({ ...scene, nodes: scene.nodes.map((n): NodeItem => ({ ...n, label: t(NAMES[cloud][n.id]) })) }),
+    [cloud, lang],
   );
 
   const trip = useMemo(() => {
@@ -118,26 +120,30 @@ export function Journey() {
     const back = [...whole.split('>')].reverse().join('>');
     const spare = down.length > 0;
     const words = [
-      `You open a shop. ${name.dns} tells the browser where it lives.`,
-      `${name.edge} meets you in a city nearby and hands over the pictures from ${name.files}.`,
+      t('You open a shop. {dns} tells the browser where it lives.', name),
+      t('{edge} meets you in a city nearby and hands over the pictures from {files}.', name),
       server
-        ? `The ${name.lb} looks for a healthy server${spare ? ' and skips the broken one' : ''}.`
-        : `The ${name.lb} finds no healthy server at all.`,
+        ? t(spare ? 'The {lb} skips the broken part and finds a healthy server.' : 'The {lb} looks for a healthy server.', name)
+        : t('The {lb} finds no healthy server at all.', name),
       server
-        ? `A server in ${server === 's1' ? 'zone A' : 'zone B'} runs the shop’s code.`
-        : 'Both servers are down, so the trip ends here. Click one to repair it.',
+        ? t('A server in zone {zone} runs the shop’s code.', { zone: server === 's1' ? 'A' : 'B' })
+        : t('Both servers are down, so the trip ends here. Click one to repair it.'),
       !server
-        ? 'Nobody is left to ask the database.'
+        ? t('Nobody is left to ask the database.')
         : data
           ? data === 'd1'
-            ? `${name.d1} looks up the price.`
-            : 'The main database is gone. The standby in the other zone answers instead.'
-          : 'Both databases are down. The page opens, but without prices.',
+            ? t('{d1} looks up the price.', name)
+            : t('The main database is gone. The standby in the other zone answers instead.')
+          : t('Both databases are down. The page opens, but without prices.'),
       !server
-        ? 'No page. This is what one more healthy server would have saved.'
+        ? t('No page. This is what one more healthy server would have saved.')
         : data
-          ? `The page is on your screen, a fifth of a second after the click${spare ? ', although something is broken' : ''}.`
-          : 'Half a page. Click a database to repair it.',
+          ? t(
+              spare
+                ? 'The page is on your screen in a fifth of a second, although something is broken.'
+                : 'The page is on your screen, a fifth of a second after the click.',
+            )
+          : t('Half a page. Click a database to repair it.'),
     ];
     const flows: Flow[][] = [
       [way('you>dns>you')],
@@ -171,8 +177,8 @@ export function Journey() {
       ['s1', 's2', 'd1', 'd2'],
       ['you', 'edge', 'dns'],
     ];
-    return { text: words[at], flows: flows[at], notes: { [spot]: note }, focus: near[at], ok };
-  }, [at, down, name]);
+    return { text: words[at], flows: flows[at], notes: { [spot]: t(note) }, focus: near[at], ok };
+  }, [at, down, name, lang]);
 
   const state: StageState = useMemo(() => {
     const on = new Set(visible);
@@ -191,19 +197,20 @@ export function Journey() {
   };
 
   return (
-    <section className="journey" data-cloud={cloud} aria-label="Follow one click through the cloud">
+    <section className="journey" data-cloud={cloud} aria-label={t('Follow one click through the cloud')}>
       <div className="journey-text">
-        <h1>See what happens after you click</h1>
+        <h1>{t('See what happens after you click')}</h1>
         <p>
-          {clouds.aws.lessons.length + clouds.azure.lessons.length} animated lessons on AWS and Azure, from your first login to systems that
-          survive a lost data centre.
+          {t('{n} animated lessons on AWS and Azure, in English and Sinhala, from your very first login to industry level.', {
+            n: clouds.aws.lessons.length + clouds.azure.lessons.length,
+          })}
         </p>
         <div className="hero-actions">
           <Link className="btn primary big" data-cloud="aws" to="/aws">
-            Learn AWS
+            {t('Learn {cloud}', { cloud: 'AWS' })}
           </Link>
           <Link className="btn primary big" data-cloud="azure" to="/azure">
-            Learn Azure
+            {t('Learn {cloud}', { cloud: 'Azure' })}
           </Link>
         </div>
       </div>
@@ -211,12 +218,15 @@ export function Journey() {
       <Stage
         def={def}
         state={state}
-        label={`One click on ${clouds[cloud].name}: ${STOPS[at]}`}
+        label={t('One click on {cloud}: {stop}', { cloud: clouds[cloud].name, stop: t(STOPS[at]) })}
         onPick={hit}
         pickRole="button"
         pickLabel={(id) =>
           BREAKABLE.includes(id)
-            ? `${down.includes(id) ? 'Repair' : 'Break'} ${name[id]} in zone ${id.endsWith('1') ? 'A' : 'B'}`
+            ? t(down.includes(id) ? 'Repair {name} in zone {zone}' : 'Break {name} in zone {zone}', {
+                name: name[id],
+                zone: id.endsWith('1') ? 'A' : 'B',
+              })
             : undefined
         }
         follow
@@ -227,7 +237,7 @@ export function Journey() {
         <div className="journey-say">
           <p aria-live={auto ? 'off' : 'polite'}>{trip.text}</p>
           <div className="journey-tools">
-            <div className="switch" role="group" aria-label="Show the names of">
+            <div className="switch" role="group" aria-label={t('Show the names of')}>
               {(['aws', 'azure'] as const).map((c) => (
                 <button
                   key={c}
@@ -238,23 +248,23 @@ export function Journey() {
                     setAuto(false);
                   }}
                 >
-                  {clouds[c].name} names
+                  {t('{cloud} names', { cloud: clouds[c].name })}
                 </button>
               ))}
             </div>
             <button type="button" className="btn" onClick={() => setAuto(!auto)}>
               <Icon name={auto ? 'pause' : 'play'} size={16} />
-              {auto ? 'Pause' : 'Play'}
+              {t(auto ? 'Pause' : 'Play')}
             </button>
             {down.length ? (
               <button type="button" className="btn" onClick={() => setDown([])}>
                 <Icon name="retry" size={16} />
-                Repair all
+                {t('Repair all')}
               </button>
             ) : (
               <button type="button" className="btn" onClick={() => hit('s1')}>
                 <Icon name="bolt" size={16} />
-                Break a server
+                {t('Break a server')}
               </button>
             )}
           </div>
@@ -264,10 +274,12 @@ export function Journey() {
             <li key={s} className={i < at ? 'past' : i === at ? 'now' : ''}>
               <button type="button" onClick={() => go(i)} aria-current={i === at ? 'step' : undefined}>
                 <i key={`${i === at}${auto}${cloud}`} className={i === at && auto ? 'run' : ''} aria-hidden="true" />
-                <strong>{s}</strong>
-                <span>{[name.dns, name.edge, name.lb, name.s1, name.d1, trip.ok ? 'About 0.2 seconds' : 'Something is missing'][i]}</span>
+                <strong>{t(s)}</strong>
+                <span>
+                  {[name.dns, name.edge, name.lb, name.s1, name.d1, t(trip.ok ? 'About 0.2 seconds' : 'Something is missing')][i]}
+                </span>
               </button>
-              {i === at && !auto && <Link to={`/${cloud}/learn/${LESSONS[cloud][i]}`}>Open the lesson</Link>}
+              {i === at && !auto && <Link to={`/${cloud}/learn/${LESSONS[cloud][i]}`}>{t('Open the lesson')}</Link>}
             </li>
           ))}
         </ol>

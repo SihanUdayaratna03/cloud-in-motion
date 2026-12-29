@@ -1,13 +1,18 @@
 import { Fragment, useMemo, useState } from 'react';
 import { Text } from '../components/Text';
 import { Icon } from '../engine/icons';
-import type { Question } from '../engine/types';
+import { t } from '../i18n';
 import { Link } from '../lib/router';
 import { markScore, useProgress } from '../lib/store';
 import { useCloud } from '../clouds/context';
 import type { Cloud } from '../clouds/types';
 
-type Item = Question & { slug: string; from: string };
+/** Which question, and in which order its answers appear. The words come later, in the current language. */
+interface Pick {
+  slug: string;
+  n: number;
+  order: number[];
+}
 
 const shuffle = <T,>(list: T[]) => {
   const a = [...list];
@@ -18,16 +23,17 @@ const shuffle = <T,>(list: T[]) => {
   return a;
 };
 
-const build = (cloud: Cloud, slug?: string): Item[] => {
+const draw = (cloud: Cloud, slug?: string): Pick[] => {
   const all = cloud.lessons
     .filter((l) => !slug || l.slug === slug)
-    .flatMap((l) => l.quiz.map((q) => ({ ...q, slug: l.slug, from: l.title })));
-  const chosen = slug ? all : shuffle(all).slice(0, 10);
-  return chosen.map((q) => {
-    const right = q.options[q.answer];
-    const options = shuffle(q.options);
-    return { ...q, options, answer: options.indexOf(right) };
-  });
+    .flatMap((l) => l.quiz.map((q, n) => ({ slug: l.slug, n, order: shuffle(q.options.map((_, i) => i)) })));
+  return slug ? all : shuffle(all).slice(0, 10);
+};
+
+const fill = (cloud: Cloud, { slug, n, order }: Pick) => {
+  const l = cloud.lessons.find((x) => x.slug === slug)!;
+  const q = l.quiz[n];
+  return { ...q, slug, from: l.title, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
 };
 
 export function Practice({ slug }: { slug?: string }) {
@@ -36,7 +42,8 @@ export function Practice({ slug }: { slug?: string }) {
   const { best } = useProgress();
   const bestOf = (s: string) => best[`${cloud.id}/${s}`];
   const [round, setRound] = useState(0);
-  const items = useMemo(() => build(cloud, slug), [cloud, slug, round]);
+  const picks = useMemo(() => draw(cloud, slug), [cloud.id, slug, round]);
+  const items = picks.map((p) => fill(cloud, p));
   const [at, setAt] = useState(0);
   const [picked, setPicked] = useState<(number | undefined)[]>([]);
   const lesson = cloud.lessons.find((l) => l.slug === slug);
@@ -61,13 +68,13 @@ export function Practice({ slug }: { slug?: string }) {
 
   return (
     <main className="page practice">
-      <nav className="side" aria-label="Topics">
+      <nav className="side" aria-label={t('Topics')}>
         <Link to={`${base}/practice`} aria-current={!slug ? 'page' : undefined}>
-          <span>Mixed, 10 questions</span>
+          <span>{t('Mixed, 10 questions')}</span>
         </Link>
         {cloud.levels.map((level) => (
           <Fragment key={level.name}>
-            <h2>{level.name}</h2>
+            <h2>{t(level.name)}</h2>
             {cloud.lessons
               .filter((l) => level.slugs.includes(l.slug))
               .map((l) => (
@@ -81,15 +88,13 @@ export function Practice({ slug }: { slug?: string }) {
       </nav>
 
       <section className="quiz" aria-live="polite">
-        <h1>{lesson ? lesson.title : 'Mixed practice'}</h1>
+        <h1>{lesson ? lesson.title : t('Mixed practice')}</h1>
         {done ? (
           <div className="result">
-            <p className="big-score">
-              {score} of {items.length} right
-            </p>
+            <p className="big-score">{t('{n} of {all} right', { n: score, all: items.length })}</p>
             {items.some((x, i) => picked[i] !== x.answer) ? (
               <>
-                <h2>Worth another look</h2>
+                <h2>{t('Worth another look')}</h2>
                 <ul>
                   {items
                     .filter((x, i) => picked[i] !== x.answer)
@@ -99,26 +104,30 @@ export function Practice({ slug }: { slug?: string }) {
                           <Text>{x.q}</Text>
                         </strong>
                         <Text>{x.options[x.answer]}</Text>
-                        {!slug && <Link to={`${base}/learn/${x.slug}`}>Open the lesson: {x.from}</Link>}
+                        {!slug && (
+                          <Link to={`${base}/learn/${x.slug}`}>
+                            {t('Open the lesson')}: {x.from}
+                          </Link>
+                        )}
                       </li>
                     ))}
                 </ul>
               </>
             ) : (
-              <p>You have this one.</p>
+              <p>{t('You have this one.')}</p>
             )}
             <div className="row">
               <button type="button" className="btn" onClick={again}>
-                <Icon name="retry" size={18} /> {slug ? 'Try again' : 'Ten more'}
+                <Icon name="retry" size={18} /> {t(slug ? 'Try again' : 'Ten more')}
               </button>
               {lesson && (
                 <Link className="btn" to={`${base}/learn/${lesson.slug}`}>
-                  Back to the lesson
+                  {t('Back to the lesson')}
                 </Link>
               )}
               {nextLesson && (
                 <Link className="btn primary" to={`${base}/learn/${nextLesson.slug}`}>
-                  Next: {nextLesson.title}
+                  {t('Next: {lesson}', { lesson: nextLesson.title })}
                 </Link>
               )}
             </div>
@@ -126,8 +135,8 @@ export function Practice({ slug }: { slug?: string }) {
         ) : (
           <>
             <p className="count">
-              Question {at + 1} of {items.length}
-              {!slug && `, from ${q.from}`}
+              {t('Question {n} of {all}', { n: at + 1, all: items.length })}
+              {!slug && ` (${q.from})`}
             </p>
             <h2>
               <Text>{q.q}</Text>
@@ -149,10 +158,10 @@ export function Practice({ slug }: { slug?: string }) {
             {choice !== undefined && (
               <div className="why">
                 <p>
-                  <strong>{choice === q.answer ? 'Correct.' : 'Not quite.'}</strong> <Text>{q.why}</Text>
+                  <strong>{t(choice === q.answer ? 'Correct.' : 'Not quite.')}</strong> <Text>{q.why}</Text>
                 </p>
                 <button type="button" className="btn primary" autoFocus onClick={() => setAt(at + 1)}>
-                  {at === items.length - 1 ? 'See your score' : 'Next question'}
+                  {t(at === items.length - 1 ? 'See your score' : 'Next question')}
                 </button>
               </div>
             )}

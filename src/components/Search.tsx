@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { go } from '../lib/router';
 import { cloudList } from '../clouds';
+import { cloudListNow, t, useLang } from '../i18n';
 import type { Cloud } from '../clouds/types';
 
 interface Hit {
@@ -12,50 +13,58 @@ interface Hit {
   hay: string;
 }
 
-const index: Hit[] = cloudList.flatMap((c) => [
-  ...c.lessons.map((l) => ({
-    cloud: c.id,
-    title: l.title,
-    where: `${c.name} lesson`,
-    lesson: true,
-    to: `/${c.id}/learn/${l.slug}`,
-    hay: `${c.name} ${l.title} ${l.blurb} ${l.learn.join(' ')}`,
-  })),
-  ...c.lessons.flatMap((l) =>
-    l.steps
-      .map((s, i) => ({
+/** English words always count, because service names and most cloud terms are English in every language. */
+function buildIndex(): Hit[] {
+  return cloudListNow().flatMap((c, k) => {
+    const en = cloudList[k];
+    return [
+      ...c.lessons.map((l, i) => ({
         cloud: c.id,
-        title: s.title,
-        where: `${c.name}, ${l.title}`,
+        title: l.title,
+        where: t('{cloud} lesson', { cloud: c.name }),
+        lesson: true,
+        to: `/${c.id}/learn/${l.slug}`,
+        hay: `${c.name} ${l.title} ${l.blurb} ${l.learn.join(' ')} ${en.lessons[i].title} ${en.lessons[i].blurb}`,
+      })),
+      ...c.lessons.flatMap((l, i) =>
+        l.steps
+          .map((s, n) => ({
+            cloud: c.id,
+            title: s.title,
+            where: `${c.name}, ${l.title}`,
+            lesson: false,
+            to: `/${c.id}/learn/${l.slug}/${n + 1}`,
+            hay: `${c.name} ${s.title} ${l.title} ${s.body.join(' ')} ${en.lessons[i].steps[n].title}`,
+          }))
+          .slice(0, -1),
+      ),
+      ...c.services.map((s) => ({
+        cloud: c.id,
+        title: s.name,
+        where: t('{cloud} service', { cloud: c.name }),
         lesson: false,
-        to: `/${c.id}/learn/${l.slug}/${i + 1}`,
-        hay: `${c.name} ${s.title} ${l.title} ${s.body.join(' ')}`,
-      }))
-      .slice(0, -1),
-  ),
-  ...c.services.map((s) => ({
-    cloud: c.id,
-    title: s.name,
-    where: `${c.name} service`,
-    lesson: false,
-    to: s.lesson ? `/${c.id}/learn/${s.lesson}` : `/${c.id}/reference`,
-    hay: `${c.name} ${s.name} ${s.what} ${s.twin}`,
-  })),
-  ...c.glossary.map((g) => ({
-    cloud: c.id,
-    title: g.term,
-    where: `${c.name} glossary`,
-    lesson: false,
-    to: `/${c.id}/reference/glossary`,
-    hay: `${c.name} ${g.term} ${g.means}`,
-  })),
-]);
+        to: s.lesson ? `/${c.id}/learn/${s.lesson}` : `/${c.id}/reference`,
+        hay: `${c.name} ${s.name} ${s.what} ${s.twin}`,
+      })),
+      ...c.glossary.map((g, i) => ({
+        cloud: c.id,
+        title: g.term,
+        where: t('{cloud} glossary', { cloud: c.name }),
+        lesson: false,
+        to: `/${c.id}/reference/glossary`,
+        hay: `${c.name} ${g.term} ${g.means} ${en.glossary[i].means}`,
+      })),
+    ];
+  });
+}
 
 /** Searches both clouds, with the one you are in first. */
 export function Search({ cloud, onClose }: { cloud?: Cloud; onClose: () => void }) {
   const box = useRef<HTMLDialogElement>(null);
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
+  const lang = useLang();
+  const index = useMemo(buildIndex, [lang]);
 
   useEffect(() => {
     box.current?.showModal();
@@ -79,7 +88,7 @@ export function Search({ cloud, onClose }: { cloud?: Cloud; onClose: () => void 
       .sort((a, b) => b.score - a.score)
       .slice(0, 12)
       .map((x) => x.h);
-  }, [q, cloud]);
+  }, [q, cloud, index]);
 
   const open = (h?: Hit) => {
     if (!h) return;
@@ -88,13 +97,13 @@ export function Search({ cloud, onClose }: { cloud?: Cloud; onClose: () => void 
   };
 
   return (
-    <dialog ref={box} className="search" aria-label="Search" onClose={onClose} onClick={(e) => e.target === box.current && onClose()}>
+    <dialog ref={box} className="search" aria-label={t('Search')} onClose={onClose} onClick={(e) => e.target === box.current && onClose()}>
       <div className="search-in">
         <input
           autoFocus
           type="search"
-          placeholder="Search lessons, services and terms"
-          aria-label="Search lessons, services and terms"
+          placeholder={t('Search lessons, services and terms')}
+          aria-label={t('Search lessons, services and terms')}
           role="combobox"
           aria-expanded="true"
           aria-controls="hits"
@@ -114,7 +123,7 @@ export function Search({ cloud, onClose }: { cloud?: Cloud; onClose: () => void 
             if (e.key === 'Enter') open(hits[at]);
           }}
         />
-        <ul id="hits" role="listbox" aria-label="Results">
+        <ul id="hits" role="listbox" aria-label={t('Results')}>
           {hits.map((h, i) => (
             <li
               key={`${h.where}${h.title}${h.to}`}
@@ -129,7 +138,7 @@ export function Search({ cloud, onClose }: { cloud?: Cloud; onClose: () => void 
             </li>
           ))}
         </ul>
-        {!hits.length && <p className="none">Nothing matches “{q}”. Try a service name, such as S3 or Blob Storage.</p>}
+        {!hits.length && <p className="none">{t('Nothing matches “{q}”. Try a service name, such as S3 or Blob Storage.', { q })}</p>}
       </div>
     </dialog>
   );
