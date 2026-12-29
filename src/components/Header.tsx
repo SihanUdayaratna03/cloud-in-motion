@@ -10,7 +10,7 @@ const NAV = [
   { to: '/notes', label: 'Notes', icon: 'doc', on: ['notes'] },
   { to: '', label: 'Lessons', icon: 'book', on: ['', 'learn'] },
   { to: '/playground', label: 'Playground', icon: 'pulse', on: ['playground'] },
-  { to: '/practice', label: 'Practice', icon: 'check', on: ['practice'] },
+  { to: '/practice', label: 'Practice', icon: 'check', on: ['practice', 'exam'] },
   { to: '/reference', label: 'Reference', icon: 'list', on: ['reference'] },
 ];
 
@@ -22,7 +22,7 @@ function across(path: string, to: CloudId) {
     const twin = twinOf(from, slug);
     return twin ? `/${to}/${area}/${twin.slug}` : `/${to}`;
   }
-  return `/${to}${area ? `/${area}` : ''}${(area === 'reference' || area === 'notes') && slug ? `/${slug}` : ''}`;
+  return `/${to}${area ? `/${area}` : ''}${['reference', 'notes', 'exam'].includes(area) && slug ? `/${slug}` : ''}`;
 }
 
 export function Mark() {
