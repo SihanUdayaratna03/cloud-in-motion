@@ -14,6 +14,8 @@ const WANTED = {
   copy: 'copy',
   cross: 'x',
   doc: 'file-text',
+  down: 'download',
+  flag: 'flag',
   left: 'chevron-left',
   list: 'list',
   moon: 'moon',

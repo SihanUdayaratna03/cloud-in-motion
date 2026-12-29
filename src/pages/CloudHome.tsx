@@ -8,6 +8,7 @@ import { useMapState, usePick } from '../lib/map';
 import { Link } from '../lib/router';
 import { useProgress } from '../lib/store';
 import { areas } from '../clouds/notes';
+import { ExamCard } from './Exam';
 import { AreaMark } from './Notes';
 
 export function CloudHome() {
@@ -107,7 +108,7 @@ export function CloudHome() {
             ))}
           </nav>
         </div>
-        {cloud.levels.map((level) => (
+        {cloud.levels.map((level, k) => (
           <section className="level" key={level.name} id={level.name.toLowerCase()} aria-labelledby={`${level.name}-title`}>
             <header>
               <h3 id={`${level.name}-title`}>{t(level.name)}</h3>
@@ -146,6 +147,7 @@ export function CloudHome() {
                 );
               })}
             </ol>
+            <ExamCard level={k} />
           </section>
         ))}
       </section>

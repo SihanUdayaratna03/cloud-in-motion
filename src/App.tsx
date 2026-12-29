@@ -7,6 +7,7 @@ import { ShapeDefs } from './engine/Shapes';
 import { cloudsNow, t, useLang } from './i18n';
 import { Link, usePath } from './lib/router';
 import { CloudHome } from './pages/CloudHome';
+import { Exam } from './pages/Exam';
 import { Compare, Landing } from './pages/Landing';
 import { LessonPage } from './pages/LessonPage';
 import { Notes } from './pages/Notes';
@@ -30,6 +31,14 @@ function inside(cloud: Cloud, area?: string, slug?: string, step?: string) {
   if (area === 'playground') return { title: t('{cloud} playground', { cloud: cloud.name }), page: <Playground /> };
   if (area === 'practice' && (!slug || known))
     return { title: t('{cloud} practice', { cloud: cloud.name }), page: <Practice key={slug ?? 'mixed'} slug={slug} /> };
+  if (area === 'exam') {
+    const level = cloud.levels.findIndex((l) => l.name.toLowerCase() === slug);
+    if (level < 0) return null;
+    return {
+      title: t('{cloud} exam: {level}', { cloud: cloud.name, level: t(cloud.levels[level].name) }),
+      page: <Exam key={`${cloud.id}${level}`} level={level} />,
+    };
+  }
   if (area === 'reference') return { title: t('{cloud} reference', { cloud: cloud.name }), page: <Reference tab={slug} /> };
   return null;
 }

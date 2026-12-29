@@ -83,6 +83,9 @@ export function Practice({ slug }: { slug?: string }) {
                   <small>{bestOf(l.slug) !== undefined ? `${bestOf(l.slug)}/${l.quiz.length}` : ''}</small>
                 </Link>
               ))}
+            <Link className="to-exam" to={`${base}/exam/${level.name.toLowerCase()}`}>
+              <span>{t('{level} exam and certificate', { level: t(level.name) })}</span>
+            </Link>
           </Fragment>
         ))}
       </nav>
