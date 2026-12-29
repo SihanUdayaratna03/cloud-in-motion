@@ -1,0 +1,718 @@
+# what-is-the-cloud
+T Azure කියන්නේ මොකක්ද
+B Microsoft එකේ cloud එක, ඒක කුලියට ගන්න පුළුවන් මට්ටම් තුන.
+L Azure එකෙන් කුලියට ගන්නේ මොනවද | IaaS, PaaS, SaaS සරලව | හැමවෙලේම ඔයාගේ වැඩ වෙන දේවල්
+## කවදාවත් අත තියන්නේ නැති computer එකක්
+**Azure** කියන්නේ Microsoft එකේ cloud එක. Data centres හදලා run කරන්නේ Microsoft. ඔයා internet එක හරහා ඒවායින් කෑලි කුලියට ගන්නවා: server එකක්, database එකක්, files තියන්න තැනක්.
+විනාඩි වලින් පටන් ගන්න, එදාම හිත වෙනස් කරගන්න පුළුවන්. Hardware සල්ලි දීලා ගන්නවා වෙනුවට පාවිච්චි කරපු දේට ගෙවනවා.
+> වතුර වීදුරුවක් බොන්න කවුරුත් ළිඳක් හාරන්නේ නැහැ. Tap එක අරිනවා, meter එක ගණන් කරනවා.
+## Machine එක කුලියට ගන්න
+පහළම මට්ටම **virtual machine** එකක්. සම්පූර්ණ computer එකක් හම්බවෙනවා, හැමදේම තීරණය කරන්නේ ඔයා: operating system, software, settings.
+ගෙදර වැඩ ඔක්කොමත් ඔයාගේ: updates, security fixes. මේ මට්ටමට කියන්නේ **IaaS** (infrastructure as a service).
+## Code එකට තැනක් කුලියට ගන්න
+එක මට්ටමක් උඩට ගියාම ඔයා ගේන්නේ code එක විතරයි. Computer එක, operating system එක, updates ඔක්කොම Azure දෙනවා. මේක **PaaS** (platform as a service). ප්‍රසිද්ධම උදාහරණය **App Service**.
+පාලනය ටිකක් අඩු වෙනවා, හවස් වරු ආපහු හම්බවෙනවා. පළවෙනි website එකකට සාමාන්‍යයෙන් හරියන මට්ටම මේක.
+@ පටන් ගන්න හොඳ තැනක්
+## ඉවර කරපු දේ කුලියට ගන්න
+උඩම තියෙන්නේ හදලා ඉවර product එකක්, Microsoft 365 වගේ. මේක **SaaS** (software as a service). Sign in වෙලා වැඩ කරනවා.
+[ උඩට යද්දි | බලාගන්න දේවල් අඩුයි | ඉක්මනට පටන් ගන්න පුළුවන්
+[ පහළට යද්දි | පාලනය වැඩියි | ගෙදර වැඩ වැඩියි
+> ගෙදර උයනවා, pizza එකක් order කරනවා, restaurant එකේ කනවා. කෑම එක එකමයි, පිඟන් හෝදන එක වෙනස්.
+## සමහර දේවල් හැමවෙලේම ඔයාගේ
+කොයි මට්ටම තෝරගත්තත්, මේ තුන Microsoft කවදාවත් භාරගන්නේ නැහැ:
+මේ බෙදීමට කියන්නේ **shared responsibility model** කියලා.
++ ඔයාගේ **data**
++ ඔයාගේ **accounts**, sign in වෙන්න පුළුවන් අය
++ මිනිස්සු sign in වෙන **devices**
+@ Data, accounts, devices
+## වැඩේ වෙන උඩම මට්ටම තෝරන්න
+උඩින් පටන් අරන්, තව පාලනයක් ඕනෙ නම් විතරක් පහළට යන්න.
+- Azure Microsoft එකේ computers කුලියට දෙනවා
+- IaaS කියන්නේ machine එකක්, PaaS කියන්නේ code එකට තැනක්, SaaS කියන්නේ ඉවර කරපු product එකක්
+- පාලනය අඩු වෙද්දි වැඩත් අඩුයි
+- Data සහ accounts හැමවෙලේම ඔයාගේ වැඩ
+? පොඩි website එකක් publish කරන්න ඕනෙ, operating system එකක් patch කරන්න කැමති නැහැ. හරියන මට්ටම මොකක්ද?
+= PaaS, App Service වගේ
+x IaaS, virtual machine එකක් වගේ
+x Server එකක් සල්ලි දීලා ගන්න එක
+x මේ එකක්වත් නැහැ
+! PaaS වල ඔයා code එක ගේනවා, යට තියෙන හැමදේම Azure බලාගන්නවා.
+? හැමවෙලේම ඔයාගේ වගකීම මොකක්ද?
+= ඔයාගේ accounts වලට sign in වෙන්න පුළුවන් කාටද කියන එක
+x Data centre එකේ power එක
+x කැඩුණ disks මාරු කරන එක
+x Building එකේ locks
+! කොයි මට්ටමේ වුණත් data, accounts සහ devices ඔයාගේ.
+? App Service වෙනුවට virtual machine එකක් ගන්නේ ඇයි?
+= Operating system එක පාලනය කරන්න ඕනෙ නිසා
+x වැඩ අඩු කරගන්න ඕනෙ නිසා
+x ඒකට updates ඕනෙ නැති නිසා
+x ඒක හැමවෙලේම නොමිලේ නිසා
+! VM එකක ඕනෙ දෙයක් වෙනස් කරන්න පුළුවන්, හැබැයි ඒක බලාගන්නත් ඕනෙ ඔයා.
+
+# regions-and-zones
+T Regions, zones සහ pairs
+B තැනක් තෝරන එක, ඒක ඇතුළේ පැතිරෙන එක, දුරින් යාළුවෙක් තියාගන්න එක.
+L Region එකක් තෝරන හැටි | Zones තියෙන්නේ කොයි regions වලද | Paired region එකක් මොකටද
+## පළවෙනි ප්‍රශ්නය: කොහෙද?
+Azure ලෝකේ පුරා **regions** ගොඩක run වෙනවා. Region එකක් කියන්නේ එක ප්‍රදේශයක data centres ගොඩක්, Central India හෝ Southeast Asia (Singapore) වගේ.
+ඔයා හදන හැමදේම වගේ තියෙන්නේ එක region එකක. Users ට ළඟ එකක් තෝරන්න, මොකද හැම කිලෝමීටරෙකින්ම ප්‍රමාදය වැඩි වෙනවා.
+## Region එකක් ඇතුළේ zones
+**Availability zones** තියෙන regions වල අඩුම තුනක් තියෙනවා. හැම zone එකකටම තමන්ගෙම power, cooling සහ network තියෙනවා. ඒ නිසා එකක වැරැද්දක් අනිත් ඒවාට යන්නේ නැහැ.
+Services zones පාවිච්චි කරන්නේ විදි දෙකකට. **Zonal** resource එකක් ඔයා කියන zone එකේ ඉන්නවා. **Zone-redundant** එකක් Azure එකෙන්ම කීපයක පතුරවනවා.
+## හැම region එකකම zones නැහැ
+Map එකේ Colombo ට ළඟම Azure region එක Chennai. ඒත් South India වල **availability zones නැහැ**, services ත් අඩුයි.
+ඒ නිසා ළඟ teams ගොඩක් ඒ වෙනුවට Central India හෝ Southeast Asia තෝරනවා. හදන්න කලින් හැමවෙලේම region එකේ page එක බලන්න.
+@ ළඟයි, ඒත් zones නැහැ
+## Zones තුනකට පතුරවන්න
+හැම zone එකකම app එකේ copy එකක් run කරන්න. එක zone එකක් කළුවර වුණත්, තුනෙන් දෙකක් තාම වැඩ, users ට දැනෙන්නේ නැහැ.
+@ Zone 2 වැටිලා
+## දුර ඉන්න යාළුවෙක්
+Regions ගොඩකට ලෝකේ ඒ පැත්තෙම **paired region** එකක් තියෙනවා. Central India එකේ ජෝඩුව South India. Geo-redundant storage වගේ සමහර services ඔයා වෙනුවෙන් data ඒ ජෝඩුවට copy කරනවා.
+Azure ජෝඩුවක දෙපැත්තම එකම වෙලාවේ update කරන්නෙත් නැහැ. අලුත් regions වලට ගොඩක් වෙලාවට ජෝඩුවක් නැහැ, ඒවා zones වලින් වැඩ කරගන්නවා.
+@ km සිය ගාණක් දුර
+## ළඟින්, පැතිරිලා, backup එකත් එක්ක
+Users ට ළඟින් තෝරන්න, zones වලට පතුරවන්න, නැති කරගන්න බැරි දේවල් දුර තැනකටත් copy කරන්න.
+- Region එකක් ප්‍රදේශයක්, zones කියන්නේ ඒක ඇතුළේ වෙන වෙනම data centres
+- ඔයාගේ region එකේ zones තියෙනවද කියලා බලන්න
+- Zones වලින් building එකක් වැටෙන එකෙන් බේරෙනවා
+- දෙවෙනි region එකකින් මුළු ප්‍රදේශයම වැටෙන එකෙන් බේරෙනවා
+? Region එකක් තෝරන්න කලින් බලන්න ඕනෙ මොකක්ද?
+= Availability zones සහ ඔයාට ඕනෙ services තියෙනවද කියලා
+x එහේ වෙලාව
+x ඒක කොච්චර පරණද කියලා
+x Portal එකේ ඒකේ පාට
+! Regions එක වගේ නැහැ. සමහර ඒවායේ zones නැහැ, අලුත් services ඔක්කොටම එන්නෙත් නැහැ.
+? "Zone-redundant" කියන්නේ මොකක්ද?
+= Azure resource එක zones කීපයක පතුරවනවා
+x Resource එක ඔයා තෝරන එක zone එකක ඉන්නවා
+x Zone එකට අමතර එකක් තියෙනවා
+x ඒක හැම region එකකම වැඩ
+! ඔයා zone redundancy ඉල්ලනවා, පතුරවන එක Azure කරනවා.
+? Paired region එකක් වැඩකට එන්නේ මොකටද?
+= පළවෙනි region එකෙන් ඈත data copy එකක් තියාගන්න
+x App එකක් දෙගුණයක් වේගවත් කරන්න
+x VM එකක මිල අඩු කරන්න
+x Sign in වෙන්න
+! Geo-redundant storage වගේ services මුළු region එකක්ම නැති වුණත් බේරෙන්න ජෝඩුව පාවිච්චි කරනවා.
+
+# tools
+T Portal, CLI සහ PowerShell
+B Azure එකට කතා කරන විදි හතරක්, ඒ ඔක්කොම අහගෙන ඉන්න එක service එක.
+L Portal එකේ පාර හොයාගන්න හැටි | az ද PowerShell ද | Portal එකේ හදපු දෙයක් file එකකට ගන්න හැටි
+## Portal එකෙන් පටන් ගන්න
+**Azure portal** එකේ හැමදේම pages විදිහට පේනවා. උඩ තියෙන search bar එක ඕනෙ menu එකකට වඩා වේගවත්: service එකක් හෝ ඔයාගේ resource එකේ නම type කරන්න.
+මොනවා හරි පේන්නේ නැත්නම් **subscription filter** එක බලන්න. ගොඩක් වෙලාවට හේතුව ඒකයි.
+## ඒ වෙනුවට type කරන්න
+**Azure CLI** එකේ හැම command එකක්ම පටන් ගන්නේ `az` වලින්. පිළිවෙළ හැමවෙලේම දේ, ඊට පස්සේ වැඩේ: `az vm list`, `az group create`.
+Portal එකේ උඩ තියෙන පොඩි icon එක **Cloud Shell**. ඒකෙන් දැනටමත් sign in වෙලා තියෙන terminal එකක් හම්බවෙනවා.
+$ වටපිටාව බලන්න
+## නැත්නම් PowerShell
+**Azure PowerShell** එකෙනුත් ඒ වැඩේම වෙනවා, `Get-AzVM` වගේ නම් වලින්. ඒකෙන් දෙන්නේ text නෙවෙයි objects, Windows administrators ලා ඒකට කැමතියි.
+ඔයාට හුරු එක තෝරන්න. දෙකෙන්ම හැමදේම වගේ කරන්න පුළුවන්.
+[ Azure CLI | `az vm list` | Linux වගේ දැනෙනවා
+[ PowerShell | `Get-AzVM` | Windows වගේ දැනෙනවා
+## Clicks වල ඉඳන් file එකකට
+Create ඔබන්න කලින් portal එකේ **Download a template for automation** කියලා එකක් තියෙනවා. දැනටමත් තියෙන දෙයකට නම් **Export template** පාවිච්චි කරන්න.
+Setup එකක් text විදිහට පේන්නේ කොහොමද කියලා ඉගෙන ගන්න හොඳ විදිහක්. ආයෙ පාවිච්චි කරන්න කලින් පිරිසිදු කරගන්න.
+@ ඔයාගේ VM එක, text විදිහට
+## ඔයාගෙම program එකෙන්
+Python, .NET, Java, JavaScript, Go වලට තියෙන **SDK** එකකින් ඒ requests ම යවනවා. `DefaultAzureCredential` එතන තියෙන ඕනෙ දෙයකින් sign in වෙනවා: laptop එකේදී ඔයාගේ login එකෙන්, Azure වලදී managed identity එකකින්.
+Code එක එකමයි, කොහේවත් password එකක් නැහැ.
+## හැම පාරක්ම යන්නේ Resource Manager එකට
+තියෙන්නේ එක දොරක් නිසා permissions, locks, logs හැම tool එකකටම එකම විදිහට වැඩ.
+- වටපිටාව බලන්න portal
+- ආයෙ ආයෙ කරන්න CLI හෝ PowerShell
+- තියාගන්න Bicep
+- Cloud Shell එකට install කරන්න දෙයක් නැහැ
+? ඔයා හදපු resource එකක් portal එකේ list එකේ නැහැ. මුලින්ම බලන්නේ මොකක්ද?
+= Subscription filter එක
+x Power supply එක
+x Screen එකේ size එක
+x Storage tier එක
+! Portal එකේ පේන්නේ ඔයා තෝරපු subscriptions වල තියෙන දේවල් විතරයි.
+? Azure CLI පිළිවෙළට තියෙන command එක මොකක්ද?
+= `az vm list`
+x `Get-AzVM`
+x `vm az list`
+x `list azure vms`
+! මුලින්ම දේ, ඊට පස්සේ වැඩේ.
+? DefaultAzureCredential වලින් තියෙන වාසිය මොකක්ද?
+= එකම code එක laptop එකෙනුත් Azure එකෙනුත් sign in වෙනවා
+x Code එකේ password එකක් තියාගන්නවා
+x Security off කරනවා
+x Subscriptions හදනවා
+! Run වෙන තැන තියෙන sign-in විදි එකින් එක try කරනවා.
+
+# resource-groups
+T Subscriptions සහ resource groups
+B Azure හැමදේම දාන පෙට්ටි, ඒකෙන් එකක් delete කරන එක මෙච්චර වටින්නේ ඇයි.
+L Azure වල මට්ටම් හතර | Resource group එකක් මොකටද | හැම වෙනසක්ම එක දොරකින් යන්නේ ඇයි
+## හැම resource එකක්ම group එකක ඉන්නවා
+Web app එකක්, database එකක්, disk එකක්: Azure මේ හැම එකකටම කියන්නේ **resource** එකක් කියලා. හැම resource එකක්ම අයිති එක **resource group** එකකට විතරයි. ඒක එකට අයිති දේවල් දාන folder එකක්.
+එක app එකකට අයිති ඔක්කොම එක group එකකට දාන්න. එතකොට එක දෙයක් වගේ බලන්න, bill කරන්න, ආරක්ෂා කරන්න, delete කරන්න පුළුවන්.
+> ගෙවල් මාරු කරද්දි ගන්න පෙට්ටියක් වගේ. කාමරයකට එකක් pack කරලා නම ගැහුවම, කේතලේ හොය හොය ඉන්න ඕනෙ නැහැ.
+## Groups ඉන්නේ subscription එකක
+Bill එක එන්නේත් limits තියෙන්නේත් **subscription** එකට. සමාගම් වල ගොඩක් වෙලාවට කීපයක් තියෙනවා, team එකකට එකක් වගේ.
+ඊටත් උඩින් **management groups** තියෙනවා. ඒවායේ subscriptions ගොඩක් දාලා, එක නීතියකින් ඔක්කොම ආවරණය කරන්න පුළුවන්.
++ **Management group**: සමාගම
++ **Subscription**: bill එක
++ **Resource group**: එක app එකක්
++ **Resource**: එක දෙයක්
+@ Subscription එකකට එකයි
+## එක command එකකින් පිරිසිදු කරන්න
+හැම අත්හදා බැලීමකටම වෙනම group එකක් හදන්න. ඉවර වුණාම group එක delete කරන්න, **ඒකේ තියෙන හැමදේමත් යනවා**: අමතක වුණ disks නැහැ, හිතුවේ නැති bills නැහැ.
+Azure ඉගෙන ගන්න student කෙනෙක්ට තියෙන හොඳම පුරුද්ද මේකයි.
+$ Group එකක් හදලා, පස්සේ ඔක්කොම අයින් කරන්න
+@ එකටම delete වෙනවා
+## හැම වෙනසකටම එක දොරයි
+Portal එක, command line එක, ඔයාගේ scripts ඔක්කොම කතා කරන්නේ එකම service එකකට: **Azure Resource Manager**. ඒක ඔයා කවුද කියලා බලලා, වෙනස කරනවා.
+දොර එකක් නිසා, setup එක file එකක ලියලා හැමවෙලේම එකම ප්‍රතිඵලය ගන්න පුළුවන්. ඒකට Azure වල language එක **Bicep**.
+## වැරදි එක delete කරන එකත් ඒ තරමටම ලේසියි
+Test එකක් පිරිසිදු කරන command එකෙන්ම live shop එකකුත් delete වෙනවා. වැදගත් groups වලට **lock** එකක් දාන්න. "Do not delete" lock එකක් තියෙනවා නම්, කවුරු හරි ඒක අයින් කරනකම් owners ලාටවත් delete කරන්න බැහැ.
+`owner` සහ `project` වගේ **tags** ත් දාන්න. එතකොට අයින් කරන්න කලින් ඒක මොකක්ද කියලා මිනිස්සු දන්නවා.
+@ Delete කරන්න එපා
+## පෙට්ටි ඇතුළේ පෙට්ටි
+එක මට්ටමක දීපු නීති සහ access ඒක ඇතුළේ තියෙන හැමදේටම පහළට යනවා.
+- Resource එකක් තියෙන්නේ එක resource group එකක විතරයි
+- Bill එක එන්නේ subscription එකට
+- Group එකක් delete කරාම ඒකේ තියෙන දේවලුත් delete වෙනවා
+- නැති වෙන්න හොඳ නැති දේවල් lock කරන්න
+? Lab එකක් ඉවරයි. ඒකේ වියදම් ඔක්කොම නවත්තන්න පිරිසිදුම විදිහ මොකක්ද?
+= ඒකේ resource group එක delete කරන එක
+x Browser එක වහන එක
+x Resources වල නම් මාරු කරන එක
+x Tags අයින් කරන එක
+! Group එක delete කරාම ඒකේ තියෙන හැම resource එකක්ම යනවා, ඔයාට අමතක වුණ ඒවත් එක්කම.
+? Bill එක එන්නේ කොහෙටද?
+= Subscription එකට
+x හැම resource එකකටම
+x Region එකට
+x Lock එකට
+! Bill එකේ මායිම subscription එක. ඒක ඇතුළේ group එකකට හෝ tag එකකට වියදම බලන්නත් පුළුවන්.
+? එක database එකක් resource groups කීයක තියෙන්න පුළුවන්ද?
+= එකයි
+x කැමති ගාණක
+x Region එකකට එකක්
+x එකකවත් නැහැ
+! Resource එකකට ගෙවල් එකයි. ගොඩක් ඒවා වෙන group එකකට ගෙනියන්න පුළුවන්, ඒත් බෙදාගන්න බැහැ.
+
+# entra-id
+T Entra ID සහ access
+B Sign in වෙන එක, අවසර ගන්න එක, password ඕනෙ නැති apps.
+L Sign in වෙන එකයි අවසර තියෙන එකයි අතර වෙනස | Role assignment එකක් වැඩ කරන හැටි | Managed identities වටින්නේ ඇයි
+## ප්‍රශ්න දෙකක්, services දෙකක්
+Azure වෙන වෙනම දේවල් දෙකක් අහනවා. ගොඩක් පටලැවිලි එන්නේ මේ දෙක එකක් කියලා හිතන නිසා.
+[ ඔයා කවුද? | **Microsoft Entra ID** | Users, passwords, phone codes | ඉස්සර නම Azure AD
+[ ඔයාට මොනවා කරන්න පුළුවන්ද? | **Azure RBAC** | Resources උඩ roles | කියවන්න, වෙනස් කරන්න, delete කරන්න
+> Passport එකෙන් බලන්නේ ඔයා කවුද කියලා. යන්න පුළුවන් plane එක තීරණය කරන්නේ boarding pass එකෙන්. එකකින් අනික වෙනුවට වැඩක් වෙන්නේ නැහැ.
+## Sign in වෙනවා
+**Entra ID** ඔයාගේ ආයතනයේ මිනිස්සු සහ apps list එක තියාගන්නවා. ඒ list එකට කියන්නේ ඔයාගේ **tenant** එක.
+Passwords එළියට යනවා. ඒ නිසා phone code එකක් වගේ දෙවෙනි සාක්ෂියක් ඉල්ලන්න. ඒක **MFA**. දැන් Azure portal එකට sign in වෙන්න Microsoft එකෙන් ඒක අනිවාර්ය කරලා.
+@ ඔව්, මේ Nimali
+## Sign in වුණා, ඒත් access නැහැ
+Nimali හරියට sign in වෙලා storage account එක open කරනවා. උත්තරේ "no access". කැඩිච්ච දෙයක් නැහැ: Entra ID එයාව දන්නවා, ඒත් තාම කවුරුත් එයාට **role** එකක් දීලා නැහැ.
+@ දන්නවා, ඒත් අවසර නැහැ
+## කවුද, මොකක්ද, කොහෙද
+Access කියන්නේ කොටස් තුනක් තියෙන එක වාක්‍යයක්. Azure ඒකට කියන්නේ **role assignment** කියලා.
++ **කවුද**: Nimali, නැත්නම් ඊටත් හොඳට එයා ඉන්න group එකක්
++ **මොකක්ද**: Reader, Contributor, Owner වගේ role එකක්
++ **කොහෙද**: subscription එකක්, resource group එකක්, නැත්නම් එක resource එකක්
+$ Nimali ට එක group එකක් බලන්න දෙන්න, වෙනස් කරන්න නෙවෙයි
+@ මෙතනත්, ඇතුළේ තියෙන හැමදේමත්
+## Passwords නැති apps
+ඔයාගේ web app එකටත් storage account එක ඕනෙ. ඒකේ **managed identity** එක on කරන්න: Azure ඒ app එකට තමන්ගෙම account එකක් දීලා, පිටිපස්සේ තියෙන රහස බලාගන්නවා. ඊට පස්සේ Nimali ට දුන්නා වගේම role එකක් දෙන්න.
+මඟහරින්න බැරි රහස් වලට, වෙන සමාගමක API key එකක් වගේ, **Key Vault** පාවිච්චි කරලා ඒක අරින්න identity එකට දෙන්න.
+@ එළියට යන්න password එකක් නැහැ
+## මුලින්ම දන්නවා, ඊට පස්සේ අවසර
+"Access denied" කිව්වම මුලින්ම බලන්න මේ දෙකෙන් කොයි එකද ඒක කිව්වේ කියලා.
+- ඔයා කවුද කියලා ඔප්පු කරන්නේ Entra ID
+- මොනවා කරන්න පුළුවන්ද, කොහෙද කියලා තීරණය කරන්නේ RBAC
+- Group එකකට දීපු access ඒක ඇතුළේ තියෙන දේවල් වලට යනවා
+- Apps වලට password එකක් නෙවෙයි managed identity එකක් දෙන්න
+? යාළුවෙක් sign in වෙනවා, ඒත් ඔයාගේ resource group එක පේන්නේ නැහැ. අඩු මොකක්ද?
+= Role assignment එකක්
+x අලුත් password එකක්
+x දෙවෙනි region එකක්
+x ලොකු subscription එකක්
+! Sign in වෙන එකෙන් කවුද කියලා ඔප්පු වෙනවා. Resources බලන්න ඒවා උඩ හෝ ඊට උඩ මට්ටමක role එකක් ඕනෙ.
+? Web app එකක් Blob Storage කියවන්න ආරක්ෂිතම විදිහ මොකක්ද?
+= Role එකක් තියෙන managed identity එකක්
+x Code එකේ account key එකක්
+x Owner ගේ password එක
+x Storage එක public කරන එක
+! Managed identity එකක් තියෙනවා නම් code එකේවත් settings වලවත් රහසක් නැහැ.
+? කෙනෙක්ට resource group එකක Reader දෙනවා. එයාට මොනවා කරන්න පුළුවන්ද?
+= ඒ group එකේ හැමදේම බලන්න, කිසි දෙයක් වෙනස් කරන්න බැහැ
+x Group එකේ නම විතරක් බලන්න
+x Resources delete කරන්න
+x මුළු subscription එකම බලන්න
+! Roles දීපු තැන ඉඳන් පහළට යනවා. Reader ට පුළුවන් බලන්න විතරයි.
+
+# costs
+T Cost Management
+B මුලින්ම මිල දැනගන්න, යන ගමන් බලාගන්න, ඉවර වෙලා පිරිසිදු කරන්න.
+L හදන්න කලින් ගාණ හිතාගන්න හැටි | Budgets ඇත්තටම වැඩ කරන හැටි | Students ලාගේ සල්ලි යන තැන්
+## හදන්න කලින් බලන්න
+**Azure pricing calculator** කියන්නේ නොමිලේ තියෙන web page එකක්. හදන්න යන දේවල් දාලා, region එකයි පැය ගාණයි තෝරලා, මාසෙක එකතුව බලන්න.
+එතන විනාඩි පහකින් පුදුම වෙන්න වෙන bills ගොඩක් මඟහැරෙනවා. එකම VM එක එක region එකක සෑහෙන්න මිල වැඩි වෙන්න පුළුවන්.
+## ඔයා නිදි වෙලාවෙත් ගාණ යන දේවල්
+කවුරු ආවත් නාවත් මේවාට පැයට හෝ මාසෙට ගාණක් යනවා:
++ Stop කරලා තියෙන, ඒත් **deallocate** කරලා නැති VM එකක්
++ App Service **plan** එකක්, apps stop කරලා තිබුණත්
++ Application Gateway සහ NAT gateway
++ Delete කරපු VM එකකින් ඉතුරු වුණ disks සහ public IPs
+@ තාම ගාණ යනවා
+## Budgets කෑගහනවා, නවත්තන්නේ නැහැ
+**Cost Management** එකේ මාසෙකට පොඩි budget එකක් දාලා 80% ට alert එකක් දාන්න. Azure email එකක් එවනවා, **හැමදේම දිගටම run වෙනවා**.
+වියදම් පේන්නෙත් පැය කීපයක් පරක්කු වෙලා. ඒ නිසා ලොකු දෙයක් off කරන්න email එක එනකම් ඉන්න එපා.
+@ 80% ඉවරයි
+## නොමිලේ ඉගෙන ගන්න
+අලුත් **Azure free account** එකක් එක්ක පළවෙනි දවස් 30 ට ඩොලර් 200 ක credit එකක් එනවා. ජනප්‍රිය services කීපයක් මාස 12 ක් නොමිලේ, තව සමහර ඒවා මාසික සීමාවක් දක්වා හැමවෙලේම නොමිලේ.
+Credit එක ඉවර වුණාට පස්සේ, ඔයා දිගටම කරගෙන යනවා කියලා තෝරනකම් මුදල් ගන්නේ නැහැ. ඔයාගේ විශ්වවිද්‍යාලය සුදුසු නම් **Azure for Students** එකට credit card එකක් ඕනෙ නැහැ. Sign up වෙන්න කලින් දැන් තියෙන කොන්දේසි බලන්න.
+@ ඉතුරු credit: ඩොලර් 162
+## එකම දේට අඩුවෙන් ගෙවන්න
+දෙයක් හැමදාම run වෙනවා නම් වැඩියෙන්ම උදව් වෙන්නේ මේවා:
++ **Azure Advisor** කියන දේ අහන්න: ඕනෙ ගාණට වඩා ලොකු machines ඒක හොයලා දෙනවා
++ Test VMs වලට **auto-shutdown** දාන්න
++ දිගටම පාවිච්චි කරන දේවල් වලට **reservations** හෝ **savings plan** එකක් ගන්න
++ තියෙන Windows සහ SQL Server licences **Azure Hybrid Benefit** එක්ක පාවිච්චි කරන්න
++ Resources **tag** කරලා, tag එකෙන් වියදම බලන්න
+@ 19:00 ට off
+## කලින්, අතරතුර, පස්සේ
+හැම අත්හදා බැලීමකටම එක resource group එකක්, අන්තිමට එක delete එකක්. ඕනෙම discount එකකට වඩා ඒ පුරුද්ද වටිනවා.
+- Pricing calculator එකෙන් ගාණ හිතාගන්න
+- Budgets කියනවා, වැඩේ කරන්නේ ඔයා
+- Stopped කියන්නේ හැමවෙලේම නොමිලේ කියන එක නෙවෙයි
+- ඉවර වුණාම resource group එක delete කරන්න
+? Budget එකෙන් 100% ක් ඉවරයි. සාමාන්‍යයෙන් Azure කරන්නේ මොකක්ද?
+= Alert එකක් එවලා හැමදේම දිගටම run කරනවා
+x Resources ඔක්කොම නවත්තනවා
+x Subscription එක delete කරනවා
+x මිල අඩු කරනවා
+! Budget එකකින් කරන්නේ දැනුම් දෙන එක විතරයි. නවත්තන්න ඕනෙ ඔයා, නැත්නම් ඔයා හදන automation එකක්.
+? Lab එකක් ඉවර කරන ආරක්ෂිතම විදිහ මොකක්ද?
+= ඒකේ resource group එක delete කරන එක
+x Sign out වෙන එක
+x Web app එක stop කරන එක
+x Budget එක delete කරන එක
+! Disks, public IPs, gateways වගේ ඉතුරු වෙන පොඩි දේවලුත් ඒකෙන් අයින් වෙනවා.
+? හදන්න කලින් මාසික වියදම දැනගන්න ඕනෙ. බලන්නේ කොහෙන්ද?
+= Azure pricing calculator එකෙන්
+x Activity log එකෙන්
+x Azure DNS එකෙන්
+x Key Vault එකෙන්
+! කිසි දෙයක් හදන්නේ නැතුව design එකක් එතනට දාලා ගාණ බලන්න පුළුවන්.
+
+# virtual-machines
+T Virtual Machines
+B කුලියට ගන්න සම්පූර්ණ computer එකක්, හැමෝම එක සැරයක් කරන off කිරීමේ වැරැද්දත් එක්ක.
+L VM එකක් හැදිලා තියෙන්නේ මොනවයින්ද | Size නමක් කියවන හැටි | Stopped සහ deallocated අතර වෙනස
+## ඔයාගේ computer එක, එයාලගේ building එකේ
+**Virtual machine** එකක් කියන්නේ ලොකු computer එකක් ඇතුළේ run වෙන සම්පූර්ණ computer එකක්. සම්පූර්ණ පාලනය ඕනෙ වෙලාවට ගන්න: විශේෂ software, පරණ application එකක්, ඔයාම configure කරන්න ඕනෙ system එකක්.
+Website එකක් run කරන්න විතරක් නම් මුලින්ම App Service බලන්න. ඒකේ වැඩ අඩුයි.
+## Size නමක් කියවමු
+**Image** එක කියන්නේ machine එක පටන් ගන්න දේ. **Size** එකෙන් කියන්නේ කොච්චර බලවත්ද කියලා, ඒ නම පොඩි code එකක්. `Standard_D2s_v5` ගමු:
++ `D`: family එක. `B` ලාබ, ඉඳලා හිටලා වැඩ වලට. `D` සමබර, `F` CPU වලට, `E` memory වලට
++ `2`: virtual CPUs ගාණ
++ `s`: වේගවත් premium disks පාවිච්චි කරන්න පුළුවන්
++ `v5`: generation එක. අලුත් එකක් සාමාන්‍යයෙන් ගෙවන ගාණට වැඩියෙන් දෙනවා
+@ Standard_D2s_v5
+## එක command එකයි, resources කීපයයි
+VM එකක් හදද්දි disk එකක්, network card එකක්, public IP එකක්, NSG එකක් සහ virtual network එකකුත් හැදෙනවා. ඒක සාමාන්‍ය දෙයක්. වෙනම resource group එකකට දාන්න කියන්නේ ඒ නිසයි.
+$ පොඩි Linux machine එකක් හදන්න
+## මතකයක් නැති disk එක
+ඔයාගේ files තියෙන්න ඕනෙ OS disk එකේ හෝ **data disk** එකක. දෙකම **managed disks**: restart වුණත් තියෙනවා, snapshots ගන්නත් පුළුවන්.
+Sizes ගොඩක වේගවත් **temporary disk** එකකුත් පේනවා. Machine එක වෙන hardware එකකට යන ඕනෙම වෙලාවක ඒක හිස් වෙන්න පුළුවන්. තාවකාලික files වලට විතරක් ගන්න.
+@ ඕනෙ වෙලාවක හිස් වෙන්න පුළුවන්
+## Off, ඒත් තාම bill එකේ
+Machine එක ඇතුළෙන් shut down කරොත් Azure hardware එක ඔයාට වෙන් කරලාම තියනවා, ඒ නිසා **තාම ගෙවනවා**. ඒක **deallocate** කරන්නම ඕනෙ.
+[ Stopped | ඇතුළෙන් shut down කළා | Compute වලට තාම ගාණ යනවා
+[ Stopped (deallocated) | Portal හෝ CLI එකෙන් නැවැත්තුවා | Compute ගාණක් නැහැ | Disks වලට ගාණක් යනවා
+$ ඇත්තටම off කරන්න
+@ වරහන් ඇතුළේ වචනේ බලන්න
+## සම්පූර්ණ පාලනය, සම්පූර්ණ වගකීම
+VM එකක් ඔයා කියන ඕනෙ දෙයක් කරනවා, ඔයාට අමතක වෙන දේ කරන්නේ නැහැ. Updates, backups, scaling ඔක්කොම ඔයාගේ වැඩ.
+- Image, size, disks, network එකතු වෙලා VM එකක්
+- Temporary disk එකේ data තියන්න එපා
+- Compute ගාණ නවත්තන්න deallocate කරන්න
+- දිගටම වැඩ වලට reservations සහ savings plans, අතරමග නවත්තන්න පුළුවන් වැඩ වලට Spot
+? සිකුරාදා VM එක ඇතුළේ `sudo shutdown now` run කළා. සඳුදා bill එකේ තියෙන්නේ මොකක්ද?
+= සති අන්තේට compute ගාණ
+x කිසි දෙයක් නැහැ
+x Network ගාණ විතරයි
+x ආපහු දීපු සල්ලි
+! ඇතුළෙන් shut down කරපු machine එකක් තාම hardware එක අල්ලගෙන ඉන්නවා. Compute වලට ගෙවන එක නවත්තන්න deallocate කරන්න.
+? `Standard_E4s_v5` වල 4 කියන්නේ මොකක්ද?
+= Virtual CPUs හතරක්
+x හතරවෙනි generation එක
+x Disks හතරක්
+x Machines හතරක්
+! Family අකුරට පස්සේ තියෙන අංකය vCPU ගාණ. Generation එක එන්නේ v එකට පස්සේ.
+? Database files තියෙන්න ඕනෙ කොහෙද?
+= Managed data disk එකක
+x Temporary disk එකේ
+x Image එකේ
+x NSG එකේ
+! Managed disks data තියාගන්නවා. VM එක වෙන තැනකට ගියාම temporary disk එක හිස් වෙන්න පුළුවන්.
+
+# app-service
+T App Service
+B Code එක දීලා website එකක් ගන්න, ආරක්ෂිත releases එක්කම.
+L Plan එකක් කියන්නේ මොකක්ද, ගෙවන්නේ මොකටද | GitHub එකෙන් deploy කරන හැටි | Slots වලින් release දවසේ බය නැති වෙන හැටි
+## Code එක ගේන්න, website එක ගන්න
+**App Service** Node.js, Python, Java, .NET, PHP, නැත්නම් ඔයාගෙම container එකකින් හදපු web apps run කරනවා. ඔයා code එක ගේනවා. Servers, updates, HTTPS ගේන්නේ Azure.
+එවෙලෙම address එකක් හම්බවෙනවා, ඔයාගෙම domain එක පස්සේ දාන්න පුළුවන්.
+> ගෙයක් හදන ඉඩමක් වෙනුවට බඩු මුට්ටු තියෙන flat එකක් වගේ. ඔයා බෑග් එකත් අරන් එනවා, කැඩෙන දේවල් අයිතිකාරයා හදනවා.
+## ගෙවන්නේ plan එකට
+ඔයාගේ app එක run වෙන්නේ **App Service plan** එකක් උඩ: නියම size එකක servers ටිකක්. ගෙවන්නේ plan එකට මිසක් හැම app එකකටම නෙවෙයි. ඒ නිසා පොඩි apps කීපයකට එකක් බෙදාගන්න පුළුවන්.
+ඒකේ උගුලකුත් තියෙනවා. **App එක stop කරාට bill එක නවතින්නේ නැහැ.** Plan එක delete කරොත් හෝ Free tier එකට දැම්මොත් විතරයි නවතින්නේ.
+@ වැඩ තිබුණත් නැතත් ගාණ යනවා
+## Deploy කරන්න
+මුලින්ම එක සැරයක් ඔයාගේ folder එකෙන් කරලා බලන්න. ඊට පස්සේ GitHub සම්බන්ධ කරන්න, එතකොට `main` එකට එන හැම merge එකක්ම තනියම release වෙනවා.
+$ Project folder එක ඇතුළේ මේක run කරන්න
+## බලන අයට කලින් ඔයා බලන්න
+**Deployment slot** එකක් කියන්නේ තමන්ගෙම address එකක් තියෙන, ඔයාගේ app එකේ දෙවෙනි copy එකක්. Staging එකට release කරලා, test කරලා, ඊට පස්සේ **swap** කරන්න. අලුත් version එක දැනටමත් run වෙන නිසා බලන අයට දැනෙන්නේ නැහැ.
+මොනවා හරි වැරදිද? ආපහු swap කරන්න. Slots වලට Standard tier එක හෝ ඊට වැඩි එකක් ඕනෙ.
+@ Version 2 | Version 1
+## Settings code එකට අයිති නැහැ
+Test එකටයි live එකටයි passwords සහ addresses වෙනස්. ඒවා app එකේ **environment variables** වලට දාන්න. Swap කරද්දි තියෙන තැනම ඉන්න ඕනෙ setting එකක් නම් ඒක slot setting එකක් කරන්න.
+ඇත්ත රහස් වලට Key Vault එකට යොමු කරලා managed identity එකක් පාවිච්චි කරන්න.
+@ DB = test | DB = live
+## Production එකට ලේසි පාර
+Websites සහ APIs ගොඩකට මෙතනින් පටන් ගන්න. App Service එකට බැරි දෙයක් ආවම containers හෝ VMs වලට යන්න.
+- App එක stop කරලා තිබුණත් plan එකට ගෙවනවා
+- Scale up කියන්නේ ලොකු servers, scale out කියන්නේ තව servers
+- Slots වලින් test කරලා swap කරන්න පුළුවන්
+- Settings code එකෙන් එළියේ තියන්න
+? Web app එක stop කළා, ඒත් Standard plan එක තියෙනවා. Bill එකට මොකද වෙන්නේ?
+= දිගටම යනවා, මොකද ගාණ යන්නේ plan එකට
+x නවතිනවා
+x බාගයක් වෙනවා
+x දෙගුණයක් වෙනවා
+! Plan එක කියන්නේ කුලියට ගත්ත servers. ගෙවන එක නවත්තන්න ඒක delete කරන්න, නැත්නම් Free tier එකට දාන්න.
+? Deployment slot එකක් මොකටද?
+= Release එකක් test කරලා, site එක නවත්තන්නේ නැතුව මාරු කරන්න
+x Files තියාගන්න
+x Database එකක් එකතු කරන්න
+x එන අය සීමා කරන්න
+! Slot එක දැනටමත් run වෙන දෙවෙනි copy එකක්. ඒ නිසා swap එක ඉක්මන්, ආපස්සට ගන්නත් ලේසියි.
+? "Scale out" කියන්නේ මොකක්ද?
+= තව servers
+x ලොකු servers
+x තව regions
+x පොඩි files
+! Out කියන්නේ servers එකතු කරන එක, up කියන්නේ එක server එකක් ලොකු කරන එක.
+
+# blob-storage
+T Blob Storage
+B ඕනෙම file එකක්, ඕනෙම size එකක්, මිල තීරණය වෙන්නේ ඔයා ඒක අරින ගාණෙන්.
+L Accounts, containers සහ blobs | Hot, cool, cold, archive | LRS, ZRS සහ GRS කියන්නේ මොනවද
+## ඕනෙම file එකකට මට්ටම් තුනක්
+Photo එකක්, backup එකක්, video එකක්: Azure හැම file එකකටම කියන්නේ **blob** එකක් කියලා. Blob එකක් තියෙන්නේ **container** එකක, containers තියෙන්නේ **storage account** එකක.
+Account එකේ නම web address එකේ කොටසක්. ඒ නිසා මුළු ලෝකෙටම එකක් විතරයි තියෙන්න පුළුවන්.
+$ එක photo එකක් upload කරන්න
+## උෂ්ණත්ව හතරක්
+File එක අරින්නේ කොච්චර නිතරද? **Access tier** එකෙන් එක මිලක් අනිකට මාරු කරනවා: සීතල tier එකක තියාගන්න ලාබයි, කියවන්න මිල වැඩියි.
++ **Hot**: හැමවෙලේම අරිනවා
++ **Cool**: මාසෙකට සැරයක් විතර. අඩුම දවස් 30 ක් තියන්න
++ **Cold**: අවුරුද්දකට කීප සැරයක්. අඩුම දවස් 90
++ **Archive**: අරින්නේ නැති තරම්. අඩුම දවස් 180, අරින්න පැය ගාණක් යන්න පුළුවන්
+@ ඇහැරෙන්න පැය ගාණක්
+## මාරු කරන එක නීතියකට දෙන්න
+Files අතින් මාරු කරන්නේ කවුරුත් නැහැ. **Lifecycle rule** එකකින් ඒක වෙනවා: වෙනස් නොවී දවස් 30 කට පස්සේ cool, 180 කට පස්සේ archive, අවුරුදු පහකට පස්සේ delete.
+සීතල tiers වලින් කලින් අයින් කරොත් ගාණක් යනවා. ඒ නිසා ලබන සතියේ delete කරන files එහෙට යවන්න එපා.
+@ දවස 0 | දවස 30 | දවස 180
+## Copies කීයක්ද, කොච්චර දුරින්ද
+Account එකට **redundancy** එක තෝරන්නේ ඔයා. හැම option එකකම අඩුම copies තුනක් තියෙනවා.
++ **LRS**: එක data centre එකක copies තුනක්. ලාබම එක
++ **ZRS**: zones තුනක copies තුනක්
++ **GRS**: මෙහේ තුනක්, paired region එකේ තුනක්
++ **GZRS**: මෙහේ zones තුනක්, paired region එකත් එක්ක
+@ පොඩ්ඩක් පස්සෙන්
+## ප්‍රධාන යතුර කාටවත් දෙන්න එපා
+Storage account එකකට හැමදේම අරින **account keys** තියෙනවා. App එකකට හෝ GitHub එකට ඒවා දාන්න එපා. Apps වලට managed identities පාවිච්චි කරන්න.
+අමුත්තෙක්ට එක file එකක් දෙන්න **SAS link** එකක් හදන්න: කොයි file එකද, මොනවා කරන්න පුළුවන්ද, ඉවර වෙන්නේ කවද්ද කියලා ඒකේ තියෙනවා. **Soft delete** ත් on කරන්න, එතකොට delete වුණ blob එකක් ආපහු ගන්න පුළුවන්.
+@ කියවන්න විතරයි, පැයයි
+## Account, container, blob
+එකම account එකේ **Azure Files** (shared drive එකක්), **Queues** (messages), **Tables** (සරල data) ත් තියෙන්න පුළුවන්.
+- කොච්චර නිතර කියවනවද කියලා බලලා tier එක තෝරන්න
+- Lifecycle rules files මාරු කරනවා, delete කරනවා
+- LRS කැඩුණ disk එකකින්, ZRS නැති වුණ zone එකකින්, GRS නැති වුණ region එකකින් බේරෙනවා
+- බෙදන්නේ SAS links වලින්, කවදාවත් account keys වලින් නෙවෙයි
+? Invoices අවුරුදු හතක් තියාගන්න ඕනෙ, අරින්නේ නැති තරම්. කොයි tier එකද?
+= Archive
+x Hot
+x Cool
+x Premium
+! තියාගන්න ලාබම Archive. File එකක් අරින්න පැය ගාණක් යන එක මෙතනදී ප්‍රශ්නයක් නෙවෙයි.
+? Zone එකක් නැති වුණත් data බේරෙන්න ඕනෙ, region එකක් ගැන ප්‍රශ්නයක් නැහැ. සරලම තේරීම මොකක්ද?
+= ZRS
+x LRS
+x GRS
+x Redundancy නැතුව
+! ZRS එක region එකේ zones තුනක copy එකක් තියාගන්නවා. LRS තුනම තියාගන්නේ එක data centre එකක.
+? Photographer කෙනෙක්ට අද එක file එකක් download කරන්න ඕනෙ. යවන්නේ මොකක්ද?
+= අද රෑ ඉවර වෙන SAS link එකක්
+x Account key එක
+x ඔයාගේ password එක
+x Owner role එකක්
+! SAS link එකකින් එක දෙයකට, එක විදිහක access එකක්, සීමිත වෙලාවකට දෙනවා.
+
+# virtual-network
+T Virtual Network
+B පෞද්ගලික addresses, පිළිවෙළට තියෙන නීති, internet එකට යන පරිස්සම් පාර.
+L VNet එකක් සහ subnet එකක් කියන්නේ මොනවද | NSG නීති කියවන හැටි | Private servers internet එකට යන හැටි
+## ඔයාගෙම network එක
+**Virtual network** (VNet) එකක් කියන්නේ එක region එකක තියෙන පෞද්ගලික network එකක්. ඒක ඇතුළේ දේවල් එකිනෙකාව හොයාගන්නේ එළියේ කාටවත් පාවිච්චි කරන්න බැරි private addresses වලින්.
+ඒක **subnets** වලට බෙදනවා, සාමාන්‍යයෙන් එක වර්ගයකට එකක්. Azure subnet එකක් මුළු region එකටම අයිතියි. ඒ නිසා zones කීපෙක machines වලට එකක් බෙදාගන්න පුළුවන්.
+> VNet එක තමන්ගෙම ඇතුළේ phone අංක තියෙන office building එකක්. Subnets කියන්නේ තට්ටු.
+## මිනිස්සුන්ට ඇතුළට එන්න දෙන්න
+තාම එළියේ කාටවත් web server එකට එන්න බැහැ. **Public IP address** එකක් දුන්නම internet එකෙන් එන්න පුළුවන්, firewall නීති එකඟ නම්.
+ඇත්ත sites වල එතනට දාන්නේ load balancer එකක්, servers පෞද්ගලිකව තියාගන්නවා.
+## නීති, උඩ ඉඳන් කියවන්න
+**Network security group** (NSG) එකක් කියන්නේ අංක දාපු allow සහ deny නීති list එකක්. Azure පටන් ගන්නේ අඩුම අංකෙන්, **ගැළපෙන පළවෙනි එකේදී නවතිනවා**.
++ `100` Internet එකෙන් port 443 ට ඉඩ දෙනවා
++ `200` Web subnet එකෙන් port 5432 ට ඉඩ දෙනවා
++ `65500` ඇතුළට එන අනිත් හැමදේම තහනම්
+@ අඩුම අංකය මුලින්ම
+## අල්ලපු අයව මුලින්ම විශ්වාස කරනවා
+හැම NSG එකකම හැංගුණ නීති තියෙනවා. ඒකෙන් එකක් **VNet එක ඇතුළේ හැම traffic එකකටම ඉඩ දෙනවා**. ඒ නිසා hack වුණ web server එකකට database එකේ හැම දොරකටම තට්ටු කරන්න පුළුවන්.
+ඔයාගෙම නීති දාන්න: web subnet එකෙන් ඕනෙ එක port එකට ඉඩ දීලා, 65000 ට අඩු අංකයකින් ඉතුරු ඔක්කොම තහනම් කරන්න.
+@ 4000: ඉතුරු ඒවා තහනම්
+## එළියට යන පාර
+Servers වලට updates download කරන්න ඕනෙ. අලුත් virtual networks වල subnets **මුල ඉඳන්ම private**: එළියට යන විදිහක් දුන්නේ නැත්නම් machine එකකට internet එකක්ම නැහැ.
+සාමාන්‍ය උත්තරේ subnet එකට **NAT gateway** එකක්. Machines වලට එළිය එක්ක කතාවක් පටන් ගන්න පුළුවන්, එළියේ කාටවත් ඒවා එක්ක කතාවක් පටන් ගන්න බැහැ.
+@ එළියට විතරයි
+## Services ඇතුළට ගේන්න
+Azure SQL සහ Storage සාමාන්‍යයෙන් උත්තර දෙන්නේ public address එකකින්, sign in වෙන්න පුළුවන් ඔයාට විතරක් වුණත්. **Private endpoint** එකකින් ඒවාට ඔයාගේ VNet එක ඇතුළෙම address එකක් හම්බවෙනවා.
+එතකොට public පැත්ත off කරන්න පුළුවන්, traffic එක Microsoft එකේ network එකේම ඉන්නවා.
+@ 10.1.2.9 තමයි database එක
+## මුලින්ම වහලා, ඕනෙ දේ විතරක් අරින්න
+VNets දෙකක් **peering** වලින් යා කරන්නත්, VPN හෝ ExpressRoute එකකින් office එක සම්බන්ධ කරන්නත් පුළුවන්.
+- VNet එකක් පෞද්ගලිකයි, තියෙන්නේ එක region එකක
+- NSG නීති අඩුම අංකෙන් පටන් අරන් ගැළපෙන එකේදී නවතිනවා
+- ඔයා තහනම් කරනකම් VNet එක ඇතුළේ traffic එකට ඉඩ තියෙනවා
+- එළියට යන්න NAT gateway, services වලට private endpoint
+? නීති 200 න් port 22 ට ඉඩ දෙනවා, නීති 100 න් port 22 තහනම් කරනවා. මොකද වෙන්නේ?
+= තහනම් වෙනවා
+x ඉඩ හම්බවෙනවා
+x දෙකම ක්‍රියාත්මක වෙනවා
+x Azure ඔයාගෙන් අහනවා
+! මුලින්ම කියවන්නේ අඩුම අංකය, තීරණය කරන්නේ ගැළපෙන පළවෙනි එක.
+? අලුත් VNet එකක අලුත් VM එකකට updates download කරන්න බැහැ. හදන්නේ කොහොමද?
+= NAT gateway එකක් දාලා
+x ලොකු VM එකක් අරන්
+x Subnet එකේ නම මාරු කරලා
+x හැම subnet එකකම NSG එක off කරලා
+! අලුත් virtual networks වල එළියට යන පාරක් මුලින් නැහැ. ඒ නිසා ඔයා එකක් දාන්න ඕනෙ.
+? Private endpoint එකකින් කරන්නේ මොකක්ද?
+= Azure service එකකට ඔයාගේ VNet එකේ address එකක් දෙනවා
+x ඔයාගේ password එක හංගනවා
+x CPU එක වේගවත් කරනවා
+x Regions දෙකක් යා කරනවා
+! එතකොට servers ඒ service එකට යන්නේ private address එකකින්, public පැත්ත වහන්න පුළුවන්.
+
+# azure-sql
+T Azure SQL Database
+B බලාගන්න server එකක් නැති, log in වෙන්න server එකක් නැති SQL database එකක්.
+L VM එකක SQL Server එකකට වඩා වෙනස මොකක්ද | පාවිච්චි කරන ගාණට ගෙවන හැටි | ලොකු වැරැද්දක් ආපස්සට ගන්න හැටි
+## Database එක විතරයි
+**Azure SQL Database** එකෙන් බලාගන්න machine එකක් නැතුව SQL Server database එකක් හම්බවෙනවා. Patch කරන එක, backup කරන එක, run වෙන්න තියාගන්න එක Azure කරනවා.
+ඔයා හදන "server" එක කියන්නේ නමක් සහ නීති ටිකක් විතරයි, **logical server** කියලා. ඒකට log in වෙන්න බැහැ, මොකද පිටිපස්සේ log in වෙන්න දෙයක් නැහැ.
+> ඔයා කුලියට ගන්නේ බැංකුවේ ලොකර් එකක්, බැංකුව නෙවෙයි.
+## හැමෝටම එන පළවෙනි error එක
+පළවෙනි connection එක "client with IP address is not allowed" කියලා fail වෙන්න පුළුවන්. ඒ **firewall** එක, ඒක තමන්ගේ වැඩේ කරනවා: ඔයා කියනකම් කාටවත් connect වෙන්න බැහැ.
+Test කරන්න ඔයාගේ address එක දාන්න. Production වලට private endpoint එකක් ගන්න, password එකක් වෙනුවට Entra ID එකෙන් sign in වෙන්න.
+@ List එකේ නැහැ
+## පැය වලට ගෙවන්න, නැත්නම් පාවිච්චියට
+**Provisioned** compute වල ඔයා size එකක් තෝරලා දවසටම ගෙවනවා. **Serverless** වල database එක සීමා දෙකක් අතර ලොකු වෙනවා, පොඩි වෙනවා, කවුරුත් පාවිච්චි නොකරද්දි **pause** වෙන්නත් පුළුවන්. එතකොට ගෙවන්නේ storage වලට විතරයි.
+Pause එකකට පස්සේ පළවෙනි query එකට ඒක ඇහැරෙනකම් ඉන්න වෙනවා. Test system එකකට කමක් නැහැ, shop එකකට කරදරයි.
+@ කවුරුත් නැහැ: නිදි
+## නොවැටී ඉන්න
+**Zone redundancy** on කරාම Azure අනිත් zones වලත් copies තියාගෙන, එකක් වැටුණොත් තනියම මාරු වෙනවා.
+මුළු region එකම වැටෙන එකට **failover group** එකක් දාන්න: වෙන region එකක live copy එකක්, වැඩේ භාරව ඉන්න එකට හැමවෙලේම යොමු වෙන එක address එකක්.
+@ Failover group එක
+## ලොකු වැරැද්දක් ආපස්සට ගන්න
+කවුරු හරි 14:05 ට `DELETE FROM Orders` run කරනවා. Copies වලිනුත් ඒක delete වෙනවා. ඒත් backups තනියම වෙනවා, **අන්තිම දවස් 7 ඇතුළේ ඕනෙම මොහොතකට** restore කරන්න පුළුවන්, ඔයා set කරොත් 35 ක් දක්වා.
+Restore එකකින් පරණ එක ළඟින් **අලුත්** database එකක් හැදෙනවා. ඒක check කරලා මාරු වෙන්න.
+$ 14:04 ආපහු ගේන්න
+@ 14:04, වැරැද්දට කලින්
+## Server එක නැතුව SQL
+සම්පූර්ණ SQL Server එකක features ඕනෙද? **SQL Managed Instance** බලන්න. Open source වලට කැමතිද? Azure Database for PostgreSQL සහ MySQL වැඩ කරන්නේ ගොඩක් දුරට මේ විදිහටමයි.
+- Logical server එක නමක් විතරයි, machine එකක් නෙවෙයි
+- Firewall එකෙන් ඉඩ දෙනකම් කාටවත් connect වෙන්න බැහැ
+- Serverless වැඩ නැති වෙලාවට pause වෙන්න පුළුවන්
+- Copies වලින් දිගටම වැඩ, backups වලින් වැරදි හදනවා
+? ගෙදර ඉඳන් අලුත් Azure SQL database එකකට connect වෙන්න බැහැ. මුලින්ම බලන්නේ මොකක්ද?
+= Server එකේ firewall නීති
+x Database එකේ size එක
+x Backup වෙලාව
+x Region එකේ කාලගුණය
+! ඔයා ඉඩ දෙනකම් හැම address එකක්ම block. Test කරන්න ඔයාගේ IP address එක දාන්න.
+? Test database එකක් දවසකට පැය දෙකයි පාවිච්චි වෙන්නේ. වැඩියෙන්ම ඉතුරු වෙන්නේ මොකෙන්ද?
+= Auto-pause තියෙන serverless
+x ලොකු provisioned size එකක්
+x දෙවෙනි region එකක්
+x තව backups
+! Pause වෙලා තියෙද්දි ගෙවන්නේ storage වලට විතරයි.
+? Point-in-time restore එකකින් ලැබෙන්නේ මොකක්ද?
+= ඒ මොහොතේ තිබුණ විදිහට අලුත් database එකක්
+x පරණ database එක, උඩින් ලියලා
+x Text file එකක්
+x වේගවත් database එකක්
+! මුල් එකට අත තියන්නේ නැහැ. ඒ නිසා සසඳලා ඕනෙ දේ ආපහු copy කරගන්න පුළුවන්.
+
+# scaling
+T Load balancers සහ Scale Sets
+B එක address එකක් පිටිපස්සේ machines කීපයක්, වැඩේට හරියන ප්‍රධාන දොර.
+L Scale Set එකක් කරන දේ | Load Balancer ද Application Gateway ද | Health probes වැදගත් ඇයි
+## එකක් කවදාවත් මදි
+එක machine එකක් පිරෙන්න, කැඩෙන්න, updates වලට restart වෙන්න පුළුවන්. Copies කීපයක් run කරලා ඉස්සරහින් එක address එකක් තියන්න.
+**Virtual Machine Scale Set** එකක් ඒ copies එක model එකකින් හදලා zones වල පතුරවනවා.
+## සනීපෙන්ද?
+Balancer එක හැම machine එකකටම **health probe** එකක් යවනවා, `/health` වලට request එකක් වගේ. ඒකට උත්තර නොදෙන machine එකකට ආයෙ උත්තර දෙනකම් traffic එන්නේ නැහැ.
+ඒ page එකෙන් ඇත්ත දෙයක් check කරන්න, database connection එක වගේ. හැමවෙලේම "හොඳයි" කියන page එකකින් වැඩක් නැහැ.
+@ උත්තරයක් නැහැ
+## එකතු කරන, අයින් කරන නීති
+**Autoscale** නීතියකින් කියන්නේ ගාණ වෙනස් කරන්න ඕනෙ කොයි වෙලාවටද කියලා: සාමාන්‍ය CPU එක විනාඩි දහයක් 70% ට වැඩි නම් machine එකක් එකතු කරන්න, 30% ට අඩු නම් එකක් අයින් කරන්න.
+ඉලක්කම් දෙක අතර පරතරයක් තියන්න. ළං වුණොත් දවසම ලොකු වෙවී පොඩි වෙවී ඉඳියි.
+@ CPU 76%: එකක් එකතු කරන්න | අලුත් එක
+## කොයි ප්‍රධාන දොරද?
+Azure වල හැම වැඩකටම වෙනම product එකක් තියෙනවා. ප්‍රශ්න දෙකකින් තේරෙනවා: ඒක **web traffic** ද, **එක region එකක්ද ගොඩක්ද**?
+[ එක region එකක් | **Load Balancer**: ඕනෙම TCP හෝ UDP | **Application Gateway**: web traffic, address එක කියවනවා
+[ Regions ගොඩක් | **Front Door**: web traffic, CDN එකක් එක්ක | **Traffic Manager**: DNS වලින් තෝරනවා
+## Request එක කියවනවා
+**Application Gateway** එකට web requests තේරෙන නිසා, `/images` storage එකටත් `/api` machines වලටත් යවන්න, HTTPS එක තැනක බලාගන්න පුළුවන්.
+**Web application firewall** එකක් දැම්මොත් සාමාන්‍ය පහර දීමුත් නවත්තනවා.
+@ /images | /api
+## එක වගේ, check කරපු, ගණන් කරපු
+Playground එකේ මේක කරලා බලන්න: load balancer එක අයින් කරලා අනිත් servers මොකද කරන්නේ කියලා බලන්න.
+- Scale Sets එක වගේ machines zones කීපයක තියාගන්නවා
+- Probes කැඩුණ ඒවා එළියේ තියනවා
+- Autoscale වල ලොකු වෙන සහ පොඩි වෙන ඉලක්කම් අතර පරතරයක් ඕනෙ
+- එක region එකක web traffic වලට Application Gateway, ගොඩකට Front Door
+? එක region එකක `/images` සහ `/api` වෙන වෙන තැන් වලට යවන්න ඕනෙ. පාවිච්චි කරන්නේ මොකක්ද?
+= Application Gateway
+x Load Balancer
+x NAT gateway
+x ලොකු VM එකක්
+! ඒක web request එක කියවලා path එකෙන් යවනවා. Load Balancer ඇතුළ බලන්නේ නැහැ.
+? නීති වලින් CPU 60% ට වැඩි නම් machine එකක් එකතු කරනවා, 58% ට අඩු නම් අයින් කරනවා. වැරදෙන්නේ මොකක්ද?
+= Set එක ආයෙ ආයෙ ලොකු වෙනවා, පොඩි වෙනවා
+x කවදාවත් ලොකු වෙන්නේ නැහැ
+x Azure නීති පිළිගන්නේ නැහැ
+x Machines පොඩි වෙනවා
+! Machine එකක් එකතු කරාම සාමාන්‍යය 58% ට අඩු වෙලා එවෙලෙම ඒක අයින් වෙනවා. ලොකු පරතරයක් තියන්න.
+? `/health` එකෙන් database එකත් check කරන්න ඕනෙ ඇයි?
+= ඇත්තටම වැඩ කරන්න බැරි machine එකකට traffic යන එක නවතින්න
+x Backups හදන්න
+x සල්ලි ඉතුරු කරන්න
+x Azure ඒක ඉල්ලන නිසා
+! On වෙලා තිබුණත් data එකට යන්න බැරි machine එකක් දෙන්නේ errors විතරයි.
+
+# functions
+T Azure Functions
+B ඇහැරිලා, එක වැඩක් කරලා, ආයෙ නිදාගන්න පොඩි code කෑලි.
+L Triggers සහ bindings | තෝරන්න ඕනෙ hosting plan එක | හිමින් එන පළවෙනි request එකට කරන දේ
+## දෙයක් වෙනකම් ඉන්න code
+**Function** එකක් කියන්නේ එක පොඩි වැඩක්: photo එකක් resize කරන්න, receipt එකක් යවන්න, table එකක් පිරිසිදු කරන්න. මොනවා හරි වෙනකම් නිදි, වැඩේ කරලා නවතිනවා.
+Servers තෝරන්න ඕනෙ නැහැ. Serverless plan එකක calls නැත්නම් run කරන්න ගෙවන්න දෙයකුත් නැහැ.
+> කවුරු හරි ළඟින් යද්දි පත්තු වෙන light එකක් වගේ. Switch එක ළඟ කවුරුත් නැහැ, current යන්නේ කවුරු හරි යද්දි විතරයි.
+## හැම එකකටම එක trigger එකයි
+Function එකක් ඇහැරවන්නේ **trigger** එකක්. හැම function එකකටම තියෙන්නේ එකයි: web request එකක්, අලුත් blob එකක්, queue එකක message එකක්, timer එකක්.
+@ ඇහැරුණා
+## Bindings: data ගෙනියන එක Azure එකට දෙන්න
+සාමාන්‍යයෙන් storage අරින්න, කියවන්න, save කරන්න code ලියනවා. **Binding** එකකින් ඒක ඔයා වෙනුවෙන් වෙනවා. Data එන තැනයි යන තැනයි කිව්වම, ඒක parameter එකක් විදිහට එනවා.
+$ අලුත් photo එක ඇතුළට, පොඩි photo එක එළියට (Python)
+## වැඩ වැඩිද? තව copies
+කවුරු හරි photos දාහක් upload කරනවා. Azure තව instances start කරලා, වැඩේ බෙදලා, ඊට පස්සේ අයින් කරනවා.
+නිහඬ වෙලාවකට පස්සේ එන පළවෙනි call එක හිමින්, මොකද instance එකක් start වෙන්න ඕනෙ: **cold start** එකක්. ඒක ප්‍රශ්නයක් නම්, ගාණක් ගෙවලා **always ready** instances කීපයක් තියාගන්න.
+@ දැන් start වුණා
+## කොයි plan එකද?
+Scaling, limits සහ මිල තීරණය කරන්නේ **hosting plan** එක.
++ **Flex Consumption**: පාවිච්චියට ගෙවනවා, බිංදුවට අඩු වෙනවා, virtual networks එක්ක වැඩ. මෙතනින් පටන් ගන්න
++ **Premium**: හැමවෙලේම ලෑස්තියි, දිගටම හෝ බර වැඩ වලට
++ **App Service plan**: දැනටමත් ගෙවන servers පාවිච්චි කරන්න
++ **Consumption**: පරණ, පාවිච්චියට ගෙවන plan එක, දැන් කියන්නේ legacy කියලා
+@ Flex Consumption
+## මතක තියාගන්න සීමා දෙකක්
+කොයි plan එක වුණත්, web request එකකින් පටන් ගත්ත function එකක් **තත්පර 230 ක්** ඇතුළේ උත්තර දෙන්න ඕනෙ. දිග වැඩ queue එකකට දාලා user ට "අපි කරගෙන යනවා" කියලා ඉක්මනට කියන්න.
+Instance එකක් ඕනෙම වෙලාවක නැති වෙන්නත් පුළුවන්. ප්‍රතිඵල storage හෝ database එකක save කරන්න, කවදාවත් memory එකේ නෙවෙයි. පියවර ගොඩක් තියෙන වැඩ වලට **Durable Functions** බලන්න.
+@ ඉක්මනට උත්තර දෙන්න | ප්‍රතිඵල මෙතන
+## ඇහැරෙන්න, වැඩ කරන්න, නිදාගන්න
+Functions කියන්නේ gum වගේ. ඒවා බබළන්නේ අනිත් services අතරේ.
+- Function එකක් ඇහැරවන්නේ එක trigger එකක්
+- Bindings අනිත් services කියවනවා, ලියනවා
+- පටන් ගන්න plan එක Flex Consumption
+- වැදගත් කිසි දෙයක් memory එකේ තියන්න එපා
+? එක function එකකට triggers කීයක් තියෙනවද?
+= හරියටම එකයි
+x එකක්වත් නැහැ
+x දහයක් දක්වා
+x Region එකකට එකක්
+! පටන් ගන්නේ එක trigger එකකින්. Input සහ output වලට bindings කීපයක් තියෙන්න පුළුවන්.
+? Report එකක් හදන්න විනාඩි දහයක් යනවා, පටන් ගන්නේ web page එකකින්. හරි design එක මොකක්ද?
+= වැඩේ queue එකකට දාලා එවෙලෙම උත්තර දෙන එක
+x Browser එකට බලන් ඉන්න දෙන එක
+x ලොකු region එකක් ගන්න එක
+x දෙපාරක් call කරන එක
+! Web calls තත්පර 230 න් කැපෙනවා. Queue එකක් තියෙනවා නම් දෙවෙනි function එකකට ඕනෙ වෙලාවක් ගන්න පුළුවන්.
+? Blob එකක් අරින්න, කියවන්න code ලියන එකෙන් බේරගන්නේ මොකෙන්ද?
+= Binding එකකින්
+x Lock එකකින්
+x Slot එකකින්
+x Probe එකකින්
+! Bindings settings වලින්ම function එක අනිත් services වලට සම්බන්ධ කරනවා.
+
+# monitor
+T Azure Monitor
+B ඉලක්කම්, කතා, alarms. එක හිමින් click එකක ඉඳන් එක හිමින් query එකක් දක්වා.
+L Metrics සහ logs හොඳ මොනවටද | එක request එකක් පස්සේ යන හැටි | ඒක දැනගන්නේ කවුද, කොහොමද
+## "Site එක හිමින් වගේ"
+Customer කියන්නේ එච්චරයි. කොයි page එකද? කවද්ද ඉඳන්ද? හැමෝටමද? මොනවා හරි බලාගෙන හිටියා නම් විතරයි උත්තර දෙන්න පුළුවන්.
+**Azure Monitor** ඔයා run කරන හැමදේකින්ම ඉලක්කම් සහ සටහන් එකතු කරනවා.
+## Metrics: මොනවා හරි වැරදිද?
+**Metric** එකක් කියන්නේ විනාඩියකට සැරයක් විතර මනින එක ඉලක්කමක්: CPU, requests, errors, response time. Azure resources ගොඩක් කිසිම setup එකක් නැතුව ඒවා එවනවා.
+සාමාන්‍යය විතරක් නෙවෙයි, හිමින්ම යන requests 5% ත් බලන්න. සාමාන්‍යයෙන් අසතුටු අය හැංගෙනවා.
+@ හිමින්ම 5%: තත්පර 4.2
+## App Insights: හිමින් කොහෙද?
+**Application Insights** එක request එකක් මුළු app එක පුරාම පස්සේ යනවා: web app එකේ 20 ms, function එකේ 30 ms, database එකේ තත්පර 3.9.
+කොයි කොටස කොයි එකට call කරනවද කියලා map එකකුත් අඳිනවා.
+@ තත්පර 3.9, හම්බුණා
+## Log Analytics: ඇයි කියලා අහන්න
+Logs යන්නේ **Log Analytics workspace** එකකට. එතන **KQL** කියන language එකෙන් ප්‍රශ්න අහනවා. ඒක උඩ ඉඳන් පහළට කියවන්නේ, හැම පේළියක්ම තමන්ගේ ප්‍රතිඵලය ඊළඟ එකට දෙනවා.
+$ අද හිමින්ම pages දහය
+@ /search එකට index එකක් නැහැ
+## කාට හරි කියන්න
+**Alert rule** එකක් metric එකක් හෝ query එකක් බලාගෙන ඉන්නවා. ඒක වැදුණාම වෙන දේ තීරණය කරන්නේ **action group** එකකින්: email, phone, නැත්නම් ඒක හදන function එකක්.
+එකක් හදන්න කලින්, ඒක වැදුණාම කෙනා කරන්න ඕනෙ මොකක්ද කියලා තීරණය කරන්න. උත්තරයක් නැත්නම් alert එකකුත් ඕනෙ නැහැ.
+@ විනාඩි 5 ක් තත්පර 2 ට වැඩියි
+## වෙනස් කළේ කවුද?
+ඊයේ වැඩ කළා, එහෙනම් වෙනස් වුණේ මොකක්ද? අන්තිම දවස් 90 ට ඔයාගේ resources වල හැම වෙනසක්ම, කළේ කවුද කියලත් එක්ක **activity log** එකේ තියෙනවා. Setup එකක් ඕනෙ නැහැ.
+ඊට වඩා කල් තියාගන්න Log Analytics workspace එකට යවන්න.
+@ Kasun, 16:20, plan එක වෙනස් කළා
+## තියෙනවද, කොහෙද, ඇයි, කවුද
+Logs වලට ගෙවන්නේ යවන ප්‍රමාණයට. ඒ නිසා කියවන දේවල් විතරක් එකතු කරන්න.
+- Metrics: මොනවා හරි වැරදිද?
+- Application Insights: කොහෙද?
+- Log Analytics සහ KQL: ඇයි?
+- Activity log: වෙනස් කළේ කවුද?
+? Page එකක් හිමින්, ඒක services හතරකට call කරනවා. හිමින් එක හොයන්නේ කොහොමද?
+= Application Insights එකේ request එකක් පස්සේ ගිහින්
+x Bill එක කියවලා
+x හතරම restart කරලා
+x Region එක check කරලා
+! එක request එකක හැම කොටසකටම ගිය වෙලාව ඒකේ පේනවා.
+? ඊයේ plan එක වෙනස් කළේ කවුද කියලා බලන්නේ කොහෙන්ද?
+= Activity log එකෙන්
+x Metrics වලින්
+x Database එකෙන්
+x NSG එකෙන්
+! Resources වල වෙනස්කම් සහ ඒවා කළේ කවුද කියලා activity log එකේ ලියවෙනවා.
+? සාමාන්‍යය වගේම හිමින්ම 5% ත් බලන්නේ ඇයි?
+= සාමාන්‍යයකින් අසතුටු users ගොඩක් හැංගෙන්න පුළුවන් නිසා
+x ඒක ලාබ නිසා
+x සාමාන්‍යය හැමවෙලේම වැරදි නිසා
+x Azure සාමාන්‍යයන් delete කරන නිසා
+! වේගවත් requests දහස් ගාණකින් තත්පර දහයක් යන ටික වැහෙන්න පුළුවන්.

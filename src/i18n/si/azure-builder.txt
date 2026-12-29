@@ -1,0 +1,466 @@
+# storage-types
+T Disks, Files සහ NetApp
+B එක්කෙනෙක්ට drive එකක්, ගොඩකට share එකක්, ඒවා වෙන් කරගන්න හැටි.
+L කොයි managed disk එකද තෝරන්නේ | Azure Files එක්ක shared folders | ඊටත් වඩා දෙයක් ඕනෙ වෙලාව
+## Data අරින්නේ කවුද?
+එක VM එකක්: **managed disk** එකක්. එකපාර machines කීපයක්: **file share** එකක්. Web එක හරහා apps: **Blob Storage**.
+මේ එක ප්‍රශ්නයට උත්තර දුන්නම ගොඩක් පටලැවිලි ඉවරයි.
+## Disk එකක් තෝරමු
+Test සහ පොඩි web servers වලට **Standard SSD**. Databases සහ ඇත්ත වැඩ වලට **Premium SSD v2**, ඒකේ size එකයි වේගයයි වෙන වෙනම දෙන්න පුළුවන්. බරම databases වලට **Ultra Disk**.
+VM එකේ size එකත් disk වේගය සීමා කරනවා. පොඩි VM එකක වේගවත් disk එකක් කියන්නේ traffic එකේ හිරවුණ sports car එකක්.
+@ Tests | ඇත්ත වැඩ | උපරිම වේගය
+## Shared drive එකක්: Azure Files
+**Azure Files** කියන්නේ network share එකක්. Windows, Linux, macOS වලින් drive එකක් හෝ folder එකක් වගේ open කරන්න පුළුවන්, Azure ඉඳන් හරි office එකේ ඉඳන් හරි.
+Shared folder එකක්ම ඕනෙ කියන පරණ applications වලට හොඳයි.
+## වේගවත් copy එකක් office එකේ
+**Azure File Sync** නිතර පාවිච්චි වෙන files office එකේ server එකකත්, ඉතුරු ඒවා cloud එකේත් තියාගන්නවා. හැමෝටම මුළු folder එකම පේනවා, අරින්න ටිකක් වෙලා යන්නේ පරණ files වලට විතරයි.
+@ නිතර ගන්න files මෙතන
+## කලින්ම දැනගන්න ඕනෙ දේවල් තුනක්
+File shares වලට ඕනෙ port 445 එක ගෙදර internet දෙන අය ගොඩක් වෙලාවට block කරනවා, ඒ නිසා VPN එකක් ගන්න. Delete කරපු VM එකක disk එකට දිගටම ගාණක් යනවා. අවදානම් වෙනස්කම් වලට කලින් **snapshots** ගන්න: save වෙන්නේ වෙනස විතරයි.
+හරිම ලොකු වේගයක් හෝ ලොකු සමාගම් වල storage features ඕනෙ නම් **NetApp Files**, **Managed Lustre**, **Elastic SAN** බලන්න.
+## එකක්, ගොඩක්, නැත්නම් web එක
+පොඩියට පටන් ගන්න: disk එකක් පස්සේ ලොකු කරන්න පුළුවන්, පොඩි කරන්න බැහැ.
+- එක VM එකක්: managed disk එකක්
+- Machines ගොඩක්: Azure Files
+- Apps සහ web එක: Blob Storage
+- Disk එක VM එකේ size එකට ගළපන්න
+? Servers තුනක තියෙන පරණ application එකකට පොදු folder එකක් ඕනෙ. හරියන්නේ මොකක්ද?
+= Azure Files
+x වෙන වෙනම disks තුනක්
+x Archive storage
+x Temporary disk එකක්
+! තුනටම එකම වෙලාවේ එකම share එක open කරන්න පුළුවන්.
+? වේගවත් disk එකක් පොඩි VM එකක හිමින් වගේ. ඇයි?
+= VM එකේ size එකෙන් disk වේගය සීමා වෙන නිසා
+x Disk එක හිස් නිසා
+x Region එක වැරදි නිසා
+x SSD එකක් රත් වෙන්න ඕනෙ නිසා
+! හැම VM size එකකටම storage traffic වලට තමන්ගෙම සීමාවක් තියෙනවා.
+? Test server එකකට හරියන disk එක මොකක්ද?
+= Standard SSD
+x Ultra Disk
+x NetApp Files
+x Archive tier
+! වේගය වැදගත් නැත්නම් ඒක ලාබයි, ඇති තරම් හොඳයි.
+
+# front-door
+T Azure DNS සහ Front Door
+B එක නමක්, එක දොරක්, හැමදේකම ළඟම copy එක.
+L Page එකක් load වෙන්න කලින් වෙන දේ | Front Door ගමන කෙටි කරන හැටි | Region එකක් වැටුණත් බේරෙන හැටි
+## Page එකට කලින්: නම
+නම පිටිපස්සේ තියෙන address එක දැනගන්නකම් browser එකකට `shop.lk` වලට යන්න බැහැ. ඒක අහන්නේ internet එකේ phone book එක වෙන **DNS** එකෙන්. ඔයාගේ domain එකේ පිටු තියාගන්නේ **Azure DNS**.
+ඔයා records දානවා: `www` ඔයාගේ site එකට, අනිත් ඒවා mail වලට සහ තව දේවල් වලට.
+@ www එහෙයි
+## දිග පාර
+ඔයාගේ shop එක run වෙන්නේ Singapore වල. Berlin වල කෙනෙක් ඒක open කරනවා. හැම request එකක්ම public internet එක හරහා ලෝකෙන් හතරෙන් එකක් ගිහින් ආපහු එනවා.
+පළවෙනි byte එක එන්න කලින්, secure connection එකක් open කරන්නත් ඒ වගේ ගමන් කීපයක් ඕනෙ.
+@ තාම බලන් ඉන්නවා
+## හැම හන්දියකම දොරක්
+**Front Door** එකට නගර ගොඩක දොරවල් තියෙනවා. බලන කෙනා ළඟම එකට සම්බන්ධ වෙනවා, ඉතුරු පාර යන්නේ Microsoft එකේම network එක දිගේ.
+Images සහ අනිත් files වල copies ත් තියාගන්නවා. ඒ නිසා requests ගොඩක් Berlin වලින් එළියට යන්නෙම නැහැ. ඒ කොටසට කියන්නේ **CDN**.
+> පිටරට ලියුමක් ඔයාම post කරනවා වෙනුවට, පාරේ තියෙන courier කඩේට දෙනවා වගේ.
+@ ළඟම දොර
+## Regions දෙකක්, එක address එකක්
+Shop එක යුරෝපෙත් run කරලා, දෙකම **origins** විදිහට දාන්න. Front Door ඒවා check කරලා හැම කෙනෙක්වම හොඳින් වැඩ කරන හොඳම එකට යවනවා.
+යුරෝපේ එක වැටුණොත් ඊළඟ request එක ආසියාවට යනවා. Address එක වෙනස් වෙන්නේ නැහැ, ඒ නිසා DNS update වෙනකම් කවුරුත් බලන් ඉන්නේ නැහැ.
+@ උත්තර දෙන්නේ නැහැ
+## කරදර දොර ළඟම නවත්තන්න
+Front Door එකේ **web application firewall** එකක් තියෙනවා නම්, පහර දීම් ඔයාගේ servers වලින් ඈතදීම නවතිනවා.
+පැති දොරත් වහන්න: ඔයාගේ apps traffic ගන්නේ **Front Door එකෙන් විතරක්** කරන්න, නැත්නම් පහර දෙන අය වටෙන් එයි.
+## නම, දොර, ළඟම copy එක
+එක region එකක පොඩි site එකකට මේක තාම ඕනෙ නොවෙන්න පුළුවන්. Users දුර නම්, නැත්නම් එක region එකක් මදි නම් එකතු කරන්න.
+- DNS නමක් address එකක් බවට හරවනවා
+- Front Door එන අයව ළඟදීම හම්බවෙනවා
+- Files cache කරනවා, හොඳින් වැඩ කරන region එකක් තෝරනවා
+- වෙනස් වුණ files වලට අලුත් නමක් දෙන්න, නැත්නම් cache එක purge කරන්න
+? App එක regions දෙකක run වෙනවා, එකක් වැටෙනවා. Front Door කරන්නේ මොකක්ද?
+= එන අයව හොඳින් වැඩ කරන region එකට යවනවා
+x වැටුණ region එක restart කරනවා
+x Error page එකක් පෙන්නනවා
+x ඔයාගේ domain එක වෙනස් කරනවා
+! හැම origin එකක්ම check කරලා, උත්තර නොදෙන ඒවා පාවිච්චි කරන එක නවත්තනවා.
+? App එක traffic ගන්න ඕනෙ Front Door එකෙන් විතරක් ඇයි?
+= පහර දෙන අයට firewall එක වටෙන් එන්න බැරි වෙන්න
+x Memory ඉතුරු කරගන්න
+x DNS ඒක ඉල්ලන නිසා
+x ඒක හිමින් කරන්න
+! Firewall එකෙන් ආරක්ෂා වෙන්නේ ඒක හරහා යන traffic විතරයි.
+? Azure DNS තියාගන්නේ මොනවද?
+= නම් සහ addresses යා කරන records
+x ඔයාගේ images වල copies
+x Users ලාගේ passwords
+x Database backups
+! DNS උත්තර දෙන්නේ "මේ නම කොහෙද?" කියන එකට. Files cache කරන එක CDN එකේ වැඩේ.
+
+# cosmos-db
+T Cosmos DB
+B Regions ගොඩක ජීවත් වෙන, උත්තරේ කොච්චර අලුත් වෙන්න ඕනෙද කියලා අහන database එකක්.
+L Request unit එකක් කියන්නේ මොකක්ද | Partition key එකකින් උදව් වෙන, කරදර වෙන හැටි | Consistency කියන්නේ ඇත්තටම මොකක්ද
+## Tables වෙනුවට documents
+**Cosmos DB** items තියාගන්නේ JSON documents විදිහට. එක container එකක items දෙකකට එකම fields තියෙන්න ඕනෙ නැහැ. ඒ නිසා T-shirt එකකට size එකකුත් පොතකට author කෙනෙකුත් තියෙන්න පුළුවන්.
+හදලා තියෙන්නේ වේගෙට: ID එකයි key එකයි දීලා එක item එකක් කියවන්න සාමාන්‍යයෙන් යන්නේ milliseconds කීපයයි.
+## ලාච්චුව තෝරන්නේ key එකෙන්
+Container එක හදද්දි **partition key** එකක් තෝරනවා. එකම key අගය තියෙන items එකට තියෙනවා. ඒ නිසා key එක කියන query එකක් අරින්නේ එක ලාච්චුවයි.
+Key එක නොකියන query එකක් **හැම** ලාච්චුවක්ම අරිනවා. වැඩේ වෙනවා, ඒත් හිමින්, වියදමත් වැඩියි.
+@ userId = 42
+## Request units වලින් ගෙවනවා
+හැම වැඩකටම **request units** (RUs) වලින් මිලක් තියෙනවා. පොඩි item එකක් (1 KB) ID එකෙන් කියවන්න 1 RU. ලියන්න, හොයන්න ඊට වැඩියි.
+තත්පරේට RUs කීයක් ඕනෙද කියලා ඔයා දානවා, නැත්නම් **serverless** තෝරලා පාවිච්චියට ගෙවනවා. සීමාව පැන්නොත් Cosmos DB `429` කියනවා: හිමින් ගිහින් ආයෙ try කරන්න.
+@ 1 KB කියවන්න = 1 RU
+## Key එක වෙනස් කරන එක අමාරුයි
+`country` තෝරොත් customers ලා ඔක්කොම වගේ එක partition එකක, අනිත් ඒවා හිස්. RUs බෙදෙන්නේ partitions අතරේ, ඒ නිසා කාර්යබහුල එකේ මුලින්ම ඉවර වෙනවා.
+වෙනස් අගයන් ගොඩක් තියෙන, ඔයාගේ queries දැනටමත් පාවිච්චි කරන එකක් තෝරන්න, `userId` වගේ. පස්සේ වෙනස් කරන්න නම් data අලුත් container එකකට copy කරන්න වෙනවා.
+@ country = LK | 429: requests වැඩියි
+## එක database එකක්, regions ගොඩක්
+එක click එකකින් region එකක් දැම්මම Cosmos DB එහෙත් copy එකක් තියාගන්නවා. Paris users යුරෝපෙන් කියවනවා, Colombo users Singapore වලින්.
+ඒත් ආලෝකෙට වුණත් ලෝකේ හරහා යන්න වෙලාවක් ඕනෙ. අලුත්ම data එනකම් Paris බලන් ඉන්නවද, නැත්නම් මොහොතක් පරණ දෙයකින් දැන්ම උත්තර දෙනවද? ඒක තීරණය කරන්නේ ඔයා, **consistency level** එකෙන්.
+[ Strong | හැමවෙලේම අලුත්ම එක | ලියන එක හිමින් | Bank balance එකක්
+[ Session, සාමාන්‍ය තේරීම | ඔයාගේ වෙනස්කම් හැමවෙලේම ඔයාට පේනවා | අනිත් අයට මොහොතකින් | Shopping cart එකක්
+## මුලින්ම key එක, ඊට පස්සේ අනිත් දේවල්
+Consistency levels පහක් තියෙනවා. Session වලින් පටන් අරන්, හේතුවක් දන්නවා නම් විතරක් වෙනස් කරන්න.
+- Items කියන්නේ JSON documents, partition key එකෙන් එකතු කරලා
+- Key එක කියන queries වේගවත්, ලාබයි
+- ගෙවන්නේ request units වලින්
+- ගොඩක් join සහ reports කරනවා නම් Azure SQL ගන්න
+? Shopping carts තියෙන container එකකට හරියන partition key එක මොකක්ද?
+= userId
+x country
+x currency
+x isPaid
+! අගයන් ගොඩක් තියෙනවා, සමානව බෙදෙනවා, හැම cart query එකක්ම ඒක දැනටමත් දන්නවා.
+? App එකට Cosmos DB එකෙන් 429 එකක් එනවා. ඒකේ තේරුම මොකක්ද?
+= තියෙන ගාණට වඩා request units පාවිච්චි කළා
+x Item එක delete වුණා
+x Region එක වහලා
+x Password එක වැරදියි
+! ටිකක් ඉඳලා ආයෙ try කරන්න, ඊට පස්සේ RU සීමාවයි partition key එකයි බලන්න.
+? Session consistency පොරොන්දු වෙන්නේ මොකක්ද?
+= ඔයාගේ අන්තිම වෙනස්කම් හැමවෙලේම ඔයාට පේනවා
+x හැමෝටම හැමවෙලේම අලුත්ම data පේනවා
+x කිසි දෙයක් නැහැ
+x Session එකට පස්සේ data delete වෙනවා
+! සාමාන්‍ය තේරීම ඒක, මොකද හැම user කෙනෙක්ටම හරියට දැනෙනවා, වේගෙත් තියෙනවා.
+
+# caching
+T Azure Managed Redis
+B හිමින් මතකයක් ඉස්සරහින් කෙටි මතකයක්.
+L Cache එකක් හරහා කියවන හැටි | ඉවර වෙන වෙලාවක් තෝරන හැටි | Servers අතරේ sessions බෙදාගන්න හැටි
+## එකම ගණන දාස් සැරයක්
+එන හැමෝටම අද offers ඕනෙ. Database එක හැම කෙනෙක්ටම ඒක ආයෙ හොයනවා, උත්තරේ හැමවෙලේම එකයි.
+**Cache** එකක් උත්තරේ පොඩි කොළේක ලියාගන්නවා. Memory query එකකට වඩා සිය ගුණයකින් වේගවත්.
+> කඩේට call කරන්න කලින් fridge එකේ අලවලා තියෙන කොළේ බලනවා වගේ.
+## බලන්න, නැත්නම් ගේන්න, ලියාගන්න
+Code එක පියවර තුනක් කරනවා: **Managed Redis** එකෙන් අහන්න, නැත්නම් SQL එකෙන් අහන්න, උත්තරේ **ඉවර වෙන වෙලාවක්** එක්ක ලියාගන්න.
+$ Python වලින් cache-aside
+## කොච්චර වෙලා ඇත්තද?
+Offers වලට තත්පර 60, රටවල් list එකකට දවසක්, bank balance එකකට කවදාවත් එපා. කෙටි වෙලාවකින් data අලුත් වෙනවා, වැඩත් වැඩි වෙනවා.
+මිලක් වෙනස් වුණාම බලන් ඉන්නේ නැතුව ඒ එක එවෙලෙම අයින් කරන්න.
+@ තත්පර 60
+## Servers බෙදාගන්න මතකයක්
+කෙනෙක්ගේ cart එක තියෙන්නේ app 1 එකේ memory එකේ. ඊළඟ click එක යන්නේ app 2 එකට, cart එක හිස්. **Sessions** Redis එකේ තියන්න, එතකොට හැම server එකක්ම ඒවා දන්නවා.
+## හිස් වුණාම
+Cache එකක් restart වෙන්න පුළුවන්. App එක හිමින් හරි තාම වැඩ කරන්න ඕනෙ. ඒක test කරන්න: නිහඬ වෙලාවක cache එක off කරලා database එක බලන්න.
+පරණ guides වල **Azure Cache for Redis** හම්බවෙයි. ඒක නවත්තන ගමන් යනවා, අලුත් customers ලාට තවදුරටත් හදන්න බැහැ. Azure Managed Redis පාවිච්චි කරන්න.
+@ මේක දරාගන්න පුළුවන්ද?
+## උදව්කාරයෙක්, ගෙයක් නෙවෙයි
+Cache එක නැති වුණාම data නැති වෙනවා නම්, ඒක cache එකක් නෙවෙයි.
+- බලන්න, ගේන්න, ඉවර වෙන වෙලාවක් එක්ක ලියාගන්න
+- Data වෙනස් වුණාම ඒවා අයින් කරන්න
+- Sessions Redis හරහා බෙදාගන්න
+- ඒක නැතුව ඉන්න හැටිත් පුහුණු වෙන්න
+? Users වෙන server එකකට ගියාම cart එක නැති වෙනවා. හදන්නේ මොකෙන්ද?
+= Sessions Redis එකේ තියලා
+x ලොකු disk එකකින්
+x දිග passwords වලින්
+x දෙවෙනි database එකකින්
+! එතකොට හැම server එකක්ම කියවන්නේ එකම session එක.
+? පැයක් cache කරන්න හොඳ නැති අගය මොකක්ද?
+= Account balance එකක්
+x රටවල් list එකක්
+x සමාගමේ logo එක
+x අරින වෙලාවල්
+! වැරදි balance එකකින් හානියක් වෙනවා. පරණ logo එකකින් වෙන්නේ නැහැ.
+? Azure වල Redis ඕනෙ අලුත් project එකක් පටන් ගන්නවා. හදන්නේ මොකක්ද?
+= Azure Managed Redis
+x Azure Cache for Redis
+x Spreadsheet එකක්
+x Queue Storage
+! පරණ service එක නවත්තන ගමන් යනවා.
+
+# containers
+T Container Apps සහ AKS
+B Dockerfile එකක ඉඳන් run වෙන app එකක් දක්වා, Kubernetes එක්කත් නැතුවත්.
+L Images තියාගන්න තැන | Container Apps ඔයා වෙනුවෙන් කරන දේ | Kubernetes වටින වෙලාව
+## එක සැරයක් pack කරන්න
+**Container image** එකක ඔයාගේ app එකයි ඒකට ඕනෙ හැමදේමයි තියෙනවා. ඒක run කරාම **container** එකක්, laptop එකේත් Azure එකේත් එකම විදිහට වැඩ කරනවා.
+Images තියෙන්නේ **Azure Container Registry** එකේ. ඒකෙන්ම build කරන්නත් පුළුවන්, ඒ නිසා Docker install කරන්නත් ඕනෙ නැහැ.
+$ Cloud එකේ build කරලා image එක තියාගන්න
+@ shop:v1
+## Cluster එකක් නැතුව run කරන්න
+**Azure Container Apps** image එකක් අරන් HTTPS, scaling, logs තියෙන run වෙන app එකක් දෙනවා. යටින් Kubernetes වැඩ කරනවා, ඒත් ඔයා ඒක දකින්නේ නැහැ.
+කවුරුත් එන්නේ නැත්නම් copies **බිංදුවට** අඩු වෙන්න පුළුවන්, එතකොට compute වලට ගෙවන්න දෙයක් නැහැ.
+## මුලින්ම ටික දෙනෙක්ට release කරන්න
+හැම අලුත් version එකක්ම **revision** එකක්. දෙකම run කරලා traffic එක බෙදන්න: 90% version 1 ට, 10% version 2 ට.
+ඉලක්කම් හොඳ නම් හැමෝම මාරු කරන්න. නැත්නම් ඔක්කොම ආපහු version 1 ට යවන්න.
+@ 90% | 10%
+## වැදගත් දේ බලලා scale කරන්න
+CPU එක හැමවෙලේම හරි ලකුණ නෙවෙයි. Container Apps වලට web requests ගාණෙන්, නැත්නම් **queue එකක දිගෙන්** scale වෙන්න පුළුවන්: messages 500 ක් බලන් ඉන්නවා, copies දහයක් start කරන්න.
+@ වැඩ වැඩි වෙලා එකතු කළා
+## එතකොට Kubernetes?
+**Azure Kubernetes Service** (AKS) එකෙන් ඇත්ත Kubernetes එකම හම්බවෙනවා. Control plane එක Azure run කරනවා, අනිත් හැමදේම තීරණය කරන්නේ ඔයා.
+[ Container Apps | අදම run වෙනවා | Settings අඩුයි | Web apps සහ APIs ගොඩකට
+[ AKS | සම්පූර්ණ Kubernetes | ඒක දන්න අය ඕනෙ | Services ගොඩක්, විශේෂ අවශ්‍යතා
+## පොඩියට පටන් ගන්න
+Container Apps වල run වෙන container එකක් AKS වලත් run වෙනවා. ඒ නිසා ආයෙ ලියන්නේ නැතුව පස්සේ මාරු වෙන්න පුළුවන්.
+- Container Registry images තියාගන්නවා
+- Container Apps ඒවා run කරනවා, බිංදුවට අඩු වෙන්නත් පුළුවන්
+- Revisions වලින් release එකක් users ටිකකට දීලා බලන්න පුළුවන්
+- Kubernetes ම ඕනෙ නම් AKS තෝරන්න
+? Container එකකට දාපු එක API එකක් තියෙනවා, Kubernetes දැනුම නැහැ. Run කරන්නේ කොහෙද?
+= Container Apps වල
+x AKS වල
+x Paired region එකක
+x Azure DNS වල
+! මුලින්ම Kubernetes ඉගෙන ගන්නේ නැතුව HTTPS, scaling, logs හම්බවෙනවා.
+? Users ගෙන් 10% කට අලුත් version එක දෙන්නේ කොහොමද?
+= Revisions දෙකක් අතරේ traffic එක බෙදලා
+x Link එකක් email කරලා
+x දෙවෙනි subscription එකක් හදලා
+x පරණ version එක delete කරලා
+! Revisions දෙකම එක ළඟ run වෙනවා, ingress එකෙන් traffic එක බෙදනවා.
+? "Scale to zero" එකෙන් ඉතුරු වෙන්නේ මොකක්ද?
+= කවුරුත් app එක පාවිච්චි නොකරන වෙලාවේ compute වියදම
+x Images වලට storage
+x Domain නම
+x ඔයාගේ code එක
+! Copies run වෙන්නේ නැත්නම් bill කරන්න compute නැහැ. ඊට පස්සේ එන පළවෙනි කෙනාට ටිකක් ඉන්න වෙනවා.
+
+# api-management
+T API Management
+B ඔයාගේ APIs වලට shop window එකකුයි දොර බලාගන්න කෙනෙකුයි.
+L Products, subscriptions සහ keys | Policies වලින් requests වෙනස් කරන හැටි | වැඩ කරන docs publish කරන හැටි
+## APIs තුනක්, එක ඉස්සරහක්
+එක team එකක් .NET ලියනවා, තව එකක් functions ලියනවා, 2009 ඉඳන් තියෙන SOAP service එකකුත් තියෙනවා. **API Management** ඒ ඔක්කොටම එක address එකක්, එක විදිහක් දෙනවා.
+Services ටික private network එකක හංගලා තියන්න පුළුවන්.
+## ඇතුළට එන්න පුළුවන් කාටද
+APIs **products** වලට එකතු කරනවා, "Free", "Partner" වගේ. Customer කෙනෙක්ට key එකක් එක්ක **subscription** එකක් හම්බවෙනවා. Users වලට Entra token එකකුත් check කරන්න.
+Key එකෙන් කියන්නේ කොයි customer ද කියලා. Token එකෙන් කියන්නේ කොයි කෙනාද කියලා. දෙකම පාවිච්චි කරන්න.
+@ Partner: දවසකට calls 1,000
+## Policies: පොඩි නීති, code නැහැ
+**Policy** එකක් කියන්නේ හැම request එකකටම run වෙන නීති පේළියක්: ගාණ සීමා කරන්න, උත්තරේ cache කරන්න, header එකක් හංගන්න, SOAP එක JSON කරන්න.
+$ එක customer කෙනෙක්ට විනාඩියකට calls දහයයි
+## මිනිස්සුන්ට කරලා බලන්න පුළුවන් docs
+**Developer portal** එක හැදෙන්නේ ඔයාගේ API විස්තරෙන්. Partners ලා ඔයාට email එකක්වත් එවන්නේ නැතුව කියවලා, key එකක් අරන්, test call එකක් යවනවා.
+## AI models වලට මුරකාරයෙක්
+Teams ගොඩක් language models ඉස්සරහින් API Management තියනවා: team එකකට **tokens** ගණන් කරන්න, deployments අතරේ වැඩ බෙදන්න, log එකක් තියාගන්න.
+Tiers ගැන බලන්න. **Consumption** එකේ call එකට ගෙවනවා, අනිත් ඒවායේ මාසෙකට. පරණ tiers හදන්න පැය භාගෙකට වඩා යන්න පුළුවන්.
+@ විනාඩියකට tokens 50,000
+## පිටිපස්සේ ඕනෙ දෙයක් වෙනස් කරන්න පුළුවන්
+Service එකක් වෙන තැනකට ගෙනියන්න, ආයෙ ලියන්න, දෙකට කඩන්න: call කරන අයට පේන්නේ එකම address එක.
+- Customers ලාට products සහ keys
+- මිනිස්සුන්ට tokens
+- Limits සහ වෙනස්කම් වලට policies
+- තමන් ගැනම කියලා දෙන portal එකක්
+? පරණ service එකක් මාරු කරනවා. Customers ලාට නොදැනෙන්නේ ඇයි?
+= එයාලා call කරන්නේ API Management එකට, ඒකේ address එක වෙනස් වෙන්නේ නැහැ
+x එයාලා නිදි
+x පරණ එක සදහටම run වෙනවා
+x හැමදාම අලුත් keys හම්බවෙනවා
+! පිටිපස්සේ තියෙන දේ gateway එකෙන් හැංගෙනවා.
+? Partner කෙනෙක්ව විනාඩියකට calls දහයකට සීමා කරන්නේ කොහෙද?
+= Policy එකක
+x Partner ගේ code එකේ
+x DNS වල
+x Database එකේ
+! ඔයාගේ service එකට එන්න කලින් හැම request එකකටම policies run වෙනවා.
+? Subscription key එකකින් කියන්නේ මොකක්ද?
+= Call කරන්නේ කොයි customer ද කියලා
+x Sign in වෙලා ඉන්නේ කොයි කෙනාද කියලා
+x User ගේ password එක
+x Time zone එක
+! කෙනා දැනගන්න token එකකුත් ඕනෙ.
+
+# messaging
+T Service Bus සහ Event Grid
+B වැඩ භාරදෙන එක, ආරංචි කියන එක, කොයි එක කොයි එකද කියලා අඳුරගන්න එක.
+L Messages සහ events අතර වෙනස | Message එකක් ආරක්ෂිතව ගන්න හැටි | තෝරන්න ඕනෙ service එක
+## බලන් ඉන්නවා වෙනුවට note එකක් තියන්න
+Customer කෙනෙක් order කරනවා. Shop එකට warehouse එකට call කරලා බලන් ඉන්න පුළුවන්, ඒත් එතකොට warehouse එක හිමින් නම් shop එකත් හිමින්. ඒ වෙනුවට queue එකක **message** එකක් තියලා දිගටම වැඩ කරනවා.
+Warehouse එක ලෑස්ති වෙනකම් **Azure Service Bus** ඒ message එක ආරක්ෂිතව තියාගන්නවා.
+> එවෙලෙම උත්තර දෙන්න ඕනෙ call එකක් වෙනුවට මේසේ උඩ note එකක් තියනවා වගේ.
+## බලන්න, lock කරන්න, ඉවර කරන්න
+Warehouse එක මැද හරියේ crash වුණොත්? Message එකක් කියෙව්වා කියලා Service Bus ඒක delete කරන්නේ නැහැ. **Lock** කරනවා.
++ Worker ට message එක හම්බවෙනවා, අනිත් අයට ඒක lock
++ Worker වැඩේ කරනවා
++ "Complete" කියනවා, message එක අයින් වෙනවා
++ වෙලාවට "complete" කිව්වේ නැද්ද? Lock එක ඉවර වෙලා වෙන කෙනෙක්ට හම්බවෙනවා
+@ Lock විතරයි, delete නෙවෙයි
+## කාටවත් කරගන්න බැරි message එක
+Address එක නැති order එකක් හැමවෙලේම fail වෙනවා. උත්සාහ ගාණකට පස්සේ, සාමාන්‍යයෙන් 10 කට පස්සේ, Service Bus ඒක **dead-letter queue** එකට දානවා. එතකොට අනිත් ඒවා හිරවෙන්නේ නැහැ.
+ඒ queue එකට alert එකක් දාන්න. Dead letter එකක් කියන්නේ මොනවා හරි බලාගෙන ඉන්න customer කෙනෙක්. Message එකක් දෙපාරක් එන්න පුළුවන් නිසා, දෙපාරක් කරත් අවුලක් නොවෙන විදිහට හදන්න.
+@ 10 පාරක් try කළා
+## එක message එකක්, කියවන අය කීපයයි
+Invoicing එකටත් orders ගැන දැනගන්න ඕනෙ. Queue එකක් වෙනුවට **topic** එකකට යවන්න. කියවන හැමෝටම **subscription** එකක් තියෙනවා, ඒක තමන්ගෙම queue එකක් වගේ.
+Subscription එකකට filter එකක් දාන්න පුළුවන්. ඒ නිසා fraud team එකට පේන්නේ ඩොලර් 100 ට වැඩි orders විතරයි.
+## ආරංචියක් වැඩක් නෙවෙයි
+Message එකකින් කියන්නේ "කරුණාකරලා මේක කරන්න". **Event** එකකින් කියන්නේ "මේක වුණා", අහගෙන ඉන්නේ කවුද කියලා යවන කෙනාට වැඩක් නැහැ. **Event Grid** "blob එකක් හැදුණා" වගේ events, subscribe වෙලා ඉන්න අයට යවනවා.
+[ Service Bus | කරන්නම ඕනෙ වැඩ | Orders, payments | කියවන කෙනා ඇවිත් ගන්නවා
+[ Event Grid | මොනවා හරි වෙනස් වුණා කියන ආරංචිය | අලුත් file, අලුත් resource | කියවන කෙනාට යවනවා
+## කොයි එකද?
+දැනගන්න තව නම් දෙකක්: **Queue Storage** කියන්නේ storage account එකක් ඇතුළේ තියෙන හරිම සරල, ලාබ queue එකක්. **Event Hubs** sensors වගේ තැන් වලින් තත්පරේට readings මිලියන ගාණක් ගන්නවා.
+- කරන්න වැඩක්: Service Bus queue
+- කියවන අය කීපෙකට වැඩක්: Service Bus topic
+- මොනවා හරි වුණා කියන ආරංචිය: Event Grid
+- Data ගඟක්: Event Hubs
+? Lock කරපු message එකක් කරගෙන යද්දි worker crash වෙනවා. මොකද වෙන්නේ?
+= Lock එක ඉවර වෙලා message එක ආයෙ යනවා
+x Message එක නැති වෙනවා
+x Queue එක delete වෙනවා
+x Shop එක නවතිනවා
+! Message එකක් අයින් වෙන්නේ "complete" එකකින් විතරයි. ඒ නිසා crash එකකින් නැති වෙන්නේ නැහැ.
+? Billing එකටයි shipping එකටයි දෙකටම හැම order එකක්ම ඕනෙ. පාවිච්චි කරන්නේ මොකක්ද?
+= Subscriptions දෙකක් තියෙන Service Bus topic එකක්
+x කියවන අය දෙන්නෙක් ඉන්න එක queue එකක්
+x Storage container එකක්
+x දෙවෙනි shop එකක්
+! හැම subscription එකකටම තමන්ගෙම copy එකක් හම්බවෙනවා. එක queue එකක දෙන්නෙක් හිටියොත් orders දෙන්නා අතරේ බෙදෙනවා.
+? File එකක් upload වුණාම code එකක් run වෙන්න ඕනෙ. ඒක කියන්නේ කොයි service එකද?
+= Event Grid
+x Azure DNS
+x Key Vault
+x Load Balancer
+! Storage "blob created" events යවන්නේ Event Grid හරහා.
+
+# web-app
+T එකතු කරමු: ඇත්ත web app එකක්
+B එක shop එකක්, තනි app එකක ඉඳන් නරක දවස් වලින් බේරෙන design එකක් දක්වා.
+L කොටස් සම්බන්ධ වෙන හැටි | හැම කොටසකින්ම විසඳෙන ප්‍රශ්නය | නවත්තන්න ඕනෙ තැන
+## පළවෙනි සතිය: සරලව තියාගන්න
+Shop එක පටන් ගන්නේ එක resource group එකක, එක **App Service** web app එකකුයි එක **Azure SQL** database එකකුයි එක්ක. Servers සහ backups දැනටමත් Azure බලාගන්නවා.
+ඒක ඇත්ත, අවංක design එකක්. මීට පස්සේ එන හැමදේකටම හේතුවක් ඕනෙ.
+## ප්‍රශ්නය: code එකේ password එකක්
+Database password එක තියෙන්නේ settings file එකක, ටික දවසකින් GitHub එකේ. App එකට **managed identity** එකක් දෙන්න, එතකොට password නැතුව database එකට sign in වෙනවා. ඉතුරු රහස් **Key Vault** එකට දාන්න.
+@ තමන්ගෙම identity එකක් තියෙනවා
+## ප්‍රශ්නය: database එක internet එකේ
+Firewall එකෙන් උදව්වක් වෙනවා, ඒත් හොඳම දේ කිසිසේත්ම එන්න බැරි කරන එක. **Virtual network** එකක් දාලා app එක ඒකට සම්බන්ධ කරලා, database එකට **private endpoint** එකක් දෙන්න. ඊට පස්සේ public access off කරන්න.
+එතනම ඉන්න ගමන් zone redundancy ත් on කරන්න.
+@ Private address විතරයි
+## ප්‍රශ්නය: හිමින් එන පින්තූර, දුර ඉන්න users
+Images **Blob Storage** එකට දාලා ඉස්සරහින් **Front Door** තියන්න. එන අයට පින්තූර හම්බවෙන්නේ ළඟ නගරෙකින්, පහර දීම් මායිමේදී නවතිනවා, app එකේ වැඩත් අඩුයි.
+## ප්‍රශ්නය: checkout එක හිරවෙනවා
+Checkout එක email service එක එනකම් බලන් ඉන්නවා. **Service Bus** එකට message එකක් දාලා, email එක යවන්න **Function** එකකට දෙන්න. **Azure Monitor** ඔක්කොම බලාගෙන ඉඳලා dead letters ආවම කියනවා.
+@ Receipt එක යවනවා
+## හැම පෙට්ටියක්ම ප්‍රශ්නයකට උත්තරයක්
+පෙට්ටියකින් විසඳෙන ප්‍රශ්නය කියන්න පුළුවන් නම් තියාගන්න. බැරි නම් අයින් කරන්න.
+- පටන් ගන්න App Service සහ Azure SQL ඇති
+- Passwords වෙනුවට managed identity සහ Key Vault
+- VNet සහ private endpoint data internet එකෙන් අයින් කරනවා
+- දුරට Front Door, බලන් ඉන්න එකට Service Bus
+- මුලින්ම දැනගන්න Monitor
+? Code එකෙන් database password එක සම්පූර්ණයෙන්ම අයින් කරන්නේ මොකෙන්ද?
+= Managed identity එකකින්
+x දිග password එකකින්
+x Front Door එකෙන්
+x Zone copy එකකින්
+! App එක කවුද කියලා ඔප්පු කරන්නේ Entra ID හරහා. ඒ නිසා save කරන්න password එකක් නැහැ.
+? Email නිසා checkout එක හිමින්. විසඳුම මොකක්ද?
+= Service Bus message එකක් යවලා email එක පස්සේ යවන එක
+x ලොකු database එකක් ගන්න එක
+x තුන්වෙනි region එකක් දාන එක
+x HTTPS off කරන එක
+! Email එකක් එනකම් customer බලන් ඉන්න ඕනෙ නැහැ. ඒ නිසා ඒක request එකෙන් එළියට ගන්න.
+? පන්තියේ යාළුවෝ දහ දෙනෙක්ට site එකක් හදනවා. පටන් ගන්නේ මොනවයින්ද?
+= App Service සහ එක database එකක්
+x Regions තුනක AKS
+x Origins දෙකක් එක්ක Front Door
+x අන්තිම පින්තූරේ තියෙන හැමදේම
+! ඒකෙන් විසඳෙන ප්‍රශ්නය ආවම ඉතුරු ඒවා එකතු කරන්න.
+
+# bicep
+T Bicep: Azure එක file එකක් විදිහට
+B හැමවෙලේම එකම දේ හදන, ලේසියෙන් කියවන්න පුළුවන් පොඩි language එකක්.
+L Bicep file එකක් පේන විදිහ | Deploy කරන්න කලින් what-if | Modules සහ Terraform
+## පාර නෙවෙයි, අන්තිම ප්‍රතිඵලය ලියන්න
+Script එකකින් කියන්නේ "මේක හදන්න, ඊට පස්සේ අරක" කියලා, දැනටමත් තියෙනවා නම් fail වෙනවා. **Bicep** ලියන්නේ ප්‍රතිඵලය. ආයෙ run කරොත් වෙනස් වෙන්නේ වෙනසක් තියෙන දේවල් විතරයි.
+$ Storage account එකක්
+## "මේක කරොත් මොකද වෙන්නේ?" කියලා අහන්න
+`what-if` එකෙන් හැදෙන, වෙනස් වෙන, delete වෙන දේවල් පෙන්නනවා, කිසි දෙයක් වෙනස් කරන්නේ නැහැ. හැමවෙලේම ඒක කියවන්න.
+$ බලන්න, ඊට පස්සේ deploy කරන්න
+@ +1 storage account
+## එකම file එක, වෙනස් sizes
+Test එකට පොඩි server එකක් ඇති, live එකට තුනක් ඕනෙ. වෙනස්කම් **parameter file** එකකට දාලා, `main.bicep` එක එකක්ම තියාගන්න.
+@ test: server 1, live: 3
+## Modules: එක සැරයක් ලියන්න
+සමාගමේ "හොඳ storage account" එක encrypt කරලා, private, tags දාලා. ඒක හැම project එකක්ම පාවිච්චි කරන **module** එකක් කරන්න. Microsoft ලෑස්ති කරපු ඒවත් දෙනවා, Azure Verified Modules කියලා.
+## තමන්ටම හානි කරගන්න ලේසි විදි දෙකක්
+**Complete** mode එකේ deploy කරොත් file එකේ නැති, group එකේ තියෙන හැමදේම delete වෙනවා. සාමාන්‍ය එක (incremental) එහෙම කරන්නේ නැහැ. පිරිසිදු කරන්න වඩා ආරක්ෂිත විදිහ **deployment stacks**.
+File එකක කවදාවත් password එකක් ලියන්න එපා: Key Vault එකට යොමු කරන්න. Clouds කීපෙක මේ වැඩේටම teams ගොඩක් **Terraform** පාවිච්චි කරනවා.
+@ File එකේ නෙවෙයි!
+## අතින් දෙපාරක් හැදුවා නම්, ලියන්න
+File එක කියන්නේ පරණ වෙන්නේ නැති documentation එකක්.
+- Bicep ප්‍රතිඵලය විස්තර කරනවා
+- මුලින්ම what-if, දෙවෙනුව deploy
+- වෙනස්කම් වලට parameters, ආයෙ ආයෙ එන දේට modules
+- ඔක්කොම Git එකේ තියන්න
+? එකම Bicep file එක දෙපාරක් deploy කරනවා. දෙවෙනි පාර මොකද වෙන්නේ?
+= වෙනසක් නැත්නම් කිසි දෙයක් වෙන්නේ නැහැ
+x හැමදේම ආයෙ හැදෙනවා
+x Fail වෙනවා
+x Group එක delete වෙනවා
+! කැමැත්තයි ඇත්තයි සසඳලා වෙනස්කම් විතරක් කරනවා.
+? what-if එකෙන් Azure වල වෙනස් වෙන්නේ මොනවද?
+= කිසි දෙයක් නැහැ
+x File එකේ තියෙන හැමදේම
+x නම් විතරයි
+x Tags විතරයි
+! ඒක preview එකක් විතරයි.
+? Test එකට පොඩි එකක්, live එකට ලොකු එකක් deploy කරන්නේ කොහොමද?
+= එක file එකක්, parameter files දෙකක්
+x හැමදේකම copies දෙකක්
+x හැමවෙලේම අතින්
+x Accounts දෙකකින්
+! Copies දෙකක් ටිකෙන් ටික වෙනස් වෙනවා. Parameters වෙනස් වෙන්නේ නැහැ.
+
+# cicd
+T Azure DevOps සහ GitHub Actions
+B ඔයා තේ බොද්දි build කරලා, test කරලා, release කරන robot කෙනෙක්.
+L YAML pipeline එකක් පේන විදිහ | Environments සහ approvals | රහසක් නැතුව sign in වෙන හැටි
+## නම් දෙකක්, අදහස එකයි
+**Azure DevOps** කියන්නේ tools ටිකක්: වැඩ වලට Boards, code වලට Repos, releases වලට Pipelines. **GitHub Actions** GitHub ඇතුළේ pipeline කොටස කරනවා.
+දෙකම Microsoft එකේ, දෙකම Azure එකට හොඳට deploy කරනවා. අලුත් projects ගොඩක් පටන් ගන්නේ GitHub එකෙන්.
+## Pipeline එකත් file එකක්
+ඒක තියෙන්නේ code එක ළඟමයි. ඒකෙන් කියන්නේ: කවුරු හරි push කරාම, අලුත් machine එකක මේ පියවර ටික කරන්න.
+$ GitHub Actions
+## එක සැරයක් build කරලා, ඒකම ඉස්සරහට යවන්න
+**එක package එකක්** build කරලා, මුලින්ම test එකටත් ඊට පස්සේ live එකටත් ඒකම යවන්න. Live එකට ආයෙ build කරොත් release වෙන්නේ කවුරුත් test නොකරපු දෙයක්.
+@ Version 214
+## කෙනෙක් "ඔව්" කියනවා
+"live" කියන **environment** එකකට approval එකක් ඉල්ලන්න පුළුවන්, නැත්නම් releases `main` එකෙන් විතරක් කරන්න පුළුවන්. App Service එක්ක නම් slot එකකට release කරලා swap කරන්න.
+@ අනුමතයි
+## Settings වල රහසක් නැහැ
+GitHub එකේ තියෙන client secret එකක් කියන්නේ කවුරු හරි එළියට දෙන, නැත්නම් renew කරන්න අමතක වෙන password එකක්. **Workload identity federation** එක්ක Azure මේ repository එකයි branch එකයි විශ්වාස කරලා, හැම run එකකටම කෙටි කාලෙක token එකක් දෙනවා.
+@ main විතරයි, මේ repo එක විතරයි
+## හරි විදිහ ලේසිම විදිහ කරන්න
+Release එකක් කියන්නේ එක merge එකක් නම් මිනිස්සු නිතර release කරනවා, පොඩි වෙනස්කම් හදන්නත් ලේසියි.
+- Pipeline එක ඉන්නේ code එකත් එක්ක
+- එක package එකක් හැම පියවරක්ම පහු කරනවා
+- වැදගත් තැන් වල approvals
+- Secrets නෙවෙයි, federated identity
+? Test එකටයි live එකටයි එක සැරයක් විතරක් build කරන්නේ ඇයි?
+= Test කරපු දේම release වෙන නිසා
+x කඩදාසි අඩුවෙන් යන නිසා
+x Azure දවසකට එක build එකකට විතරක් ඉඩ දෙන නිසා
+x Live එකේ compiler එකක් නැති නිසා
+! දෙවෙනි build එකකට වෙනස් දෙයක් ඇවිත් තියෙන්න පුළුවන්.
+? GitHub එකෙන් Azure එකට deploy කරද්දි save කරපු secret එකක් වෙනුවට එන්නේ මොකක්ද?
+= Workload identity federation
+x දිග secret එකක්
+x Owner ගේ password එක
+x Public storage account එකක්
+! Azure repository එක විශ්වාස කරලා කෙටි කාලීන token එකක් දෙනවා.
+? Build පියවරේ test එකක් fail වෙනවා. Live එකට යන්නේ මොකක්ද?
+= කිසි දෙයක් නැහැ
+x අලුත් version එක
+x ඒකෙන් බාගයක්
+x පරණ test එක
+! ඊළඟ පියවර පටන් ගන්නේ නැහැ.
