@@ -1,0 +1,485 @@
+# storage-types
+T EBS, EFS, FSx: disks සහ shared folders
+B Block, file සහ object storage. තත්පර දහයකින් තෝරගන්න හැටි.
+L Storage වර්ග තුන | කොයි disk type එකද ගන්නේ | Servers අතරේ files බෙදාගන්න හැටි
+## Storage වර්ග තුනක්
+**Block** storage කියන්නේ එක server එකකට දෙන හිස් disk එකක්. **File** storage කියන්නේ servers ගොඩක් එකපාර open කරන folder එකක්. **Object** storage කියන්නේ web එකේ තියෙන, සම්පූර්ණ files දාලා ගන්න තැනක්.
++ Block: **EBS**, drive එකක්
++ File: **EFS** සහ **FSx**, shared folder එකක්
++ Object: **S3**, files ගබඩාවක්
+> මේසේ ලාච්චුවක්, හැමෝම පාවිච්චි කරන අල්මාරියක්, අංක ගහපු පෙට්ටි තියෙන ගබඩාවක්.
+## EBS: එක server එකක drive එක
+EBS volume එකක් තියෙන්නේ එක zone එකක. සාමාන්‍යයෙන් ඒ zone එකේම එක server එකකට සම්බන්ධ වෙනවා. **gp3** වලින් පටන් ගන්න: size එකයි වේගයයි වෙන වෙනම දෙන්න පුළුවන්.
+දිගටම ලොකු වේගයක් ඕනෙ databases වලට **io2**. Logs වගේ පිළිවෙළට කියවන ලොකු files වලට ලාබ **st1** ඇති.
+@ සාමාන්‍යයෙන් gp3
+## EFS: හැමෝටම folder එකක්
+Zones දෙකක ඉන්න web servers දෙකකට එකම uploads ඕනෙ. EBS disk එකකට zones දෙකකට යන්න බැහැ. **EFS** එකට පුළුවන්: ඒක තනියම ලොකු වෙන Linux file system එකක්.
+Windows shares වලට, NetApp, Lustre, OpenZFS වලට **FSx** තියෙනවා.
+@ එකම files, zones දෙකේම
+## වේගවත්ම disk එකට මතකයක් නැහැ
+සමහර servers වල machine එක ඇතුළෙම disk එකක් තියෙනවා, **instance store** කියලා. ඒක හරිම වේගවත්, ඒත් stop කරාම හෝ hardware එක කැඩුණාම **ආයෙත් හිස්**.
+තාවකාලික files වලට විතරක් ගන්න. අනිත් හැමදේටම EBS වල **snapshots** නිතර ගන්න. ඒවායේ save වෙන්නේ වෙනස් වුණ දේ විතරයි, වෙන Region එකකට copy කරන්නත් පුළුවන්.
+@ Stop කරාම නැති වෙනවා | ආරක්ෂිත copy එක
+## Drive, folder, නැත්නම් ගබඩාව?
+Data ඕනෙ කාටද, ඒක ගන්නේ කොහොමද කියලා අහන්න.
+- එක server එකකට drive එකක් ඕනෙ: EBS
+- Servers ගොඩක් files බෙදාගන්නවා: EFS හෝ FSx
+- Apps සහ මිනිස්සු web එකෙන් files ගන්නවා: S3
+- Instance store එක නැති වුණාට කමක් නැති data වලට විතරයි
+? Zones දෙකක ඉන්න Linux servers හතරකට එකම folder එක කියවන්න ඕනෙ. හරියන්නේ මොකක්ද?
+= EFS
+x එක EBS volume එකක්
+x Instance store
+x Snapshot එකක්
+! EFS කියන්නේ zones අතරේ වැඩ කරන shared file system එකක්.
+? Server එක stop කරාම instance store එකට මොකද වෙන්නේ?
+= ඒකේ data නැති වෙනවා
+x S3 එකට copy වෙනවා
+x මුකුත් වෙන්නේ නැහැ
+x EBS volume එකක් වෙනවා
+! ඒක physical machine එකේම කොටසක්. ඒ නිසා machine එකත් එක්කම යනවා.
+? මුලින්ම ගන්න හොඳ EBS type එක මොකක්ද?
+= gp3
+x io2
+x st1
+x sc1
+! ගොඩක් වැඩ වලට gp3 ඇති. Size එක වැඩි නොකර වේගය වැඩි කරන්නත් පුළුවන්.
+
+# route53-cloudfront
+T Route 53 සහ CloudFront
+B Type කරපු නමක ඉඳන් වේගවත් page එකක් දක්වා, ලෝකේ ඕනෙම තැනක.
+L DNS කරන දේ | CDN එකකින් දුර අඩු කරන හැටි | Cache කරපු copy එකක් ප්‍රශ්නයක් වෙන වෙලාව
+## නම් addresses වෙනවා
+මිනිස්සු type කරන්නේ `myshop.com`. Computers වලට ඕනෙ address එකක්. එකක් අනිකට හරවන phone book එක තමයි **DNS**. AWS වල DNS service එක **Route 53**.
+උත්තරේ බුද්ධිමත්ව දෙන්නත් පුළුවන්: ළඟම Region එකට යවන්න, නැත්නම් health check එක fail වෙන එකෙන් අහකට යවන්න.
+@ myshop.com තියෙන්නේ…
+## දුර කියන්නේ ප්‍රමාදය
+Files තියෙන්නේ Mumbai වල, බලන කෙනා ඉන්නේ London වල. හැම image එකක්ම එක පැත්තකට 7,000 km ක් විතර යනවා. Page එකකට ඒ වගේ ගමන් ගොඩක් ඕනෙ.
+වේගවත් server එකකින් මේක හදන්න බැහැ. එකම විසඳුම ළඟට යන එක.
+@ බලන් ඉන්නවා…
+## ළඟින් copy එකක් තියාගන්න
+**CloudFront** කියන්නේ content delivery network (CDN) එකක්. ලෝකේ පුරා **edge locations** සිය ගාණක් තියෙනවා, ඒවායේ ඔයාගේ files වල copies තියාගන්නවා.
++ London වල පළවෙනි කෙනා edge එකෙන් අහනවා, තාම copy එකක් නැහැ
++ Edge එක Mumbai වලින් ගෙනල්ලා තියාගන්නවා
++ ඊට පස්සේ එන හැමෝටම උත්තර London වලින්මයි
+@ උත්තරේ මෙතනින්ම
+## එක ප්‍රධාන දොරක්
+CloudFront එකට මුළු site එකම දෙන්න පුළුවන්: S3 වල files, load balancer එකෙන් live pages, ඔක්කොම එක නමක් යටතේ.
+**HTTPS** දාන්නත් හොඳම තැන ඒක, ACM එකෙන් නොමිලේ certificate එකක් එක්ක. **WAF** එකත් මෙතන: සාමාන්‍ය පහර දීම් ඔයා ළඟට එන්න කලින් නවත්තන පෙරණයක්.
+## පරණ copies ටික වෙලාවක් ඉන්නවා
+ඔයා අලුත් `logo.png` එකක් upload කරනවා, බලන අයට තාම පේන්නේ පරණ එක. ඔයා දීපු වෙලාව (**TTL**) ඉවර වෙනකම් edge එක තමන්ගේ copy එක තියාගන්නවා.
+හොඳම විසඳුම හැම version එකකටම අලුත් නමක්, `logo.v2.png` වගේ. Path එකක් අතින් clear කරන්නත් පුළුවන්, ඒකට කියන්නේ **invalidation** කියලා.
+$ /images යටතේ තියෙන ඔක්කොම clear කරන්න
+@ තාම පරණ logo එක | අලුත් logo එක
+## ඉක්මනට හොයන්න, ළඟින් ගන්න
+Request එකක් යන්න ඕනෙ කොහෙටද කියලා DNS තීරණය කරනවා. ඒක දුර යන්නේ නැති වෙන්න CDN එක බලාගන්නවා.
+- Route 53 නම් addresses බවට හරවනවා
+- CloudFront බලන කෙනා ළඟ edge එකකින් උත්තර දෙනවා
+- ඔයාගේ servers වල වැඩයි වියදමයි අඩු කරනවා
+- වෙනස් වුණ files වලට අලුත් නමක් දෙන්න
+? Site එක ඉන්දියාවේ වේගවත්, යුරෝපේ හිමින්. මුලින්ම උදව් වෙන්නේ මොකක්ද?
+= CloudFront
+x ලොකු EC2 instance එකක්
+x දෙවෙනි standby database එකක්
+x තව IAM roles
+! ප්‍රශ්නය දුර. ඒ නිසා copies බලන අය ළඟින් තියන්න.
+? Image එකක් මාරු කළා, ඒත් තාම පේන්නේ පරණ එක. ඇයි?
+= Edge එකේ copy එක තාම ඉවර වෙලා නැහැ
+x S3 අලුත් file එක නැති කරගත්තා
+x Route 53 වැටිලා
+x Bucket එක පෞද්ගලිකයි
+! TTL එක ඉවර වෙනකම් edges copy එක තියාගන්නවා. Version දාපු නම් හෝ invalidation එකක් පාවිච්චි කරන්න.
+? Route 53 කරන්නේ මොකක්ද?
+= ඔයාගේ domain එක ගැන DNS ප්‍රශ්න වලට උත්තර දෙනවා
+x Web pages තියාගන්නවා
+x Databases encrypt කරනවා
+x Servers launch කරනවා
+! ඒක DNS: නම් addresses වලට හරවනවා, ඒ තැන් හොඳින් වැඩද කියලා බලන්නත් පුළුවන්.
+
+# dynamodb
+T DynamoDB: ඕනෙම size එකක වේගවත් lookups
+B Server එකක් නැති key-value database එකක්, tables design කරන වෙනස් විදිහක්.
+L Data යන තැන keys වලින් තීරණය වෙන හැටි | SQL වෙනුවට මේක තෝරන වෙලාව | Hot key එකකින් වෙන දේ
+## Key එක දෙන්න, උත්තරේ ගන්න
+**DynamoDB** items තියාගෙන, key එකෙන් ඒවා හොයලා දෙනවා, ගොඩක් වෙලාවට milliseconds කීපෙකින්. Items සියයක් තිබුණත් බිලියන සියයක් තිබුණත් වේගය එකමයි.
+Size කරන්න, patch කරන්න server එකක් නැහැ. Table එකක් හදලා ලියන්න පටන් ගන්න.
+> SQL කියන්නේ ටිකක් බලන් හිටියොත් ඕනෙ ප්‍රශ්නයකට උත්තර දෙන librarian කෙනෙක්. DynamoDB කියන්නේ අංක ගහපු lockers බිත්තියක්: අංකය දන්නවා නම් එකපාරම ගන්න පුළුවන්.
+## රාක්කය තෝරන්නේ key එකෙන්
+හැම item එකකටම **partition key** එකක් තියෙනවා. DynamoDB ඒක hash function එකකට දාලා, item එක තියෙන partition එක හොයාගන්නවා. හොයන්න ඕනෙ නැහැ, කෙලින්ම යනවා.
+**Sort key** එකකුත් දැම්මොත්, එකම partition key එක තියෙන items පිළිවෙළට තියෙනවා. උදා: එක customer කෙනෙක්ගේ orders දිනය අනුව.
+@ customer#42 | හම්බුණා
+## Query කරන්න, scan කරන්න එපා
+**Query** එකක් කෙලින්ම එක partition key එකකට යනවා. **Scan** එකක් මුළු table එකම කියවනවා, ඒ ඔක්කොමට ගෙවන්නත් වෙනවා. වෙන විදිහකට හොයන්න ඕනෙ නම්, වෙනස් key එකක් එක්ක **index** එකක් දාන්න.
+$ එක customer කෙනෙක්ගේ orders ඔක්කොම
+@ ඇතුළට දෙවෙනි පාරක්
+## Hot key එක
+හැමෝම එකම key එක පාවිච්චි කරොත්, එක partition එකක් ඔක්කොම වැඩ කරද්දි අනිත් ඒවා නිදි. එකේ සීමාව පැන්න requests ප්‍රතික්ෂේප වෙනවා.
+වෙනස් අගයන් ගොඩක් තියෙන, සමානව පාවිච්චි වෙන key එකක් තෝරන්න. Customer ID හොඳයි. අද දිනය නරකයි, මොකද අද හැමෝම ලියන්නේ අද දිනයට.
+@ වැඩ වැඩියි | date#today
+## SQL ද DynamoDB ද?
+එකක් අනිකට වඩා හොඳ නැහැ. ඒවා හොඳ වෙනස් ප්‍රශ්න වලට.
+[ RDS තෝරන්නේ | Tables ගොඩක් join කරනවා නම් | ප්‍රශ්න නිතර වෙනස් වෙනවා නම් | Reports සහ එකතු
+[ DynamoDB තෝරන්නේ | අහන ප්‍රශ්න කලින්ම දන්නවා නම් | ලොකු හෝ එකපාර එන traffic | Carts, sessions, game scores
+## ප්‍රශ්නයෙන් පටන් අරන් design කරන්න
+SQL වල මුලින්ම design කරන්නේ data. DynamoDB වල මුලින්ම ප්‍රශ්න ලියලා, ඊට පස්සේ ඒවාට උත්තර දෙන keys තෝරනවා.
+- Item එකක් තියෙන තැන තීරණය කරන්නේ partition key එක
+- Key එකෙන් query කරන්න, scans එපා
+- Traffic එක key අගයන් ගොඩකට පතුරවන්න
+- On-demand mode එකේ request ගාණට ගෙවනවා, plan කරන්න දෙයක් නැහැ
+? Orders table එකක වැඩ හොඳටම බෙදෙන partition key එක මොකක්ද?
+= Customer ID
+x අද දිනය
+x රට
+x Order එකේ status එක
+! එකම වෙලාවේ customers ගොඩක් වැඩ කරනවා, ඒ නිසා වැඩ බෙදෙනවා. අනිත් ඒවායේ එක වෙලාවකට පාවිච්චි වෙන්නේ අගයන් ටිකයි.
+? Scan එකක් සාමාන්‍යයෙන් නරක ලකුණක් වෙන්නේ ඇයි?
+= මුළු table එකම කියවලා, ඒ ඔක්කොමට bill කරන නිසා
+x පරණ items delete කරන නිසා
+x Table එක lock කරන නිසා
+x වැඩ කරන්නේ රෑට විතරක් නිසා
+! ඔයාට ඕනෙ එකක් වුණත් scan එක හැම item එකක්ම බලනවා. Key එකකින් හෝ index එකකින් query කරන්න.
+? DynamoDB වෙනුවට RDS ඕනෙ කියලා පෙන්නන්නේ මොකෙන්ද?
+= Tables ගොඩක් join කරන අලුත් reports
+x Session lookups මිලියන ගාණක්
+x Shopping cart එකක්
+x Game leaderboard එකක්
+! Joins සහ කලින් නොහිතපු ප්‍රශ්න වලට හදලා තියෙන්නේ SQL.
+
+# caching
+T ElastiCache: උත්තරේ මතක තියාගන්න
+B වේගවත්ම query එක, run නොකරන query එක වෙන්නේ ඇයි.
+L Cache-aside වැඩ කරන හැටි | පරණ උත්තර වලට කරන දේ | Cache එක හිස් වුණාම වෙන දේ
+## ආයෙත් ඒ ප්‍රශ්නයම
+Shop එකක front page එක database එකෙන් වැඩියෙන්ම විකිණෙන දේවල් දහය අහනවා. මිනිස්සු දාහක්, එකම query එක දාස් සැරයක්, එකම උත්තරේ.
+Database එක මහන්සි වෙන්නේ දැනටමත් කරපු වැඩක් ආයෙ කරලා.
+@ එකම ප්‍රශ්නය ×1,000
+## උත්තරේ memory එකේ තියාගන්න
+**ElastiCache** කියන්නේ memory එකේ තියෙන හරිම වේගවත් ගබඩාවක්. ඒකේ run වෙන්නේ Valkey, Redis OSS හෝ Memcached. සාමාන්‍යයෙන් කරන විදිහට කියන්නේ **cache-aside**:
++ Cache එකෙන් අහන්න
++ හම්බුණාද? එවෙලෙම උත්තර දෙන්න
++ නැද්ද? Database එකෙන් අහන්න
++ ඊළඟ කෙනාට උත්තරේ cache එකේ save කරන්න
+@ Millisecond එකකට අඩුයි
+## පරණ උත්තර
+Database එකේ මිලක් වෙනස් වෙනවා, cache එකේ තාම තියෙන්නේ ඊයේ එක. විසඳුම් දෙකක් තියෙනවා, ගොඩක් වෙලාවට දෙකම පාවිච්චි කරනවා.
+හැම එකකටම **ඉවර වෙන වෙලාවක්** දෙන්න, එතකොට කිසි දෙයක් වැඩි වෙලාවක් වැරදි වෙලා තියෙන්නේ නැහැ. App එක දෙයක් වෙනස් කරද්දි, ඒකේ cache copy එකත් delete කරන්න.
+@ පරණ මිල | අලුත් මිල | තත්පර 60
+## Cache එක හිස් වෙද්දි
+Cache එක restart වෙනවා, එකපාරම හැම request එකක්ම යන්නේ database එකට. ඒකෙන් database එක වැටෙන්න පුළුවන්.
+වෙන zone එකක replica එකක් තියන්න, ඉවර වෙන වෙලාවල් විසුරුවන්න, එක දෙයක් ආයෙ හදන්න දෙන්න එක request එකකට විතරයි, අනිත් ඒවා බලන් ඉන්න.
+@ එකපාරම හැමෝම
+## Cache එකකට වඩා දෙයක්
+Valkey සහ Redis වල ලෑස්ති structures තියෙනවා: limits වලට counters, game එකක **leaderboard** එකට sorted sets, servers අතරේ බෙදාගන්න sessions.
+DynamoDB ඉස්සරහට විශේෂ එකක් තියෙනවා, **DAX** කියලා. Code එකේ වෙනස්කම් නැති තරම්.
+## නැවත නැවත අහන දේ cache කරන්න
+හැමදේම cache කරන්න එපා. නිතර කියවන, කලාතුරකින් වෙනස් වෙන, හොයන්න වෙලාව යන දේවල් cache කරන්න.
+- මුලින්ම cache එක බලන්න, ඊට පස්සේ database එක
+- හැමදේටම ඉවර වෙන වෙලාවක් දෙන්න
+- Cache එක හිස් වෙන දවසට plan එකක් තියාගන්න
+- දෙයක තියෙන එකම copy එක cache එකක තියන්න එපා
+? Cache-aside වල, cache එකේ උත්තරයක් නැත්නම් app එක කරන්නේ මොකක්ද?
+= Database එකෙන් අහලා, උත්තරේ cache එකේ save කරනවා
+x Error එකක් පෙන්නනවා
+x Cache එක තනියම පිරෙනකම් ඉන්නවා
+x Cache එක restart කරනවා
+! යන ගමන්ම app එක cache එක පුරවනවා. ඒ නිසා බලන් ඉන්න වෙන්නේ පළවෙනි කෙනාට විතරයි.
+? Users ට විනාඩි කීපයක් පරණ මිලක් පේනවා. හේතුව වෙන්න පුළුවන් මොකක්ද?
+= තාම ඉවර නොවුණ cache copy එකක්
+x කැඩුණ security group එකක්
+x පිරුණ disk එකක්
+x හිමින් වැඩ කරන Region එකක්
+! ඉවර වෙන වෙලාව කෙටි කරන්න, නැත්නම් මිල වෙනස් වෙද්දි ඒ copy එක delete කරන්න.
+? Cache එකකට හොඳටම හරියන data මොනවද?
+= හැමවෙලේම කියවන, පැයකට සැරයක් වෙනස් වෙන list එකක්
+x Customer orders වල එකම copy එක
+x කවුරුත් open නොකරන file එකක්
+x සාමාන්‍ය text වල තියෙන passwords
+! ගොඩක් කියවනවා, ටිකයි වෙනස් වෙන්නේ. Cache එකක් තියෙන්නේ ඒකට.
+
+# containers
+T Containers: ECR, ECS, EKS, Fargate
+B App එකක් එක සැරයක් pack කරලා, හැමතැනම එකම විදිහට run කරන්න.
+L Image එකක් සහ container එකක් කියන්නේ මොනවද | Orchestrator එකක් කරන දේ | ECS ද EKS ද, Fargate ද EC2 ද
+## "මගේ machine එකේ නම් වැඩ"
+App එකකට හරි language version එක, libraries, settings ඕනෙ. **Container image** එකක් ඒ ඔක්කොම එක file එකකට pack කරනවා. ඒ image එක run වෙද්දි ඒකට කියන්නේ **container** එකක්.
+Laptop එකේත් AWS එකේත් එකම විදිහට වැඩ කරනවා, තත්පර ගාණකින් start වෙනවා. මොකද මුළු operating system එකක්ම ගේන්නේ නැතුව, තියෙන එකේ මැද කොටස බෙදාගන්න නිසා.
+> නැවක යන container එකක් වගේ. හැම පෙට්ටියම එකම හැඩේ නිසා, ඇතුළේ මොනවද කියලා crane එකට වැඩක් නැහැ.
+@ docker build
+## Image එක ECR එකට push කරන්න
+**ECR** කියන්නේ ඔයාගේ images තියාගන්න පෞද්ගලික තැනක්. එක සැරයක් build කරලා push කරනවා, අනිත් හැමදේම ගන්නේ එතනින්.
+$ Build කරලා push කරන්න (Docker එක ECR එකට sign in කරාට පස්සේ)
+@ shop:v1
+## කවුරු හරි ඒවා run කරන්න ඕනෙ
+Containers විස්සක් තියෙනවා නම්, ඒවා start කරන, පතුරවන, කැඩුණ ඒවා restart කරන, versions මාරු කරන කෙනෙක් ඕනෙ. ඒකට කියන්නේ **orchestrator** කියලා. AWS එකේම එක තමයි **ECS**.
+ඔයා ලියන්නේ **task definition** එකක් (කොයි image එකද, memory කොච්චරද) සහ **service** එකක් (තුනක් දිගටම run වෙන්න).
+@ 3 ක් run වෙන්න තියාගන්න
+## කැඩුණ එක තනියම හැදෙනවා
+Task එකක් මැරෙනවා. තුනක් වෙනුවට දෙකයි කියලා ECS දැකලා තව එකක් start කරනවා. Load balancer එක traffic යවන්නේ හොඳින් වැඩ කරන tasks වලට විතරයි.
+අලුත් version එකක් එන්නෙත් මෙහෙමයි: අලුත් tasks start වෙනවා, checks pass වෙනවා, ඊට පස්සේ පරණ ඒවා යනවා.
+@ මාරු කරනවා
+## තීරණ දෙකක්
+නියෝග දෙන්නේ කවුද, run වෙන්නේ කාගේ computers වලද? ඕනෙම විදිහකට එකතු කරන්න පුළුවන්.
+[ Orchestrator | **ECS**: සරලයි, AWS වල විතරයි | **EKS**: Kubernetes, ඉගෙන ගන්න වැඩියි, හැමතැනම පාවිච්චි වෙනවා
+[ Computers | **Fargate**: බලාගන්න කිසි දෙයක් නැහැ, task එකට ගෙවනවා | **EC2**: ඔයාගෙම servers, දිගටම වැඩ තියෙනවා නම් ලාබයි
+## එක සැරයක් pack කරන්න, ඕනෙම තැනක run කරන්න
+AWS වල containers වලට අලුත් නම් ECS on Fargate වලින් පටන් ගන්න. බලාගන්න දේවල් අඩුම ඒකේ.
+- Image එක package එක, container එක ඒක run වෙන එක
+- ECR images තියාගන්නවා
+- ECS හෝ EKS හරි ගාණ run වෙන්න තියාගන්නවා
+- Fargate එකෙන් යට තියෙන servers බලාගන්න වැඩේ අයින් වෙනවා
+? Image එකක් සහ container එකක් අතර වෙනස මොකක්ද?
+= Container එකක් කියන්නේ run වෙන image එකක්
+x Image එකක් කියන්නේ server එකේ photo එකක්
+x Containers තියෙන්නේ Windows වලට විතරයි
+x වෙනසක් නැහැ
+! Image එක රාක්කේ තියෙන package එක. Start කරාම container එකක්.
+? බලාගන්න servers නැතුව containers ඕනෙ. ගන්නේ මොකක්ද?
+= Fargate
+x EC2
+x EBS
+x Route 53
+! Fargate හැම task එකක්ම run කරන්නේ ඔයා server එකක් දකින්නෙවත් patch කරන්නෙවත් නැතුව.
+? සමාගම දැනටමත් Kubernetes පාවිච්චි කරනවා. හරියන service එක මොකක්ද?
+= EKS
+x ECS
+x SNS
+x ECR
+! EKS කියන්නේ AWS බලාගන්න Kubernetes. ඒ නිසා තියෙන files සහ දැනුම එහෙමම පාවිච්චි කරන්න පුළුවන්.
+
+# api-gateway
+T API Gateway
+B ඔයාගේ APIs වලට front desk එකක්: checks, limits, versions.
+L Code එක run වෙන්න කලින් gateway එක කරන දේ | HTTP, REST ද WebSocket ද | Throttling එකෙන් ඔයාව බේරගන්න හැටි
+## එක address එකයි, services ගොඩයි
+Orders තියෙන්නේ Lambda වල, products containers වල, prices පරණ server එකක. App එක ඒක දැනගන්න ඕනෙ නැහැ.
+**API Gateway** ඒ ඔක්කොමට එක address එකක් දීලා, `/orders` මෙතනට, `/products` එතනට යවනවා.
+> හෝටලේක reception එක වගේ. අමුත්තෝ එක්කෙනෙක්ගෙන් අහනවා, call කරන්න ඕනෙ කාමරේ එයා දන්නවා.
+## දොර ළඟම check කරනවා
+Call කරන්නේ කවුද? Cognito login token එකක්, IAM signature එකක් gateway එකට බලන්න පුළුවන්. නැත්නම් ඔයාගෙම **authorizer** function එකෙන් අහන්න පුළුවන්.
+හරි token එකක් නැති requests ඔයාගේ code එකට එන්නෙම නැහැ. ඒ නිසා ඒවා ප්‍රතික්ෂේප කරන්න ඔයාට ගෙවන්න වෙන්නේ නැහැ.
+@ Token එක හරිද?
+## සීමා වලින් හැමෝවම බේරෙනවා
+Partner කෙනෙක්ගේ script එකක් වැරදිලා තත්පරේට requests 5,000 ක් එවනවා. **Throttling** තියෙනවා නම් gateway එක `429 Too Many Requests` කියනවා, database එකට දැනෙන්නෙවත් නැහැ.
+@ එක්කෙනෙක්ට තත්පරේට 100 යි
+## වර්ග තුනක්
+පටන් ගනිද්දිම එකක් තෝරන්න:
++ **HTTP API**: ලාබයි, වේගවත්, ගොඩක් වැඩ වලට හරි
++ **REST API**: API keys, usage plans, caching වගේ දේවල් වැඩියි
++ **WebSocket API**: දෙපැත්තටම open වෙලා තියෙනවා, chat සහ live scores වලට
+## Reception එකේ ඔරලෝසුව
+HTTP APIs බලන් ඉන්නේ වැඩිම තත්පර 30 යි. REST APIs තත්පර 29 යි, සීමාව වැඩි කරගත්තේ නැත්නම්. දිග වැඩ queue එකකට දාන්න: වැඩේ භාරගන්න, "පටන් ගත්තා" කියලා උත්තර දෙන්න, client එක පස්සේ අහයි.
+ඕනෙම fields ටික විතරක් එක query එකකින් ගන්න GraphQL වලට කැමති නම් **AppSync** බලන්න.
+@ විනාඩි 2 ක් ඕනෙ
+## කම්මැලි වැඩ code එකෙන් එළියට
+Login checks, limits, routing, logs හැම API එකකටම එකයි. ඒවා gateway එකට දෙන්න.
+- Services ගොඩක් ඉස්සරහා එක address එකක්
+- නරක requests gateway එකේ නවතිනවා
+- සාමාන්‍ය තේරීම HTTP API
+- දිග වැඩ queue එකකට
+? Client කෙනෙක් requests ගොඩක් වැඩියෙන් එවනවා. Throttling එකෙන් වෙන්නේ මොකක්ද?
+= වැඩිපුර ඒවා 429 එකකින් ප්‍රතික්ෂේප කරනවා
+x Client ව delete කරනවා
+x තව databases start කරනවා
+x හැම client කෙනෙක්ම හිමින් කරනවා
+! Client ටිකක් ඉඳලා ආයෙ try කරන්න ඕනෙ. ඔයාගේ backend එක සන්සුන්.
+? Live chat එකකට හරියන වර්ගය මොකක්ද?
+= WebSocket API
+x HTTP API
+x REST API
+x එකක්වත් නැහැ
+! ඒක connection එක open කරලා තියාගන්නවා, ඒ නිසා server එකටත් මුලින් කතා කරන්න පුළුවන්.
+? Login එක gateway එකේදී check කරන්නේ ඇයි?
+= ඔයාගේ code එක run වෙන්න කලින් නරක requests නවතින නිසා
+x Tokens දිග වෙන නිසා
+x Lambda වලට tokens කියවන්න බැරි නිසා
+x S3 වලට ඒක අනිවාර්ය නිසා
+! වැඩ ඉතුරු වෙනවා, check එක තියෙන්නෙත් එක තැනකමයි.
+
+# sqs-sns
+T SQS, SNS සහ EventBridge
+B හිමින් වෙන එක කොටසක් නිසා අනිත් ඒවා කැඩෙන්නේ නැති වෙන්න queues සහ නිවේදන.
+L Queue එකකින් ඔයාව බේරෙන්නේ ඇයි | එක message එකක් තැන් ගොඩකට | Fail වෙන messages වලට වෙන දේ
+## බලන් ඉන්න එකේ අමාරුව
+Customer කෙනෙක් ගෙවනවා. Shop එක order එක save කරලා, email service එකට call කරලා **බලන් ඉන්නවා**. Email හිමින් නම් checkout එකත් හිමින්. Email වැටිලා නම් order එකත් fail.
+එකිනෙකට සම්බන්ධයක් නැති දෙයක් දෙකක් දැන් එකට කැඩෙනවා. ඒකට කියන්නේ **tight coupling** කියලා.
+@ හිරවෙලා, බලන් ඉන්නවා | වැටිලා
+## මැදට queue එකක් දාන්න
+**SQS** තියෙනවා නම් shop එක queue එකට message එකක් දාලා එවෙලෙම ඊළඟ වැඩේට යනවා. Worker කෙනෙක් තමන්ගේ වේගෙට messages ගන්නවා.
+Worker වැටිලා නම් messages බලන් ඉන්නවා, ඔයා set කරොත් දවස් 14 ක් දක්වා. එකපාර ගොඩක් ආවොත් වෙන්නේ queue එක ටික වෙලාවකට දිග වෙන එක විතරයි.
+> Restaurant එකක kitchen එකේ order කොළ එල්ලන තැන වගේ. Waiters ලා කොළේ එල්ලලා ආපහු යනවා, cooks ලා ලෑස්ති වුණාම ඊළඟ එක ගන්නවා.
+@ දැනටමත් ඊළඟ කෙනා එක්ක
+## ගන්න, කරන්න, delete කරන්න
+Message එකක් ගත්තා කියලා ඒක අයින් වෙන්නේ නැහැ. ටික වෙලාවකට හැංගෙනවා විතරයි, ඒකට කියන්නේ **visibility timeout** කියලා.
++ Worker message එක ගන්නවා, අනිත් අයට ඒක පේන්නේ නැහැ
++ Worker වැඩේ කරනවා
++ Message එක delete කරනවා
++ ඊට කලින් crash වුණොත්, message එක ආයෙ පේනවා, ආයෙ try කරනවා
+@ තත්පර 30 ක් හැංගිලා
+## එකම message එක දෙපාරක්
+සාමාන්‍ය queue එකක් පොරොන්දු වෙන්නේ **අඩුම එක සැරයක්** දෙන්න. ඒ නිසා කලාතුරකින් message එකක් දෙපාරක් එනවා. දෙපාරක් කරත් අවුලක් නොවෙන විදිහට workers ලියන්න: මුලින්ම "මම මේක දැනටමත් යැව්වද?" කියලා බලන්න.
+ආයෙ ආයෙත් fail වෙන message එකක් **dead-letter queue** එකකට යනවා. එතනදී අනිත් ඒවා නවත්තන්නේ නැතුව ඔයාට ඒක බලන්න පුළුවන්.
+@ 3 පාරක් fail
+## එකපාර හැමෝටම කියන්න
+එක order එකක් දැන් email, stock, invoices ඔක්කොටම වැදගත්. Shop එක ඒ ඔක්කොම දැනගන්න ඕනෙ නැහැ. **SNS topic** එකකට එක message එකක් දානවා, subscribe වෙලා ඉන්න හැමෝටම copy එකක් යනවා.
+**EventBridge** ත් ඒ වගේ වැඩක් කරනවා, නීති එක්ක: "ඩොලර් 100 ට වැඩි orders විතරක්" වගේ. AWS services වල events ත් අහගෙන ඉන්නවා.
+## යවලා ඊළඟ වැඩේට යන්න
+එක කොටසකට උත්තරේ දැන්ම ඕනෙ නැති හැමවෙලේම, message එකකට වැඩේ ගෙනියන්න දෙන්න.
+- SQS: එක message එකක්, එක worker කෙනෙක්, ලෑස්ති වුණාම කරනවා
+- SNS: එක message එකක්, ගන්න අය ගොඩයි
+- EventBridge: නීති අනුව events යවනවා
+- දෙපාරක් run වුණත් අවුලක් නොවෙන්න workers හදන්න
+? Email service එක පැයක් වැටිලා. Shop එක ලියන්නේ SQS queue එකකට. Customers ට දැනෙන්නේ මොකක්ද?
+= Checkout එක වැඩ, emails පස්සේ එනවා
+x Checkout එක fail වෙනවා
+x Orders නැති වෙනවා
+x දෙපාරක් සල්ලි කැපෙනවා
+! Messages queue එකේ ආරක්ෂිතව බලන් ඉන්නවා, worker ආපහු ආවම කරනවා.
+? එක event එකක් වෙන වෙනම systems තුනකට යන්න ඕනෙ. පටන් ගන්නේ කොයි service එකෙන්ද?
+= SNS
+x EBS
+x එක SQS queue එකක්
+x Route 53
+! SNS subscribe වෙලා ඉන්න හැමෝටම copy එකක් යවනවා. පොදු queue එකක නම් එක message එකක් යන්නේ එක worker කෙනෙක්ට විතරයි.
+? එකම message එක දෙපාරක් run වුණත් worker එක ආරක්ෂිත වෙන්න ඕනෙ ඇයි?
+= සාමාන්‍ය queues වලට message එකක් එකකට වඩා දෙන්න පුළුවන් නිසා
+x AWS දෙගුණයක් bill කරන නිසා
+x Queues වලින් messages බාගයක් නැති වෙන නිසා
+x SNS වලට ඒක ඕනෙ නිසා
+! අඩුම එක සැරයක් දෙනවා කියන්නේ, දෙපාරක් එන එක කලාතුරකින් වුණත් සාමාන්‍ය දෙයක්.
+
+# web-app
+T එකතු කරමු: ඇත්ත web app එකක්
+B මේ වෙනකම් ඉගෙන ගත්ත හැමදේම එක පින්තූරෙක, එක ප්‍රශ්නයෙන් ප්‍රශ්නයට.
+L Services එකට ගැළපෙන හැටි | හැම එකකින්ම විසඳෙන ප්‍රශ්නය | මුලින්ම එකතු කරන්න ඕනෙ දේ
+## පළවෙනි දවස: එක server එකක්
+ඔයා පොඩි shop එකක් හදනවා. එක EC2 server එකක site එකයි database එකයි **දෙකම** run වෙනවා. ලාබයි, සරලයි, පළවෙනි customers දහයට ඇති.
+හැබැයි ඔක්කොම රඳා පවතින්නේ ඒ එක machine එක උඩ. එක ප්‍රශ්නයෙන් ප්‍රශ්නයට හදමු.
+@ Site එකයි data යි එකට
+## ප්‍රශ්නය: server එක නැති වුණොත් data ත් නැහැ
+Data private subnet එකක තියෙන **RDS** එකකට ගෙනියන්න, දෙවෙනි zone එකක standby එකක් එක්ක. දැන් server එක විසි කරන්න පුළුවන් දෙයක්, backups තනියම වෙනවා.
+@ හැමදාම backup
+## ප්‍රශ්නය: එක server එකක් මදි
+ඉස්සරහින් **load balancer** එකක්, zones දෙකේම **Auto Scaling group** එකක් දාන්න. කාර්යබහුල සිකුරාදාට servers එකතු වෙනවා. Zone එකක් වැටුණත් බාගයක් වැඩ.
+## ප්‍රශ්නය: දුර අයට හිමින්
+Images **S3** එකට දාලා, ඔක්කොම ඉස්සරහින් **CloudFront** තියන්න. **Route 53** එකෙන් ඔයාගෙම නම දෙනවා. දැන් requests ගොඩක් servers ළඟට එන්නෙම නැහැ.
+## ප්‍රශ්නය: checkout එක email එක එනකම් බලන් ඉන්නවා
+**SQS** එකට message එකක් දාලා, email එක යවන්න **Lambda** function එකකට දෙන්න. **CloudWatch** ඔක්කොම බලාගෙන ඉඳලා errors වැඩි වෙද්දි කියනවා.
+@ හැමදේම සන්සුන්
+## දැන් ඔයාට මේ පින්තූරය කියවන්න පුළුවන්
+හැම පෙට්ටියක්ම තියෙන්නේ එක ප්‍රශ්නයක් නිසා. ඒ ප්‍රශ්නය තාම නැත්නම් ඒ පෙට්ටියත් ඕනෙ නැහැ.
+- RDS, servers නැති වුණත් data තියෙන්න ඕනෙ නිසා
+- Zones දෙකකුයි load balancer එකකුයි, දේවල් කැඩෙන නිසා
+- CloudFront සහ S3, දුර කියන්නේ ප්‍රමාදය නිසා
+- Queue එකක්, හැමදේම හදිසි නැති නිසා
+- ඒ ඔක්කොම අතරේ IAM roles, හැමවෙලේම
+? App එක run වෙන්නේ එක server එකක, database එකත් ඒ disk එකේමයි. මුලින්ම හදන්නේ මොකක්ද?
+= Data, backups තියෙන managed database එකකට ගෙනියන එක
+x CloudFront එකතු කරන එක
+x තුන්වෙනි zone එකක් දාන එක
+x Lambda වලින් ආයෙ ලියන එක
+! හිමින් වෙන එක කරදරයක්, data නැති වෙන එක ආපහු හදන්න බැහැ. මුලින්ම data බේරගන්න.
+? Email system එක වැටිලා තිබුණත් checkout එක ඉවර වෙන්න දෙන්නේ කොයි කොටසද?
+= Queue එක
+x Load balancer එක
+x Standby database එක
+x Route 53
+! Shop එක කරන්න ඕනෙ message එකක් ලියන එක විතරයි. Worker ආපහු ආවම email එක යනවා.
+? School project එකකට users පස් දෙනයි. හරි design එක මොකක්ද?
+= වැඩ කරන පොඩිම දේ, budget alert එකකුත් එක්ක
+x Zones තුනක්, CDN එකක් සහ queue එකක්
+x Regions දෙකක Kubernetes
+x Dedicated host එකක්
+! හැම පෙට්ටියකින්ම වියදමයි වැඩයි වැඩි වෙනවා. ඒකෙන් විසඳෙන ප්‍රශ්නය ආවම එකතු කරන්න.
+
+# infrastructure-as-code
+T CloudFormation සහ CDK
+B Setup එක ලියලා තියන්න, එක command එකකින් ආයෙ හදන්න.
+L Template එකක් සහ stack එකක් කියන්නේ මොනවද | වෙනසක් වෙන්න කලින් බලන හැටි | Template ද, CDK ද, Terraform ද
+## Cloud එකට recipe එකක්
+ඕනෙ දේ ලියන්න: එක network එකක්, servers දෙකක්, එක database එකක්. **CloudFormation** file එක කියවලා හරි පිළිවෙළට හදනවා.
+File එකට කියන්නේ **template** එකක්. ඒකෙන් හැදෙන දේට කියන්නේ **stack** එකක්.
+> Recipe card එකක් වගේ. ඕනෙම කෙනෙක්ට එකම කෑම එක හදන්න පුළුවන්, ගිය සතියේ ඉඳන් වෙනස් වුණේ මොනවද කියලත් පේනවා.
+## දෙපාරක් හදන්න
+Test එකටයි live එකටයි එකම template එක පාවිච්චි කරොත් දෙක ඇත්තටම එක වගේ. Stack එක delete කරාම ඒකෙන් හැදුණ ඔක්කොම යනවා, වියදමත් නවතිනවා.
+$ සම්පූර්ණ bucket එකක්
+## පනින්න කලින් බලන්න
+File එක වෙනස් කළාද? මුලින්ම **change set** එකක් ඉල්ලන්න. එකතු වෙන, වෙනස් වෙන, **ආයෙ අලුතෙන් හැදෙන** (replace) දේවල් ඒකේ list වෙනවා.
+"Replacement" කියන වචනේ දෙපාරක් කියවන්න. Database එකකට නම් ඒකේ තේරුම අලුත් හිස් එකක් වෙන්න පුළුවන්.
+@ Replace: Database!
+## නැත්නම් ඇත්ත language එකකින් ලියන්න
+Templates දිග වෙනවා. **CDK** එකෙන් TypeScript, Python, Java වලින් loops සහ functions එක්ක ලියනවා, ඒකෙන් template එක හදලා දෙනවා.
+**Terraform** සහ OpenTofu තමන්ගෙම language එකකින් clouds ගොඩකට මේ වැඩේම කරනවා. Tool එකට වඩා පුරුද්ද වැදගත්.
+$ එකම bucket එක CDK වලින් (TypeScript)
+## ඊට පස්සේ කවුරු හරි click කරනවා
+මහ රෑ කවුරු හරි setting එකක් අතින් හදනවා. දැන් file එකයි ඇත්තයි දෙකක්. ඒකට කියන්නේ **drift**. ඊළඟ deployment එකෙන් ඒ හදපු දේ නැති වෙන්නත් පුළුවන්.
+File එක Git එකේ තියන්න, වෙනස් කරන්නේ ඒකෙන් විතරයි, ඉඳලා හිටලා drift detection run කරන්න.
+@ File එකේ තියෙන දේ නෙවෙයි
+## File එකේ නැත්නම්, ඒක නැහැ
+මෙතනින් පස්සේ හැම ඇත්ත AWS project එකක්ම පටන් ගන්නේ file එකකින්.
+- Template එකකින් විස්තර කරනවා, stack එක ප්‍රතිඵලය
+- Apply කරන්න කලින් change set එක බලන්න
+- CDK සහ Terraform කියන්නේ ඒක ලියන වෙන විදි
+- අතින් වෙනස් කරන්න එපා
+? Change set එකක database එකක් "replace" වෙනවා කියලා තියෙනවා. ඔයා හිතන්න ඕනෙ මොකක්ද?
+= Data නැති වෙන්න පුළුවන්, ඒ නිසා නවත්තලා බලන්න
+x ඒක වේගවත් වෙයි
+x කිසි දෙයක් වෙනස් වෙන්නේ නැහැ
+x ඒක අලුත් නමක් විතරයි
+! Replacement එකකින් අලුත් resource එකක් හදලා පරණ එක delete කරනවා.
+? Drift කියන්නේ මොකක්ද?
+= ඇත්ත settings template එකට තවදුරටත් ගැළපෙන්නේ නැති එක
+x හිමින් network එකක්
+x වෙන Region එකකට යන එක
+x වැරදුණ login එකක්
+! සාමාන්‍යයෙන් ඒක වෙන්නේ අතින් කරපු වෙනස්කම් නිසා.
+? CDK එකෙන් හැදෙන්නේ මොකක්ද?
+= CloudFormation template එකක්
+x Docker image එකක්
+x Bill එකක්
+x Database backup එකක්
+! ඔයා code ලියනවා, ඒක CloudFormation එකෙන් deploy කරන template එකක් වෙනවා.
+
+# cicd
+T Pipelines: commit එකේ ඉඳන් live වෙනකම්
+B Machine එකකින් test කරලා, build කරලා, ටික ටික release කරන්න.
+L Pipeline එකක පියවර | Blue/green සහ canary releases | Key එකක් save නොකර GitHub එකෙන් deploy කරන හැටි
+## සිකුරාදා, හවස 5:55
+අතින් release කරනවා කියන්නේ පියවර list එකක්, බය වෙලා ඉන්න කෙනෙක්, ඉඳලා හිටලා වැරැද්දක්. ඒ නිසා මිනිස්සු කලාතුරකින් release කරනවා, හැම release එකක්ම ලොකුයි, භයානකයි.
+**Pipeline** එකකින් ඒක සාමාන්‍ය දෙයක් වෙනවා. හැම commit එකක්ම යන්නේ එකම පාරේ.
+## Build, test, deploy
+**CodeBuild** compile කරලා test කරනවා. **CodeDeploy** EC2, ECS, Lambda වලට දානවා. **CodePipeline** පියවර පිළිවෙළට run කරලා, පළවෙනි fail එකේදී නවතිනවා.
+Teams ගොඩක් මේ පියවර වලටම GitHub Actions පාවිච්චි කරනවා. අදහස වෙනස් වෙන්නේ නැහැ.
+@ Fail ද? මෙතන නවතින්න
+## Versions දෙකක් එක ළඟ
+**Blue/green** release එකකදී අලුත් version එක පරණ එක ළඟින්ම start වෙනවා. ඒක හොඳින් වැඩ නම් traffic එක මාරු වෙනවා. ප්‍රශ්නයක්ද? ආපහු මාරු වෙන්න.
+**Canary** එකක් මුලින්ම users ගෙන් 10% ක් යවලා බලන් ඉන්නවා. Alarm එකක් වැදුණොත් තනියම ආපස්සට යනවා.
+@ 90% | 10%
+## වටිනාම යතුර එළියේ තියන්න එපා
+GitHub එකේ save කරපු access key එකක් සදහටම වැඩ, හොයාගන්න ඕනෙම කෙනෙක්ට. ඒ වෙනුවට **OIDC** පාවිච්චි කරන්න: AWS ඔයාගේ repository එක විශ්වාස කරනවා, හැම run එකකටම විනාඩි කීපෙකට role එකක් හම්බවෙනවා.
+@ විනාඩි කීපයයි වලංගු
+## Database එකත් එක්ක යන්න ඕනෙ
+Code ආපස්සට ගන්න ලේසියි. Delete කරපු column එකක් ආපස්සට ගන්න ලේසි නැහැ. Versions **දෙකටම** හරියන පොඩි පියවර වලින් database එක වෙනස් කරන්න: අලුත් column එක දාන්න, පාවිච්චි කරන්න, පරණ එක ඊළඟ release එකේදී අයින් කරන්න.
+## පොඩියට, නිතර, තනියම
+Release එකක් කාටවත් නොදැනෙන තරම් සාමාන්‍ය දෙයක් වෙන්න ඕනෙ.
+- හැම commit එකක්ම build කරලා test කරන්නේ එකම විදිහට
+- Blue/green මාරු වෙනවා, canary මුලින්ම users ටිකකට දීලා බලනවා
+- Save කරපු keys නෙවෙයි, කෙටි කාලීන roles පාවිච්චි කරන්න
+- Database වෙනස්කම් පරණ code එකටත් අලුත් code එකටත් හරියන්න ඕනෙ
+? Canary release එකක් කියන්නේ මොකක්ද?
+= මුලින්ම users ටිකකට අලුත් version එක දෙන එක
+x Tests නැති release එකක්
+x රෑට කරන release එකක්
+x Databases දෙකක්
+! මොනවා හරි වැරදි නම් දැනෙන්නේ ටික දෙනෙක්ට විතරයි, ඊට පස්සේ ආපස්සට යනවා.
+? GitHub Actions AWS එකට sign in වෙන්න ඕනෙ කොහොමද?
+= OIDC සහ කෙටි කාලීන role එකකින්
+x Root password එකෙන්
+x Code එකේ තියෙන access key එකකින්
+x ඒක කරන්න බැහැ
+! සදහටම තියෙන දෙයක් save වෙන්නේ නැහැ. ඒ නිසා එළියට යන්න දෙයකුත් නැහැ.
+? Pipeline එකේ tests fail වෙනවා. මොකද වෙන්නේ?
+= නවතිනවා, කිසි දෙයක් release වෙන්නේ නැහැ
+x කොහොමත් release වෙනවා
+x Code එක delete වෙනවා
+x කෙලින්ම deploy එකට පනිනවා
+! ඊළඟ පියවර පටන් ගන්න කලින් මේ පියවර සාර්ථක වෙන්න ඕනෙ.

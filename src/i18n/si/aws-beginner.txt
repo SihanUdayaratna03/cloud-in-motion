@@ -1,0 +1,601 @@
+# what-is-the-cloud
+T Cloud එක කියන්නේ මොකක්ද
+B Computers සල්ලි දීලා ගන්නේ නැතුව කුලියට ගන්න එක, ඒකෙන් වෙනස් වෙන දේවල්.
+L AWS විකුණන්නේ මොනවද | පාවිච්චි කරන ගාණට ගෙවන එක වැදගත් ඇයි | කවුද මොනවද බලාගන්නේ
+## පරණ විදිහ: server එකක් සල්ලි දීලා ගන්නවා
+හැම website එකක්ම, app එකක්ම run වෙන්නේ කොහේ හරි තියෙන computer එකක. ඉස්සර **ඒ computer එක ඔයාම සල්ලි දීලා අරන්**, plug කරලා, cool කරලා, කැඩෙන කොටස් මාරු කරන්න ඕනෙ වුණා.
+මාස ගාණකට කලින් size එකත් හිතාගන්න ඕනෙ. අඩුවෙන් ගත්තොත් site එක වැටෙනවා. වැඩියෙන් ගත්තොත් සල්ලි දීලා ගත්ත hardware නිකන් තියෙනවා.
+> හරියට bulb එකක් පත්තු කරගන්න ඔයාගෙම power station එකක් හදනවා වගේ.
+## Cloud විදිහ: කුලියට ගන්නවා
+AWS කියන්නේ **Amazon Web Services**. එයාලා ළඟ computers පිරුණ ලොකු buildings තියෙනවා. ඔයා internet එක හරහා ඒකෙන් කෑල්ලක් කුලියට ගන්නවා, විනාඩියකින් විතර ඒක ලෑස්තියි.
+මුලින් සල්ලි දීලා ගන්න දෙයක් නැහැ. වැඩේ ඉවර වුණාම ආපහු දෙනවා, එතකොට ඒකට ගෙවන එකත් නවතිනවා.
+@ විනාඩියකින් විතර ලෑස්තියි
+## වැඩ වැඩි වෙලාවට ලොකු වෙන්න, අඩු වෙලාවට පොඩි වෙන්න
+කුලියට ගන්න නිසා ඕනෙ වෙලාවක හිත වෙනස් කරන්න පුළුවන්. සිකුරාදා ලොකු sale එකකට servers එකතු කරන්න, සෙනසුරාදා අයින් කරන්න.
+මේකට කියන්නේ **elasticity**. සමාගම් cloud එකට යන්න ප්‍රධාන හේතුව මේකයි. අවුරුද්දේම වැඩියෙන්ම කාර්යබහුල පැයට හරියන ගාණ, මුළු අවුරුද්දටම ගෙවන්න ඕනෙ නැහැ.
+## On කරලා තියෙන දේට ගෙවනවා
+ගොඩක් services මුදල් ගන්නේ වෙලාවට, තියාගන්න ප්‍රමාණයට, නැත්නම් requests ගාණට. කුලියට ගත්ත server එකකට **run වෙන හැම වෙලාවකම ගෙවන්න ඕනෙ, කවුරුත් site එකට ආවේ නැතත්**.
+ඒ නිසා මුලින්ම පුරුදු වෙන්න ඕනෙ දෙක: වැඩේ ඉවර වුණාම off කරන එක, සහ මොනවත් හදන්න කලින් budget alert එකක් දාන එක.
+[ AWS බලාගන්න දේවල් | Buildings සහ power | Hardware සහ disks | ඒවා අතර network එක
+[ ඔයා බලාගන්න දේවල් | On කරන දේවල් | ඇතුළට එන්න පුළුවන් අය | ඔයාගේ data සහ settings
+@ Run වෙනකම් ගාණ යනවා
+## කුලියට ගන්න, පාවිච්චි කරන්න, ආපහු දෙන්න
+Cloud එක කියන්නේ වෙන අයගේ computers. පොඩි කෑලි වලින් කුලියට අරන්, internet එක හරහා පාලනය කරනවා.
+- පටන් ගන්න කලින් hardware ගන්න ඕනෙ නැහැ
+- විනාඩි වලින් servers එකතු කරන්න, අයින් කරන්න පුළුවන්
+- පාවිච්චි කරන දේට, නැත්නම් on කරලා තියන දේට ගෙවනවා
+- Buildings බලාගන්නේ AWS, ඇතුළේ තියෙන දේවල් බලාගන්නේ ඔයා
+? Cloud එකේ "elastic" කියන්නේ මොකක්ද?
+= ඉල්ලුම වෙනස් වෙනකොට servers එකතු කරන්න, අයින් කරන්න පුළුවන්
+x Servers කවදාවත් කැඩෙන්නේ නැහැ
+x Data තනියම compress වෙනවා
+x මිල කවදාවත් වෙනස් වෙන්නේ නැහැ
+! Elasticity කියන්නේ කුලියට ගන්න ගාණ දැන් ඕනෙ ගාණටම හරියන්න වැඩි කරන, අඩු කරන එක.
+? කුලියට ගත්ත server එකකට සති අන්තේම කවුරුත් ආවේ නැහැ. Bill එකට මොකද වෙන්නේ?
+= Server එක run වෙනකම් වැඩි වෙනවා
+x කවුරු හරි එනකම් නවතිනවා
+x AWS ඒ server එක delete කරනවා
+x සති අන්තේ නොමිලේ
+! ගෙවන්නේ run වෙන වෙලාවට, ආපු අය ගාණට නෙවෙයි. ඕනෙ නැති දේවල් stop කරන්න හෝ අයින් කරන්න.
+? මේවායින් ඔයාගේ වැඩේ මොකක්ද, AWS එකේ නෙවෙයි?
+= ඔයාගේ data බලන්න පුළුවන් කාටද කියලා තීරණය කරන එක
+x Building එකේ කැඩුණ disk එකක් මාරු කරන එක
+x Building එකේ current bill එක ගෙවන එක
+x Data centre එකේ දොර ළඟ මුර කරන එක
+! Cloud එක ආරක්ෂා කරන්නේ AWS. ඒකට දාන දේවල් ආරක්ෂා කරන්නේ ඔයා, ඒක පටන් ගන්නේ access වලින්.
+
+# regions-and-zones
+T Regions සහ Availability Zones
+B ඔයාගේ දේවල් ඇත්තටම තියෙන තැන, එකක් වෙනුවට දෙකක් ඕනෙ ඇයි කියලත් එක්ක.
+L Region එකක් තෝරන හැටි | Availability Zone එකක් කියන්නේ මොකක්ද | Building එකක් වැටුණත් app එක බේරෙන හැටි
+## Region එකක් කියන්නේ map එකේ තැනක්
+AWS එයාලගේ data centres **Regions** වලට බෙදලා තියෙනවා. ඒ කියන්නේ Mumbai, Singapore, Frankfurt, Northern Virginia වගේ ලෝකේ වෙන වෙනම ප්‍රදේශ.
+ගොඩක් දේවල් හදද්දි මුලින්ම තෝරන්නේ Region එක. ඔයාම වෙන තැනකට copy කරනකම් ඒවා තියෙන්නේ එතනමයි.
+## ඒක ඇතුළේ: Availability Zones
+හැම Region එකක්ම අඩුම **Availability Zones** (AZs) තුනකට බෙදිලා තියෙනවා. Zone එකක් කියන්නේ තමන්ගෙම power, cooling සහ network තියෙන data centre එකක් හෝ කීපයක්.
+එක ගංවතුරකින්, එක power cut එකකින් zones දෙකකටම වදින්නේ නැති තරමට ඒවා දුරයි. ඒත් එකිනෙකට කතා කරද්දි ප්‍රමාදයක් දැනෙන්නේ නැති තරමට ළඟයි.
+> Region එක නගරයක්. Zones කියන්නේ වෙන වෙනම power lines තියෙන, වේගවත් පෞද්ගලික පාරකින් යා කරපු ගම් වගේ.
+@ තමන්ගෙම power සහ network
+## එක zone එකේ එක copy එකක් කියන්නේ සූදුවක්
+ඔයාගේ එකම server එක Zone A එකේ දැම්මොත්, ඒක රඳා පවතින්නේ Zone A එක උඩ. ඒ zone එකට ප්‍රශ්නයක් වුණොත්, Region එකේ අනිත් තැන් හොඳට තිබුණත් ඔයාගේ app එක වැටෙනවා.
+@ Zone A එකේ power ගියා
+## Zones දෙකක copies දෙකක්
+වෙන zone එකක දෙවෙනි copy එකක් run කරලා, ඉස්සරහින් **load balancer** එකක් තියන්න. ඒක copies දෙකම check කරලා, උත්තර දෙන එකට විතරක් මිනිස්සු යවනවා.
+දැන් zone එකක් වැටුණා කියන එක users ට දැනෙන දෙයක් නෙවෙයි. ඔයා පස්සේ කියවලා දැනගන්න දෙයක්.
+@ තනියම වැඩේ කරගෙන යනවා
+## කොයි Region එකද තෝරන්නේ?
+සාමාන්‍යයෙන් users ට ළඟම එක. දුර වැඩි වෙනකොට ප්‍රමාදයත් වැඩි වෙනවා. ඒත් මේ තුනෙන් උත්තරේ වෙනස් වෙන්න පුළුවන්:
++ **නීතිය**: සමහර data එක රටක් ඇතුළේම තියාගන්න ඕනෙ
++ **Services**: අලුත් දේවල් හැම Region එකකටම එකපාර එන්නේ නැහැ
++ **මිල**: එකම server එක තැනින් තැනට වෙනස් මිල
+$ ඔයාගේ account එකට පාවිච්චි කරන්න පුළුවන් Regions
+@ Colombo ඉඳන් හිමින්
+## නගරය, ගම, building එක
+Users ට හරියන Region එකක් තෝරලා, app එක ඒකේ zones වල පතුරවන්න.
+- Region එකක් කියන්නේ ලෝකේ වෙනම ප්‍රදේශයක්
+- Zone එකක් කියන්නේ තමන්ගෙම power සහ network තියෙන data centre එකක් හෝ කීපයක්
+- Zones දෙකකින් එක building එකක් වැටෙන එකෙන් බේරෙනවා
+- දෙවෙනි Region එකකින් මුළු Region එකම වැටෙන එකෙන් බේරෙනවා, හැබැයි වැඩේ ගොඩක් වැඩියි
+? Availability Zone එකක් කියන්නේ මොකක්ද?
+= Region එකක් ඇතුළේ, තමන්ගෙම power සහ network තියෙන data centre එකක් හෝ කීපයක්
+x AWS නීත්‍යානුකූල රටක්
+x Region එකක backup copy එකක්
+x Service එකක් online ඉන්න පැය ගාණ
+! Zones තියෙන්නේ Region එකක් ඇතුළේ. එකක් වැටුණත් අනික වැටෙන්නේ නැති විදිහට හදලා තියෙන්නේ.
+? එක data centre එකක් වැටුණත් app එක වැඩ කරන්න ඕනෙ. සාමාන්‍යයෙන් මුලින්ම කරන්නේ මොකක්ද?
+= Availability Zones දෙකක run කරන එක
+x ලොකු server එකක් ගන්න එක
+x වෙන රටකට ගෙනියන එක
+x හැමදාම backup ගන්න එක
+! Zones දෙකක් තිබුණොත් එකක් නැති වුණත් බේරෙනවා. Backups වලින් data ආපහු ගන්න පුළුවන්, ඒත් app එක වැටිලාමයි.
+? Users ගොඩක් ලංකාවේ, data ගැන නීති සීමාවකුත් නැහැ. පටන් ගන්න හොඳ Region එක මොකක්ද?
+= Mumbai, ළඟ නිසා
+x Oregon, ජනප්‍රිය නිසා
+x ඕනෙම එකක්, දුරින් වෙනසක් නැහැ
+x හැම මහද්වීපෙකම එකක්
+! දුර Region එකකට යන හැම ගමනකම ප්‍රමාදයක් තියෙනවා. පාවිච්චි කරන අය ළඟින් පටන් ගන්න.
+
+# tools
+T Console, CLI, SDK
+B AWS එකට වැඩ කියන විදි තුනක්, ඇත්තටම ඒ තුනම එකක් වෙන්නේ ඇයි කියලත් එක්ක.
+L Click කරාම වෙන දේ | CloudShell පාවිච්චි කරන හැටි | Click කරන එක නවත්තන්න ඕනෙ වෙලාව
+## Console එකෙන් පටන් ගන්න
+**Console** එක කියන්නේ AWS website එක. වටපිටාව බලන්න හොඳම තැන ඒක, මොකද හැම option එකක්ම screen එකේ තියෙනවා.
+මොනවත් හදන්න කලින් උඩ දකුණු කෙළවරේ **Region** එක බලන්න. "නැති වුණ" servers ගොඩක් ඇත්තටම තියෙන්නේ වෙන Region එකක.
+## හැම click එකක්ම API call එකක්
+හැම button එකක්ම පිටිපස්සේ තියෙන්නේ **AWS API** එකට යන request එකක්: අහන්නේ කවුද, කොයි service එකද, කොයි වැඩේද. IAM ඒක check කරනවා, ඊට පස්සේ service එක වැඩේ කරනවා.
+Console එකේ විශේෂයක් නැහැ. ඒකෙන් කරන්න පුළුවන් ඕනෙ දෙයක් program එකකටත් කරන්න පුළුවන්.
+@ RunInstances | අවසර තියෙනවද?
+## ඒකම, type කරලා
+**AWS CLI** එකෙන් terminal එකක ඉඳන් ඒ requests ම යවනවා. Command එකක් ආයෙ run කරන්න, save කරන්න, යාළුවෙක්ට දෙන්න පුළුවන්.
+බලන්න install කරන්න ඕනෙ නැහැ. Console එකේ උඩ තියෙන **CloudShell** එකෙන්, දැනටමත් sign in වෙලා තියෙන terminal එකක් open වෙනවා.
+$ මම කවුද කියලා අහලා, buckets list කරන්න
+## ඒකම, code එකෙන්
+**SDK** එකක් කියන්නේ Python, JavaScript, Java, Go වගේ languages වලට හදපු library එකක්. File එකක් save කරන්න, message එකක් යවන්න ඔයාගේ app එක පාවිච්චි කරන්නේ මේක.
+Program එක ඇතුළේ keys paste කරන්න එපා. Laptop එකේ නම් `aws login` හෝ `aws sso login` වලින් sign in වෙන්න. AWS ඇතුළේ නම් role එකක් පාවිච්චි කරන්න.
+$ Python වලින් file එකක් save කරන්න
+## Clicks ආයෙ කරන එක අමාරුයි
+අතින් පැයකින් දෙයක් හදනවා. මාසෙකට පස්සේ ආයෙ ඒකම ඕනෙ වෙනවා, ඒත් අර clicks 40 කාටවත් මතක නැහැ.
+වටපිටාව බලන්න console එක හොඳයි. දිගටම තියෙන්න ඕනෙ දේවල් file එකක ලියන්න. ඒකට කියන්නේ **infrastructure as code**. ඒකට වෙනම පාඩමක් තියෙනවා.
+@ Clicks 40 ක්, සටහනක් නැහැ
+## එක දොරයි, handles තුනයි
+මුලින්ම console එක ඉගෙන ගන්න, ඊට පස්සේ CLI. අදහස් එකමයි.
+- Console, CLI, SDK තුනම call කරන්නේ එකම API එක
+- IAM හැම request එකක්ම check කරන්නේ එකම විදිහට
+- මොනවා හරි පේන්නේ නැත්නම් මුලින්ම Region එක බලන්න
+- CloudShell කියන්නේ ලෑස්ති කරපු terminal එකක්
+? ඊයේ server එකක් හැදුවා, අද console එකේ එකක්වත් නැහැ. මුලින්ම බලන්නේ මොකක්ද?
+= තෝරලා තියෙන Region එක
+x Bill එක
+x Password එක
+x Browser එකේ version එක
+! ගොඩක් services වලට console එක පෙන්නන්නේ එක වෙලාවකට එක Region එකයි.
+? Console, CLI සහ SDK තුනේම පොදු දේ මොකක්ද?
+= තුනම AWS API එකට call කරනවා
+x තුනටම Python ඕනෙ
+x තුනම IAM මඟහරිනවා
+x තුනම run වෙන්නේ ඔයාගේ laptop එකේ
+! ඒවා එකම දොරේ වෙනස් handles. ඒ නිසා permissions ත් එකමයි.
+? CloudShell කියන්නේ මොකක්ද?
+= දැනටමත් sign in වෙලා තියෙන, browser එකේ terminal එකක්
+x Database එකක්
+x සල්ලි ගෙවන support plan එකක්
+x ඔයා බලාගන්න EC2 server වර්ගයක්
+! මොනවත් install නොකර CLI commands කරලා බලන්න ඒක හරිම ලේසියි.
+
+# iam
+T IAM: කාට මොනවා කරන්න පුළුවන්ද
+B Users, roles, policies, සහ ඔයා lock කරලා තියන්න ඕනෙ එකම account එක.
+L Root user කියන්නේ කවුද | Policies වලින් ඉඩ දෙන, තහනම් කරන හැටි | Apps වලට passwords නෙවෙයි roles ඕනෙ ඇයි
+## Root user ළඟ හැම key එකක්ම තියෙනවා
+Sign up වෙන email එක තමයි **root user** වෙන්නේ. එයාට ඕනෙ දෙයක් කරන්න පුළුවන්, account එක close කරන්නත්. IAM policy එකකින් එයාව සීමා කරන්න බැහැ.
+ඒ නිසා පළවෙනි දවසෙම ආරක්ෂා කරන්න: **MFA** on කරන්න (password එකට අමතරව phone එකෙන් code එකක්), ඊට පස්සේ දවසේ වැඩ වලට root පාවිච්චි කරන්න එපා.
+@ මේක lock කරලා තියන්න
+## හැම request එකක්ම check කරනවා
+**IAM** කියන්නේ Identity and Access Management. AWS වල හැමදේම වගේ ඉස්සරහා ඉන්නේ මේකයි. හැම click එකක්ම, command එකක්ම request එකක් වෙනවා. IAM අහන්නේ ප්‍රශ්න දෙකයි: මේ කවුද, එයාට අවසර තියෙනවද?
+"ඔව්" කියන දෙයක් නැත්නම් උත්තරේ **නැහැ**.
+@ "ඔව්" කියන්න කිසි දෙයක් නැහැ
+## Policy එකක් කියන්නේ ලියපු "ඔව්" හෝ "නැහැ"
+Permissions තියෙන්නේ **policies** වල. ඒවා පොඩි JSON documents. මේකෙන් එක bucket එකක files කියවන්න විතරයි ඉඩ දෙන්නේ, වෙන මොකුත් බැහැ.
+එක policy එකකින් ඉඩ දීලා, තව එකකින් තහනම් කරලා තිබුණොත් **දිනන්නේ තහනම**.
+$ එක bucket එකක් කියවන්න විතරක් අවසර
+@ ඉඩ දෙනවා: my-photos කියවන්න
+## Roles: ඉවර වෙන keys
+ඔයාගේ server එකටත් S3 කියවන්න ඕනෙ. Code එකට password එකක් paste කරන්න එපා. ඒ වෙනුවට server එකට **role** එකක් දෙන්න.
+Role එකක policies තියෙනවා, password එකක් නැහැ. ඒක පාවිච්චි කරන්න අවසර තියෙන කෙනාට තාවකාලික keys හම්බවෙනවා, AWS ඒවා තනියම මාරු කරනවා.
+> Role එක visitor badge එකක් වගේ. දොරවල් කීපයක් ඇරෙනවා, පැය කීපයක් වැඩ කරනවා, රහසක් මතක තියාගන්න කාටවත් ඕනෙ නැහැ.
+@ තාවකාලික keys
+## වැඩේට ඕනෙම ටික විතරක් දෙන්න
+Errors නැති කරගන්න හැමදේටම ඉඩ දෙන්න හිතෙනවා. එතකොට එක key එකක් එළියට ගියොත්, ඒකෙන් හැමතැනම කියවන්න, delete කරන්න, සල්ලි වියදම් කරන්න පුළුවන්.
+පොඩියට පටන් අරන් අඩු දේවල් එකතු කරන්න. මේ පුරුද්දට කියන්නේ **least privilege**. Access keys code එකේවත් GitHub එකේවත් තියන්න එපා. හොරකම් කරන bots විනාඩි කීපෙකින් ඒවා හොයාගන්නවා.
+@ Policy එකේ නැහැ, ඒ නිසා බැහැ
+## මුල ඉඳන්ම "නැහැ"
+මුලින්ම තේරුම් ගන්න ඕනෙ service එක IAM, මොකද අනිත් හැම service එකක්ම තියෙන්නේ ඒක පිටිපස්සේ.
+- Root එකට MFA දාලා, ඒක පැත්තකින් තියන්න
+- Policy එකකින් ඉඩ දෙනකම් කිසි දෙයක් කරන්න බැහැ, deny එකක් හැමවෙලේම දිනනවා
+- මිනිස්සු සහ apps තාවකාලික credentials පාවිච්චි කරන්න ඕනෙ
+- වැඩේට ඕනෙ අඩුම permissions ටික දෙන්න
+? එක policy එකකින් files delete කරන්න ඉඩ දෙනවා, තව එකකින් තහනම් කරනවා. මොකද වෙන්නේ?
+= Delete කරන එක තහනම්
+x Delete කරන්න පුළුවන්
+x AWS root user ගෙන් අහනවා
+x අලුත් policy එක දිනනවා
+! කොයි පිළිවෙළට දැම්මත්, ලියපු deny එකක් හැමවෙලේම allow එකකට වඩා බලවත්.
+? EC2 එකේ තියෙන app එකකට S3 කියවන්න අවසර දෙන්නේ කොහොමද?
+= Server එකට දාපු role එකකින්
+x File එකක ලියපු root password එකෙන්
+x Source code එකේ තියෙන access key එකකින්
+x අවසරයක් ඕනෙ නැහැ
+! Role එකකින් app එකට කෙටි කාලෙකට keys දෙනවා. ඒ නිසා එළියට යන්න රහසක් නැහැ.
+? Sign up වුණාට පස්සේ root user ට මොකද කරන්නේ?
+= MFA දාලා, දවසේ වැඩ වලට පාවිච්චි කරන එක නවත්තන්න
+x Team එකටම දෙන්න
+x කිසි දෙයක් block නොවෙන්න හැමදේටම පාවිච්චි කරන්න
+x Delete කරන්න
+! Account එක ඇතුළෙන් root සීමා කරන්න බැහැ. ඒ නිසා ඇත්තටම ඕනෙ වෙන වැඩ ටිකට විතරක් තියාගන්න.
+
+# costs
+T වියදම්: හිතන්නේ නැති bills එපා
+B ඔයාගෙන් මුදල් ගන්නේ මොනවටද, ඔයාව ආරක්ෂා කරන විනාඩි දහයේ setup එකත් එක්ක.
+L ගොඩක් bills හැදෙන දේවල් තුන | Budget alert එකක් දාන හැටි | Students ට delete කරන්න අමතක වෙන දේවල්
+## Meters තුනක් දුවනවා
+සම්පූර්ණ මිල list එක හරිම ලොකුයි. ඒත් ගොඩක් bills එන්නේ දේවල් තුනකින්.
++ **වෙලාව**: servers සහ databases run වෙන කාලය
++ **Storage**: කොච්චර තියාගන්නවද, කොච්චර කල්ද
++ **එළියට යන data**: AWS එකෙන් internet එකට යන දේවල්. ඇතුළට එන data සාමාන්‍යයෙන් නොමිලේ.
+## හදන්න කලින් budget එකක් දාන්න
+Billing console එකේ **Budgets** තෝරලා, මාසෙකට පොඩි ගාණක් (ඩොලර් 5 ක් වගේ) සහ ඔයාගේ email එක දෙන්න. විනාඩි තුනක් විතරයි යන්නේ.
+Budget එකකින් කරන්නේ **කියන එක** විතරයි. ඒක තනියම කිසි දෙයක් off කරන්නේ නැහැ. ඒ නිසා email එක ආවම කියවන්න.
+@ ඩොලර් 5 න් 80%
+## දිගටම ගාණ යන පොඩි දේවල්
+Lab එකක් ඉවර වුණාම මිනිස්සු server එක stop කරලා වැඩේ ඉවරයි කියලා හිතනවා. මේවා නම් **delete** කරනකම් ගාණ යනවා:
+[ ලේසියෙන් අමතක වෙන | NAT gateways | Public IPv4 addresses | Load balancers
+[ මේවත් බලන්න | Server එකකට පස්සේ ඉතුරු වෙන disks | පරණ snapshots | Databases: stop කරපු RDS එකක් දවස් 7 කින් ආයෙ start වෙනවා
+@ හැම පැයකටම ගාණක් | තාම ගාණ යනවා
+## නොමිලේ ඉගෙන ගන්න
+අලුත් අයට **ඩොලර් 200 ක් දක්වා credits** හම්බවෙන්න පුළුවන්: sign up වෙද්දි ටිකක්, ප්‍රධාන services කරලා බලද්දි තවත් ටිකක්. සමහර services වල හැම මාසෙම පොඩි ගාණක් නොමිලේ.
+මේ offer එක කීප සැරයක්ම වෙනස් වෙලා තියෙනවා, credits වලට ඉවර වෙන දවසකුත් තියෙනවා. විශ්වාස කරන්න කලින් AWS Free Tier page එකේ දැන් තියෙන කොන්දේසි කියවන්න.
+@ මුලින්ම credits වලින් කැපෙනවා
+## එකම දේට අඩුවෙන් ගෙවන්න
+දෙයක් හැමදාම run වෙනවා නම් මේවා බලන්න:
++ **හරි size එක**: ගොඩක් servers ඕනෙ ගාණට වඩා ලොකුයි
++ **Off කරන්න**: test servers රෑට සහ සති අන්තේ
++ **පොරොන්දු වෙන්න**: දිගටම පාවිච්චි කරන දේ Savings Plans වලින් ලාබ වෙනවා
++ **පරණ files** ලාබ S3 classes වලට දාන්න
++ **Tag** කරන්න, එතකොට කොයි project එකද වියදම් කරන්නේ කියලා පේනවා
+@ රෑට off | පරණ files Glacier එකට
+## මුලින්ම budget, අන්තිමට delete
+මේක පුරුද්දක් කරගන්න: පළවෙනි server එකට කලින් budget එකක්, අන්තිම lab එකට පස්සේ clean-up එකක්.
+- ගොඩක් bills හැදෙන්නේ වෙලාව, storage සහ එළියට යන data වලින්
+- Budgets කියනවා විතරයි, වියදම නවත්තන්නේ නැහැ
+- Server එක stop කරාට disk එකට ගෙවන එක නවතින්නේ නැහැ
+- සතියකට සැරයක් Cost Explorer එක බලන්න
+? ඩොලර් 5 ක budget එකක් දැම්මා, වියදම 6 ක් වුණා. සාමාන්‍යයෙන් වෙන්නේ මොකක්ද?
+= Alert එකක් එනවා, හැමදේම දිගටම run වෙනවා
+x AWS ඔයාගේ servers delete කරනවා
+x වැඩි ගාණ AWS ගෙවනවා
+x Account එක close වෙනවා
+! Budget එකක් alarm එකක්, fuse එකක් නෙවෙයි. වැඩේ කරන්න ඕනෙ ඔයා.
+? සාමාන්‍යයෙන් ගාණක් යන්නේ කොයි data transfer එකටද?
+= AWS එකෙන් internet එකට යන data
+x Laptop එකෙන් S3 එකට upload කරන data
+x Documentation කියවන එක
+x IAM user කෙනෙක් හදන එක
+! ඇතුළට එන data සාමාන්‍යයෙන් නොමිලේ. Internet එකට යන data වලට, නොමිලේ දෙන ගාණට පස්සේ මුදල් ගන්නවා.
+? Lab එක ඉවරයි, EC2 instance එකත් stop කරලා. තාම ගාණ යන්න පුළුවන් මොනවටද?
+= NAT gateway එකට සහ disks වලට
+x Security group එකට
+x IAM role එකට
+x කිසි දෙයකට නැහැ
+! Server එකක් run වුණත් නැතත්, NAT gateways වලට පැයට ගාණකුත් disks වලට size එකට ගාණකුත් යනවා.
+
+# ec2
+T EC2: කුලියට ගන්න server එකක්
+B Images, instance types, disks, සහ stop සහ terminate අතර වෙනස.
+L Server එකක් launch කරන්න ඕනෙ දේවල් | ඒකේ data තියෙන තැන | ගෙවන විදි වලින් හරියන එක
+## පෙට්ටියක් නැති computer එකක්
+**EC2** කියන්නේ Elastic Compute Cloud. ඒකෙන් ඔයාට virtual server එකක් හම්බවෙනවා, ඒකට කියන්නේ **instance** එකක්. ඇත්ත computer එකක් වගේමයි: system එක තෝරනවා, software install කරනවා, sign in වෙනවා.
+ඇත්තටම ඒක ලොකු machine එකක කෑල්ලක්. AWS ඒක customers ලා අතරේ ආරක්ෂිතව බෙදනවා.
+## තීරණ දෙකකින් server එකක්
+**AMI** එක කියන්නේ පටන් ගන්න disk එක: Amazon Linux, Ubuntu, Windows, නැත්නම් ඔයා හදපු එකක්. **Instance type** එක කියන්නේ size එක: CPU සහ memory කොච්චරද කියන එක.
+Type එක label එකක් වගේ කියවන්න. `t3.micro` වල `t` කියන්නේ family එක, `3` කියන්නේ generation එක, `micro` කියන්නේ size එක.
+[ Families | `t` පොඩි, ඉඳලා හිටලා වැඩ | `m` සමබර | `c` CPU වැඩි | `r` memory වැඩි
+[ Sizes | `micro`, `small` | `large`, `xlarge` | එක size එකක් උඩට ගියාම දෙගුණයක් විතර
+## Launch කරලා ඇතුළට යන්න
+ඔයා සම්බන්ධ වෙන විදිහට security group එකෙන් ඉඩ දෙන්න ඕනෙ. **Session Manager** එකෙන් port එකක්වත් open නොකර terminal එකක් ගන්න පුළුවන්. ලෝකෙටම SSH open කරලා තියනවාට වඩා ඒක ආරක්ෂිතයි.
+$ පොඩි server එකක් start කරන්න
+@ ඔයා ඉඩ දෙන දේ විතරයි
+## Disk එක වෙනම දෙයක්
+Server එකේ drive එක **EBS volume** එකක්. ඒක එකම zone එක ඇතුළේ network එකෙන් සම්බන්ධ වෙලා තියෙන්නේ. Server එක stop කරත් data තියෙනවා.
+**Snapshot** එකක් කියන්නේ ඒ volume එකේ backup එකක්. Region එකේ ඕනෙම zone එකක ඒකෙන් අලුත් volume එකක් හදන්න පුළුවන්.
+## Stop සහ terminate එකක් නෙවෙයි
+දෙකෙන්ම server එක off වෙනවා. ආයෙ on කරන්න පුළුවන් එකකින් විතරයි.
+[ Stop | Server එකට ගාණක් නැහැ | Disk එක තියෙනවා, ඒකට ගෙවනවා | ආයෙ start කරාම public IP එක සාමාන්‍යයෙන් වෙනස් වෙනවා
+[ Terminate | Server එක සදහටම යනවා | ප්‍රධාන disk එකත් සාමාන්‍යයෙන් delete වෙනවා | දෙකටම ආයෙ ගාණක් යන්නේ නැහැ
+@ Stop කරලා තිබුණත් ගාණ යනවා
+## ගෙවන විදි හතරක්
+එකම server එකට මිල කීපයක් තියෙනවා. ඒක තීරණය වෙන්නේ ඔයා පොරොන්දු වෙන දේ අනුව.
++ **On-Demand**: පොරොන්දුවක් නැහැ, සම්පූර්ණ මිල. මෙතනින් පටන් ගන්න.
++ **Savings Plans** හෝ Reserved: අවුරුද්දකට හෝ තුනකට පොරොන්දු වුණොත් ලොකු discount එකක්
++ **Spot**: ඉතුරු වෙලා තියෙන servers. හරිම ලාබයි, ඒත් විනාඩි දෙකකට කලින් කියලා AWS ආපහු ගන්න පුළුවන්
++ **Dedicated**: ඔයාට විතරක් වෙන් කරපු hardware, licence හෝ නීතිමය හේතු වලට
+## Image, size, disk, දොර
+Compute services අතරින් වැඩියෙන්ම පාලනය දෙන්නේ EC2. ඒ වගේම වැඩියෙන්ම බලාගන්න වෙන්නෙත් ඒකයි: updates, security, scaling ඔක්කොම ඔයාගේ වැඩ.
+- AMI එකෙන් පටන් ගන්නවා, type එකෙන් size එක තීරණය වෙනවා
+- Server එක stop කරත් EBS එකේ data තියෙනවා
+- Terminate කරාම ආපහු ගන්න බැහැ
+- අතරමග නවත්තන්න පුළුවන් වැඩ වලට විතරක් Spot පාවිච්චි කරන්න
+? Instance එකක් මාසෙකට stop කරනවා. තාම ගෙවන්න වෙන්නේ මොකකටද?
+= EBS volume එකට
+x CPU වෙලාවට
+x කිසි දෙයකට නැහැ
+x Security group එකට
+! Disk එක තාම තියෙනවා, ඒකේ data ත් තියෙනවා. Delete කරනකම් storage වලට ගෙවන්න ඕනෙ.
+? Spot instances වලට හරියන වැඩේ මොකක්ද?
+= ආයෙ පටන් ගන්න පුළුවන් videos ගොඩක් convert කරන එක
+x Shop එකක් පිටිපස්සේ තියෙන එකම server එක
+x Copy එකක් නැති database එකක්
+x එක server එකක තියෙන live payment system එකක්
+! Spot එකක් විනාඩි දෙකකින් ආපහු ගන්න පුළුවන්. ඒ නිසා නවත්තලා ආයෙ පටන් ගන්න පුළුවන් වැඩ වලට විතරක් ගන්න.
+? AMI එකක තියෙන්නේ මොනවද?
+= පටන් ගන්න disk එක: operating system එක සහ software
+x CPU සහ memory ප්‍රමාණය
+x Firewall නීති
+x මාසික මිල
+! AMI කියන්නේ server එක පටන් ගන්න image එක. CPU සහ memory තීරණය කරන්නේ instance type එක.
+
+# s3
+T S3: server එකක් නැතුව files
+B Buckets, objects, storage classes, සහ දේවල් පෞද්ගලිකව තියාගන්න හැටි.
+L Objects සහ buckets වැඩ කරන හැටි | පරණ files වලට අඩුවෙන් ගෙවන හැටි | Bucket එකක් පෞද්ගලිකව තියාගන්නේ මොකෙන්ද
+## ඕනෙම file එකකට bucket එකක්
+**S3** කියන්නේ Simple Storage Service. ඒක files තියාගෙන web එක හරහා ආපහු දෙනවා. File එකකට කියන්නේ **object** එකක්, objects තියෙන්නේ **bucket** එකක.
+Size කරන්න disk එකකුත් නැහැ, run කරන්න server එකකුත් නැහැ. Bucket එකක් කවදාවත් පිරෙන්නේ නැහැ, එක object එකක් 50 TB දක්වා ලොකු වෙන්න පුළුවන්.
+> මේක hard drive එකක් නෙවෙයි, බෑග් තියන counter එකක් වගේ. දෙයක් දීලා token එකක් ගන්නවා, token එක දීලා ඒ දේම සම්පූර්ණයෙන් ආපහු ගන්නවා.
+## Folders නෙවෙයි, නම්
+හැම object එකකටම **key** එකක් තියෙනවා, `2026/colombo/beach.jpg` වගේ. Slashes නිසා folders වගේ පේනවා, ඒත් ඇත්තටම ඒක එක දිග නමක්.
+Object එකක් මාරු කරන්නේ සම්පූර්ණයෙන්මයි. Open කරලා එක පේළියක් වෙනස් කරන්න බැහැ. S3 උඩ databases run කරන්නේ නැත්තේ ඒකයි.
+$ File එකක් upload කරලා, තියෙන දේවල් list කරන්න
+@ 2026/colombo/beach.jpg
+## Files නැති වෙන්නේ නැත්තේ ඇයි
+S3 Standard "save වුණා" කියන්න කලින් ඔයාගේ object එක **අඩුම Availability Zones තුනක** තියාගන්නවා. ඒක හදලා තියෙන්නේ 99.999999999% durability එකකට. ඒකට කියන්නේ eleven nines කියලා.
+ඒකෙන් බේරෙන්නේ කැඩෙන disks වලින්, ඔයාගෙන්ම නෙවෙයි. Delete කරපු, උඩින් ලියවුණ files ආපහු ගන්න **versioning** on කරන්න.
+## පරණ files වලට ලාබ රාක්ක
+අලුත් photos හැමදාම බලනවා, පරණ ඒවා බලන්නේ නැති තරම්. **Storage classes** වල file එකක් තියාගන්න අඩුවෙන් ගන්නවා, කියවන්න වැඩියෙන් ගන්නවා.
+**Lifecycle rule** එකකින් objects තනියම මාරු වෙනවා. උදා: දවස් 30 කට පස්සේ Infrequent Access, 90 කට පස්සේ Glacier. කලින් කියන්න බැරි නම්, **Intelligent-Tiering** එකෙන්ම බලලා මාරු කරනවා.
+@ තියාගන්න ලාබම තැන
+## ඔයා කියනකම් පෞද්ගලිකයි
+අලුත් buckets පෞද්ගලිකයි, **Block Public Access** on. ප්‍රසිද්ධ data leaks ගොඩක් වුණේ error එකක් හදන්න කවුරු හරි ඒක off කරපු නිසා.
+එක file එකක් දෙන්න **presigned URL** එකක් හදන්න: ඒක සීමිත වෙලාවකට වැඩ කරන link එකක්. Website එකක් publish කරන්න නම් CloudFront ඉස්සරහින් තියලා, bucket එක පෞද්ගලිකව තියාගන්න.
+@ මේක on කරලාම තියන්න
+## තියන්න, නම දෙන්න, disk එක අමතක කරන්න
+S3 කියන්නේ AWS වල පරණම services වලින් එකක්. ගොඩක් systems කොහේ හරි තැනක මේක පාවිච්චි කරනවා.
+- Objects තියෙන්නේ buckets වල, හොයන්නේ key එකෙන්
+- Standard අඩුම zones තුනක copies තියාගන්නවා
+- Lifecycle rules පරණ files ලාබ classes වලට දානවා
+- Block Public Access on කරලා තියන්න, බෙදන්නේ presigned URLs වලින්
+? එක පෞද්ගලික file එකක් client කෙනෙක්ට දවසකට දෙන්න ඕනෙ. හරියන්නේ මොකක්ද?
+= ඉවර වෙන වෙලාවක් තියෙන presigned URL එකක්
+x Bucket එක public කරන එක
+x ඔයාගේ access key එක දෙන එක
+x Root password එක email කරන එක
+! Presigned URL එකකින් සීමිත වෙලාවකට එක object එකක් විතරයි දෙන්නේ. වෙන කිසි දෙයක් වෙනස් වෙන්නේ නැහැ.
+? S3 එකට කරන්න බැරි මොකක්ද?
+= Object එකක් මැද bytes කීපයක් වෙනස් කරන එක
+x Video එකක් තියාගන්න එක
+x File එකක පරණ versions තියාගන්න එක
+x HTTPS හරහා file එකක් දෙන එක
+! S3 මාරු කරන්නේ සම්පූර්ණ objects. පොඩි පොඩි වෙනස්කම් වලට disk එකක් හෝ database එකක් ගන්න.
+? අතින් නොකර, දවස් 90 කට පස්සේ logs Glacier එකට දාන්නේ කොහොමද?
+= Lifecycle rule එකකින්
+x ලොකු bucket එකකින්
+x Security group එකකින්
+x Snapshot එකකින්
+! Objects නියම කරපු වයසට ආවම, lifecycle rules ඒවායේ storage class එක මාරු කරනවා, නැත්නම් delete කරනවා.
+
+# vpc
+T VPC: ඔයාගේ පෞද්ගලික network එක
+B Subnets, gateways සහ security groups, ඉඩමක් වගේ ඇඳලා.
+L Public සහ private subnets | Traffic ඇතුළට, එළියට යන හැටි | Security group එකකින් කරන දේ
+## තාප්පයක් තියෙන ඉඩමක්
+**VPC** කියන්නේ Virtual Private Cloud. එක Region එකක් ඇතුළේ තියෙන, ඔයාට විතරක් අයිති පෞද්ගලික network එකක්. ඇතුළේ තියෙන දේවල් වලට එකිනෙකාට කතා කරන්න පුළුවන්. ඔයා පාරක් හදනකම් internet එකට ඇතුළට එන්න බැහැ.
+ඔයා ඒකට addresses පරාසයක් දෙනවා. `10.0.0.0/16` කියන්නේ addresses 65,000 ක් විතර.
+> VPC එක තාප්පයක් තියෙන ඉඩමක්. Subnets කියන්නේ ඒක ඇතුළේ ඔයා අඳින පාරවල්. Security groups කියන්නේ හැම ගෙදරකම දොරේ තියෙන lock එක.
+## Subnets වලට බෙදන්න
+**Subnet** එකක් කියන්නේ එක Availability Zone එකක තියෙන VPC එකේ කෑල්ලක්. සාමාන්‍යයෙන් වර්ග දෙකක් හදනවා.
+[ Public | Internet එකට පාරක් තියෙනවා | Web servers, load balancers
+[ Private | Internet එකෙන් ඇතුළට එන්න බැහැ | Databases, app servers
+## ඉස්සරහා ගේට්ටුව අරින්න
+**Internet gateway** එකකින් VPC එක internet එකට යා වෙනවා. ඊට පස්සේ **route table** එකකින් public subnet එකට කියනවා, එළියට යන traffic එතනට යවන්න කියලා.
+Subnet එකක් public වෙන්නේ ඒ route එක නිසා. Server එකට කාට හරි එන්න නම් public IP address එකකුත් ඕනෙ.
+@ Route: 0.0.0.0/0
+## හැම දොරකම මුරකාරයෙක්
+**Security group** එකක් කියන්නේ server එකක් හෝ database එකක් වටේ තියෙන firewall එකක්. ඇතුළට එන්න පුළුවන් දේවල් ඔයා list කරනවා. අනිත් ඔක්කොම නවත්තනවා.
+ඒකට මතකයක් තියෙනවා: request එකක් ඇතුළට ගත්තා නම්, reply එක තව නීතියක් නැතුවම එළියට යනවා. හොඳම trick එක තමයි address එකක් වෙනුවට තව security group එකකට ඉඩ දෙන එක: "database එක web servers පිළිගන්නවා, වෙන කාවවත් නෙවෙයි".
+@ Web එකෙන් 5432 විතරයි
+## එළියට පුළුවන්, ඇතුළට බැහැ
+Private server එකකටත් updates download කරන්න ඕනෙ. Public subnet එකේ තියෙන **NAT gateway** එකක් ඒ ගමන එයා වෙනුවෙන් යනවා. Replies ආපහු එනවා, ඒත් එළියේ කාටවත් කතාවක් පටන් ගන්න බැහැ.
+ඒක තියෙන හැම පැයකටමත්, යවන data වලටත් ගාණක් යනවා. Students ගේ bills වල නිතර හම්බවෙන පුදුමයක් ඒක. Lab එක ඉවර වුණාම delete කරන්න.
+@ එක පැත්තයි: එළියට
+## මුලින්ම තාප්ප, ඊට පස්සේ දොරවල්
+ඔක්කොම වහලා පටන් අරන්, ඕනෙම දේ විතරක් අරින්න.
+- VPC එකක් තියෙන්නේ එක Region එකක, subnet එකක් එක zone එකක
+- Internet gateway එකකට route එකක් තිබුණොත් subnet එක public
+- Security groups ඇතුළට එන දේවල් list කරනවා, replies මතක තියාගන්නවා
+- NAT එකෙන් private servers එළියට යනවා, ඒත් ඒවාට එළියෙන් එන්න බැහැ
+? Subnet එකක් public කරන්නේ මොකෙන්ද?
+= එකේ route table එක internet traffic එක internet gateway එකකට යවන එකෙන්
+x නමේ "public" කියලා තියෙන එකෙන්
+x වැඩිපුර addresses තියෙන එකෙන්
+x Security groups නැති එකෙන්
+! වෙනස තියෙන්නේ route එකේ. ඒක නැතුව subnet එකේ කිසි දෙයකට internet එකෙන් එන්න බැහැ.
+? Database එක තියන්න ඕනෙ කොහෙද?
+= Private subnet එකක
+x වේගවත් වෙන්න public subnet එකක
+x VPC එකෙන් එළියේ
+x Internet gateway එක උඩ
+! ඒකට කතා කරන්න ඕනෙ ඔයාගෙම servers වලට විතරයි. ඒ නිසා internet එකෙන් පාරක් දෙන්න එපා.
+? Security group එකක් port 443 එකෙන් request එකක් ඇතුළට ගත්තා. Reply එකට මොකද වෙන්නේ?
+= තනියම එළියට යන්න ඉඩ හම්බවෙනවා
+x ඒකට වෙනම outbound නීතියක් ඕනෙ
+x ඒක block වෙනවා
+x ඒක යන්නේ NAT එකෙන්
+! Security groups stateful. Request එක මතක තියාගෙන reply එකට යන්න දෙනවා.
+
+# rds
+T RDS: AWS බලාගන්න SQL database එක
+B Tables සහ SQL. Patches, backups, failover ඒකෙන්ම වෙනවා.
+L "Managed" කියන එකෙන් අඩු වෙන වැඩ | Multi-AZ සහ read replicas අතර වෙනස | වැරැද්දකින් ආපහු එන හැටි
+## රෑ වැඩ නැතුව tables
+**Relational database** එකක් data tables වල තියාගෙන SQL ප්‍රශ්න වලට උත්තර දෙනවා. EC2 එකක install කරන්නත් පුළුවන්. හැබැයි එතකොට patch කරන්නෙත්, backup කරන්නෙත්, කැඩුණාම රෑ නැගිටින්නෙත් ඔයා.
+**RDS** (Relational Database Service) ඒක ඔයා වෙනුවෙන් run කරනවා. PostgreSQL, MySQL, MariaDB, Oracle, SQL Server, Db2 අතරින් තෝරන්න.
+[ RDS කරන දේවල් | Patches සහ backups | Failover | Disk එක ලොකු කරන එක
+[ ඔයා කරන දේවල් | Tables සහ queries | Size සහ settings | සම්බන්ධ වෙන්න පුළුවන් අය
+## Multi-AZ: බලන් ඉන්න නිවුන් කෙනා
+**Multi-AZ** on කරාම RDS වෙන zone එකක standby එකක් තියාගන්නවා. ඔයාගේ app එකට "ඉවරයි" කියන්න කලින්, ලියන හැමදේම දෙතැනම save වෙනවා.
+මේ සරල setup එකේ standby එකෙන් කියවන්න බැහැ. එයාගේ එකම වැඩේ ලෑස්ති වෙලා ඉන්න එක.
+@ හැමවෙලේම update
+## ප්‍රධාන එක කැඩුණාම
+RDS standby එක ප්‍රධාන එක කරලා, **එකම database address එක** ඒකට හරවනවා. සාමාන්‍යයෙන් විනාඩියක් දෙකක් යනවා.
+ඔයාගේ app එක ආයෙ connect වෙන්න ඕනෙ, ඒත් settings වෙනස් කරන්න ඕනෙ නැහැ. IP address එකෙන් නෙවෙයි නමෙන් connect වෙන්න කියන්නේ ඒකයි.
+@ දැන් ප්‍රධාන එක
+## Read replicas: කියවන්න තව අත්
+ගොඩක් apps ලියනවාට වඩා ගොඩක් කියවනවා. **Read replica** එකක් කියන්නේ ප්‍රශ්න අහන්න පුළුවන් copy එකක්. ඒ නිසා ලොකු reports නිසා shop එක හිමින් වෙන්නේ නැහැ.
+Copies එන්නේ පොඩ්ඩක් පරක්කු වෙලා. ඒ නිසා replica එක ටිකක් පරණ වෙන්න පුළුවන්. දැන් වෙනස් කරපු bank balance එකක් බලන්න ඒක පාවිච්චි කරන්න එපා.
+@ පොඩ්ඩක් පස්සෙන්
+## Standby එක වැරදිත් copy කරනවා
+`WHERE` එකක් නැතුව `DELETE` එකක් run කරොත්, standby එකෙත් ඔක්කොම එකපාර delete වෙනවා. එතකොට බේරගන්න පුළුවන් **backup** එකකට විතරයි.
+Automated backups තිබුණොත්, තියාගන්න දවස් ගාණ ඇතුළේ (උපරිම 35) ඕනෙම තත්පරයක තිබුණ විදිහට අලුත් database එකක් හදාගන්න පුළුවන්.
+@ ඕනෙම තත්පරයක්, දවස් 35 ක් දක්වා
+## Copies තුනක්, වැඩ තුනක්
+සාමාන්‍ය RDS මදි වුණාම **Aurora** තියෙනවා. ඒක AWS හදපු, MySQL සහ PostgreSQL එක්ක වැඩ කරන engine එකක්. ඒකේ storage එක zones තුනක පැතිරිලා.
+- Multi-AZ තියෙන්නේ නොවැටී ඉන්න
+- Read replicas තියෙන්නේ වේගයෙන් කියවන්න
+- Backups තියෙන්නේ වැරදි හදන්න
+- Database එක private subnet එකක තියන්න
+? Reports නිසා ඔයාගේ database එක හිමින්. වැඩියෙන්ම උදව් වෙන්නේ මොකක්ද?
+= Reports read replica එකකට යවන එක
+x Multi-AZ on කරන එක
+x තව backups ගන්න එක
+x Public subnet එකකට දාන එක
+! Replica එකක් කියවන වැඩ ප්‍රධාන එකෙන් අයින් කරනවා. සරල Multi-AZ standby එකකින් කියවන්න බැහැ.
+? කවුරු හරි වැරදිලා table එකක් delete කළා. ඒක ආපහු ගන්නේ කොහොමද?
+= ඒකට මොහොතකට කලින් backup එකකින් restore කරලා
+x Standby එකට failover වෙලා
+x Read replica එකකින්
+x Database එක restart කරලා
+! Standby එකයි replicas යි ඒ delete එකත් copy කරා. ආපස්සට යන්න පුළුවන් point-in-time restore එකකට විතරයි.
+? Multi-AZ failover එකකට පස්සේ app එක කරන්න ඕනෙ මොකක්ද?
+= එකම address එකට ආයෙ connect වෙන එක
+x Settings වල අලුත් IP එකකට මාරු වෙන එක
+x Backup එකක් restore කරන එක
+x AWS support එනකම් ඉන්න එක
+! RDS database නම අලුත් ප්‍රධාන එකට හරවනවා. ඒ නිසා එකම address එක දිගටම වැඩ.
+
+# scaling
+T Load balancing සහ Auto Scaling
+B එක address එකක් පිටිපස්සේ servers දහයක් හැංගෙන හැටි, ඒ ගාණ තනියම වෙනස් වෙන හැටි.
+L Load balancer එකක් check කරන දේ | Auto Scaling තීරණය ගන්න හැටි | Servers වලට මතකයක් තියෙන්න හොඳ නැත්තේ ඇයි
+## වැඩේ බෙදාගන්න
+එක server එකකට සීමාවක් තියෙනවා, ඒක කැඩුණොත් ඔක්කොම ඉවරයි. ඒ නිසා කීපයක් run කරලා ඉස්සරහින් **load balancer** එකක් තියන්න.
+Users දකින්නේ එක address එකයි. Balancer එක හැම request එකක්ම පිටිපස්සේ ඉන්න server එකකට දෙනවා.
+> බැංකු පෝලිමේ ඉස්සරහා ඉඳන්, නිදහස් counter එක පෙන්නන කෙනා වගේ.
+## Health checks
+හැම තත්පර කීපෙකට සැරයක් balancer එක හැම server එකකින්ම පොඩි ප්‍රශ්නයක් අහනවා, `GET /health` වගේ. උත්තර දෙන එක නවත්තන server එකට traffic යන එකත් නවතිනවා.
+Servers **zones දෙකක** තියන්න. නැත්නම් zone එකක් වැටුණාම balancer එකට යවන්න තැනක් නැහැ.
+@ උත්තරයක් නැහැ | හොඳින් වැඩ
+## ගාණ තනියම වෙනස් වෙන්න දෙන්න
+**Auto Scaling group** එකක් servers ගාණක් දිගටම තියාගන්නවා. ඔයා දෙන්නේ අඩුම ගාණ, වැඩිම ගාණ සහ ඉලක්කයක්, "සාමාන්‍ය CPU එක 50% ළඟ තියාගන්න" වගේ.
+වැඩ වැඩි නම් servers එකතු කරනවා. අඩු නම් අයින් කරනවා. එකක් මැරුණොත් අලුත් එකක් start කරනවා. හැම එකක්ම හදන්නේ **launch template** එකකින්, ඒ නිසා ඔක්කොම එක වගේ.
+@ CPU 78% | අඩුම 2, වැඩිම 10
+## Servers අමතක කරන්න පුළුවන් වෙන්න ඕනෙ
+Shopping cart එක තියෙන්නේ Server 1 memory එකේ නම්, Server 1 අයින් කරාම ඒක නැති වෙනවා. වැදගත් කිසි දෙයක් server එකේම තියාගන්න එපා.
+Sessions සහ data database එකක් හෝ cache එකක් වගේ පොදු තැනක තියන්න, files S3 එකේ. එතකොට ඕනෙම server එකකට ඕනෙම user කෙනෙක්ට උත්තර දෙන්න පුළුවන්. මේකට කියන්නේ **stateless** කියලා.
+## කොයි balancer එකද?
+ගොඩක් වැඩ වලට වර්ග දෙකක් ඇති.
+[ Application (ALB) | HTTP තේරෙනවා | `/api` සහ `/images` වෙන වෙන තැන් වලට යවන්න පුළුවන් | Websites වලට සාමාන්‍ය තේරීම
+[ Network (NLB) | TCP සහ UDP එක්ක වැඩ | හරිම වේගවත්, වෙනස් නොවෙන addresses | Games, devices, ගොඩක් වැඩි traffic
+@ Website එකකට ALB
+## ගොඩක්, එක වගේ, මාරු කරන්න පුළුවන්
+කාර්යබහුල websites ගොඩක් දුවන්නේ මේ විදිහට. Playground එකේ මේක සීමාව දක්වාම ගෙනිහින් බලන්න පුළුවන්.
+- Balancer එක පාවිච්චි කරන්නේ health check එක pass වෙන servers විතරයි
+- Auto Scaling එකතු කරනවා, අයින් කරනවා, මාරු කරනවා
+- අඩුම zones දෙකක් පාවිච්චි කරන්න
+- වැදගත් දේවල් servers වල තියාගන්න එපා
+? Load balancer එකක් පිටිපස්සේ ඉන්න server එකක් health checks වලට උත්තර දෙන්නේ නැහැ. Balancer එක මොකද කරන්නේ?
+= ඒකට traffic යවන එක නවත්තනවා
+x ඒකේ operating system එක restart කරනවා
+x ඒකට තව traffic යවනවා
+x අනිත් servers off කරනවා
+! Balancer එක කරන්නේ කැඩුණ එක මඟහැරලා යවන එක විතරයි. අලුත් server එකක් දාන්නේ Auto Scaling.
+? Servers අඩු වෙන හැම වෙලාවකම users ගේ cart එක නැති වෙනවා. වැරැද්ද මොකක්ද?
+= Cart එක server එකේම තියෙන එක
+x Balancer එක හිමින්
+x Zones වැඩියි
+x AMI එක පරණයි
+! Session data පොදු තැනකට දාන්න. එතකොට ඕනෙම server එකක් බය නැතුව අයින් කරන්න පුළුවන්.
+? `/api` සහ `/shop` වෙන වෙන server groups වලට යවන්න ඕනෙ. කොයි balancer එකද?
+= Application Load Balancer
+x Network Load Balancer
+x NAT gateway
+x Internet gateway
+! ALB එක HTTP request එක කියවනවා, ඒ නිසා path එකෙන් තෝරන්න පුළුවන්. NLB එක එච්චර ඇතුළට බලන්නේ නැහැ.
+
+# lambda
+T Lambda: servers නැතුව code
+B Function එකක් upload කරන්න, events වලින් run වෙන්න දෙන්න, milliseconds වලට ගෙවන්න.
+L Function එකක් පටන් ගන්නේ මොකෙන්ද | Cold start එකක් කියන්නේ මොකක්ද | Lambda හරියන්නේ නැත්තේ කොයි වෙලාවටද
+## Function එක විතරක් දෙන්න
+**Lambda** වලට ඔයා upload කරන්නේ function එකක් විතරයි. තෝරන්න, patch කරන්න, off කරන්න server එකක් නැහැ. AWS computer එකක් හොයාගෙන code එක run කරලා, ඒක අමතක කරනවා.
+ඔයා ගෙවන්නේ හැම request එකකටයි, run වෙන milliseconds වලටයි. කවුරුත් call කළේ නැත්නම් run කරන්න ගෙවන්න දෙයක් නැහැ.
+> EC2 කියන්නේ car එකක් තියෙනවා වගේ. Lambda කියන්නේ taxi එකක්: ගමනට ගෙවනවා, park කරලා තියෙන පැය වලට නෙවෙයි.
+## Events වලින් පටන් ගන්නවා
+මොනවා හරි වෙනකම් function එක නිදි. Services සියයකට වඩා ඒක ඇහැරවන්න පුළුවන්. නිතර දකින ඒවා:
++ **API Gateway** හරහා එන web request එකක්
++ **S3** එකට එන අලුත් file එකක්, උදා: thumbnail එකක් හදන්න
++ වෙලාවක්, හැම රෑකම 2:00 ට වගේ
+## Code එක පේන විදිහ
+එක function එකක් event එකක් අරන් උත්තරයක් දෙනවා. තව මොනවද පාවිච්චි කරන්න පුළුවන් කියලා තීරණය කරන්නේ ඒකේ **role** එක, IAM පාඩමේ වගේමයි.
+$ Python වලින් සම්පූර්ණ function එකක්
+## තමන්ව copy කරගෙන ලොකු වෙනවා
+එකපාර requests සියයක් ආවොත්? සාමාන්‍යයෙන් එක copy එකක් එක වෙලාවකට එක request එකයි බලන්නේ. ඒ නිසා AWS තව copies start කරනවා, නිදහස් වුණාම ආපහු අයින් කරනවා.
+අලුත් copy එකකට පටන් ගන්න පොඩි වෙලාවක් යනවා. ඒකට කියන්නේ **cold start**. ගොඩක් වෙලාවට තත්පරේකට වඩා අඩුයි, ඒත් දැනෙනවා. නිතර පාවිච්චි වෙන functions වල ඒක දකින්නේ කලාතුරකින්, මොකද ඇහැරලා ඉන්න copies ආයෙ පාවිච්චි වෙනවා.
+@ Cold start
+## පාවිච්චි නොකරන්න ඕනෙ වෙලාව
+සාමාන්‍ය Lambda function එකකට run වෙන්න පුළුවන් **වැඩිම විනාඩි 15 යි**. ඒකේ memory සහ files ඊළඟ පාර නැති වෙන්නත් පුළුවන්.
+[ හොඳට හරියනවා | පොඩි APIs | Files සහ messages වලට ප්‍රතිචාර | නිහඬ හෝ එකපාර වැඩි වෙන traffic
+[ හරියන්නේ නැහැ | පැය ගණන් යන වැඩ | දිගටම වැඩි traffic, servers ලාබ තැන් | වෙනස් කරන්න බැරි software
+@ විනාඩි 15 න් නවතිනවා
+## Events ඇතුළට, උත්තර එළියට
+API Gateway, Lambda, DynamoDB එකතු වුණාම බලාගන්න servers නැති සම්පූර්ණ backend එකක්.
+- මොනවා හරි වෙනවා, ඔයාගේ function එක run වෙනවා
+- ගෙවන්නේ requests වලටයි run වෙන වෙලාවටයි
+- Copies තනියම start වෙනවා, නවතිනවා
+- Function එක ඇතුළේ මොකුත් තියාගන්න එපා: S3 හෝ database එකක තියන්න
+? වැඩක් ඉවර වෙන්න පැය දෙකක් යනවා. එක Lambda function එකක් හොඳ තේරීමක්ද?
+= නැහැ, ඒක විනාඩි 15 න් නවතිනවා
+x ඔව්, memory වැඩි කරොත්
+x ඔව්, රෑට run කරොත්
+x නැහැ, Lambda වල run වෙන්නේ Python විතරයි
+! දිග වැඩ වලට container task එකක් හෝ server එකක් ගන්න, නැත්නම් වැඩේ කෙටි පියවර වලට කඩන්න.
+? Cold start එකක් කියන්නේ මොකක්ද?
+= Function එකේ අලුත් copy එකක් පටන් ගන්නකම් යන ප්‍රමාදය
+x වැරදුණ deployment එකක්
+x Cooling නැති server එකක්
+x පළවෙනි bill එක
+! නිදහස් copy එකක් නැත්නම් AWS අලුත් එකක් ලෑස්ති කරන්න ඕනෙ. ඒ request එකට ටිකක් වැඩිපුර ඉන්න වෙනවා.
+? මාසයක් තිස්සේ කවුරුත් function එක call කළේ නැහැ. Run කරන්න ගිය වියදම කීයද?
+= බිංදුවයි
+x කාර්යබහුල මාසෙක වගේමයි
+x පොඩි server එකක ගාණ
+x බාගයක් මිල
+! Lambda මුදල් ගන්නේ requests වලටයි run වෙන වෙලාවටයි. Calls නැත්නම් දෙකම නැහැ.
+
+# monitoring
+T CloudWatch සහ CloudTrail
+B User කෙනෙක් කියන්න කලින් ප්‍රශ්නයක් තියෙනවා කියලා දැනගන්න හැටි.
+L Metrics, logs සහ alarms | කවුද මොනවද වෙනස් කළේ | රෑ නැගිටින්න වටින්නේ මොනවටද
+## Meters නැතුව plane එකක් පදිනවා වගේ
+App එක live. ඒක වේගවත්ද? Users පනහකින් එක්කෙනෙක්ට වැඩ කරන්නේ නැද්ද? මනින්නේ නැත්නම් ඔයා ඒක දැනගන්නේ තරහෙන් එවන messages වලින්.
+AWS services තමන් කොහොමද ඉන්නේ කියලා කියන තැන තමයි **CloudWatch**. ගොඩක් services හදපු මොහොතේ ඉඳන්ම මූලික ඉලක්කම් එවනවා.
+## Metrics: වෙලාවත් එක්ක වෙනස් වෙන ඉලක්කම්
+**Metric** එකක් කියන්නේ ආයෙ ආයෙ මනින ඉලක්කමක්: CPU, requests, errors, ප්‍රමාදය. වැදගත් ඒවා dashboard එකකට දාන්න.
+EC2 තනියම memory සහ disk ඉඩ ගැන කියන්නේ නැහැ, මොකද AWS එකට ඔයාගේ server එක ඇතුළ පේන්නේ නැහැ. ඒවාට **CloudWatch agent** එක install කරන්න.
+@ Errors: 2.1%
+## Logs: සම්පූර්ණ කතාව
+**මොනවා හරි වැරදියි** කියලා කියන්නේ metrics, **ඇයි** කියලා කියන්නේ logs. Lambda function එකක් print කරන හැමදේම CloudWatch Logs එකට එනවා.
+කොච්චර කල් තියාගන්නවද කියලා set කරන්න. නැත්නම් සදහටම තියාගන්නවා, storage ගාණත් එකතු වෙනවා.
+$ Function එකක logs live බලන්න
+@ Payments call එක timeout වුණා
+## Alarms: වැඩක් කරන්න ඕනෙ වෙලාව
+**Alarm** එකක් එක metric එකක් බලාගෙන ඉන්නවා. සීමාව පැනලා ටික වෙලාවක් ගියොත් දෙයක් කරනවා: SNS හරහා ඔයාට message එකක් එවනවා, නැත්නම් Auto Scaling එකට servers එකතු කරන්න කියනවා.
+Alarms දාන්න ඕනෙ users ට දැනෙන දේවල් වලට, errors සහ ප්‍රමාදය වගේ. Alarm එකක් වැදුණාම කරන්න දෙයක් නැත්නම් ඒක delete කරන්න. නැත්නම් ඔයා ඔක්කොම නොසලකා ඉන්න පුරුදු වෙනවා.
+@ විනාඩි 5 ක් 1% ට වැඩි errors
+## CloudTrail: ඒක කළේ කවුද?
+ඊයේ site එක වැඩ කළා. අද security group එකක් වෙනස් වෙලා. කවුද AWS වල මොන වැඩේ කළේ, කොයි වෙලාවටද, කොහේ ඉඳන්ද කියලා **CloudTrail** ලියාගන්නවා.
+අන්තිම දවස් 90 management events කිසිම setup එකක් නැතුව තියෙනවා. ඊට වඩා ඕනෙ නම් S3 එකට save කරන trail එකක් හදන්න.
+@ කවුද, මොකක්ද, කවද්ද
+## ඉලක්කම්, වචන, සීනු, සාක්ෂි
+මේවා හදාගන්න ඕනෙ හැමදේම හොඳින් තියෙන වෙලාවක. Site එක වැටිලා තියෙද්දි ඒක කරන්න හිතෙන්නේ නැහැ.
+- Metrics වලින් වැරැද්දක් තියෙනවා කියලා පේනවා
+- Logs වලින් හේතුව පේනවා
+- Alarms ඔයාට කියනවා, නැත්නම් හදනවා
+- කවුද මොනවද වෙනස් කළේ කියලා CloudTrail පෙන්නනවා
+? ඊයේ රෑ කවුරු හරි port එකක් open කළා. කළේ කවුද කියලා හොයන්නේ කොහෙන්ද?
+= CloudTrail එකෙන්
+x CloudWatch metrics වලින්
+x Route 53 එකෙන්
+x Billing page එකෙන්
+! CloudTrail එකේ AWS වල කරපු වැඩ, කරපු කෙනා, වෙලාව සහ ආපු address එක ලියවෙනවා.
+? EC2 dashboard එකේ CPU පේනවා, memory පේන්නේ නැහැ. ඇයි?
+= Memory බලන්න server එක ඇතුළේ CloudWatch agent එක ඕනෙ
+x Server එකේ memory නැහැ
+x Memory තියෙන්නේ Lambda වලට විතරයි
+x දවස් 30 කට පස්සේ පේනවා
+! AWS මනින්නේ server එකෙන් එළියේ ඉඳන්. Operating system එක විතරක් දන්න දේවල් කියන්නේ agent එක.
+? වැඩියෙන්ම වැඩකට තියෙන alarm එක මොකක්ද?
+= විනාඩි පහක් තිස්සේ error rate එක 1% ට වැඩි වීම
+x CPU එක එක සැරයක් 40% පැන්න එක
+x Server එකක් start වුණ එක
+x අද සඳුදා වෙන එක
+! ඒකෙන් පේන්නේ users ට දැනෙන දේ, කවුරු හරි වැඩක් කරන්නත් ඕනෙ.

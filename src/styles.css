@@ -2132,7 +2132,7 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
     display: none;
   }
 }
-@media (max-width: 88rem) {
+@media (max-width: 78rem) {
   .top nav:not(.few) ~ .tools .langs > .icon,
   .top nav:not(.few) ~ .tools .langs .long {
     display: none;
