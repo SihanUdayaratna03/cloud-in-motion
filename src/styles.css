@@ -1349,6 +1349,33 @@ h2:focus {
   margin-top: 0.5rem;
 }
 
+/* The map starts where the text ends, so neither covers the other. */
+@media (max-width: 94rem) {
+  .hero-text {
+    max-width: 30rem;
+    padding-right: 0;
+  }
+  .hero .stage {
+    margin-left: 29rem;
+  }
+}
+@media (max-width: 72rem) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+  .hero-text {
+    max-width: 46rem;
+    padding-right: clamp(1.25rem, 4vw, 4rem);
+    padding-bottom: 0;
+  }
+  .hero .stage {
+    height: clamp(20rem, 80vw, 36rem);
+    margin: 0;
+  }
+}
 @media (max-width: 68rem) {
   .search-open {
     min-width: 2.5rem;
@@ -1457,19 +1484,6 @@ h2:focus {
   .rail a {
     padding: 0.35rem 0;
     margin: -0.35rem 0;
-  }
-  .hero {
-    display: flex;
-    flex-direction: column;
-    height: auto;
-    min-height: 0;
-  }
-  .hero-text {
-    padding-bottom: 0;
-  }
-  .hero .stage {
-    height: clamp(20rem, 80vw, 34rem);
-    margin: 0;
   }
   .practice {
     display: flex;
@@ -2560,5 +2574,26 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
 @media (min-width: 58.01rem) and (max-width: 110rem) and (min-height: 50.01rem) {
   .journey .stage {
     margin-left: 26%;
+  }
+}
+/* Not wide enough for the headline beside the picture: the picture goes below it. */
+@media (min-width: 58.01rem) and (max-width: 72rem) {
+  .journey {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+  .journey-text {
+    padding-bottom: 0;
+  }
+  .journey .stage {
+    height: clamp(18rem, 46vw, 32rem);
+    margin: 0;
+  }
+}
+@media (min-width: 72.01rem) and (max-width: 94rem) {
+  .journey .stage {
+    margin-left: 27rem;
   }
 }

@@ -73,9 +73,9 @@ export const aws: Cloud = {
     scene: scene(
       [
         plate('reg', 0, 0, 23, 21, 'One Region', 'land'),
-        plate('vpc', 1.4, 6.6, 15, 12.6, 'Your VPC', 'net'),
-        plate('za', 6, 7.6, 9.4, 4.8, 'Zone A', 'zone'),
-        plate('zb', 6, 13.2, 9.4, 4.8, 'Zone B', 'zone'),
+        plate('vpc', 1.4, 6.6, 15.8, 12.6, 'Your VPC', 'net'),
+        plate('za', 6.8, 7.6, 9.4, 4.8, 'Zone A', 'zone'),
+        plate('zb', 6.8, 13.2, 9.4, 4.8, 'Zone B', 'zone'),
       ],
       [
         node('cloud', 'browser', -6.5, 15.4, 'The cloud', 'neutral', 'cloud'),
@@ -86,10 +86,10 @@ export const aws: Cloud = {
         node('ddb', 'db', 19, 2.6, 'DynamoDB', 'database', 'bolt'),
         node('vpcg', 'gate', 1.4, 9.6, 'VPC', 'network'),
         node('lb', 'block', 4, 14.4, 'Load balancer', 'network', 'fork'),
-        node('ec2', 'server', 8.6, 9.6, 'EC2', 'compute'),
-        node('rds', 'db', 13, 9.6, 'RDS', 'database'),
-        node('ecs', 'container', 8.6, 15.2, 'Containers', 'integration'),
-        node('az', 'building', 13, 15.2, 'Zones', 'neutral'),
+        node('ec2', 'server', 9.4, 9.6, 'EC2', 'compute'),
+        node('rds', 'db', 13.8, 9.6, 'RDS', 'database'),
+        node('ecs', 'container', 9.4, 15.2, 'Containers', 'integration'),
+        node('az', 'building', 13.8, 15.2, 'Zones', 'neutral'),
         node('q', 'queue', 19.6, 8, 'SQS', 'integration'),
         node('cw', 'card', 19.6, 12.6, 'CloudWatch', 'ops', 'chart'),
         node('cost', 'card', 19.6, 17.4, 'Costs', 'ops', 'coin'),
@@ -115,8 +115,8 @@ export const aws: Cloud = {
         link('h', 's3', 'fn'),
         link('i', 'fn', 'ddb'),
         link('j', 'rds', 'q', [
-          [16.6, 9.6],
-          [16.6, 8],
+          [17.2, 9.6],
+          [17.2, 8],
         ]),
       ],
     ),
