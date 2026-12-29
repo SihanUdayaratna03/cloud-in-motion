@@ -43,7 +43,7 @@ function buildIndex(): Hit[] {
         title: s.name,
         where: t('{cloud} service', { cloud: c.name }),
         lesson: false,
-        to: s.lesson ? `/${c.id}/learn/${s.lesson}` : `/${c.id}/reference`,
+        to: s.lesson ? `/${c.id}/learn/${s.lesson}` : `/${c.id}/notes/all`,
         hay: `${c.name} ${s.name} ${s.what} ${s.twin}`,
       })),
       ...c.glossary.map((g, i) => ({

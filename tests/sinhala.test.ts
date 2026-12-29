@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cloudList } from '../src/clouds';
+import { areas } from '../src/clouds/notes';
 import { twins } from '../src/clouds/twins';
 import { translate } from '../src/i18n';
 import { si } from '../src/i18n/si';
@@ -24,6 +25,7 @@ const fromData = cloudList.flatMap((c) => [
   ...c.levels.flatMap((l) => [l.name, l.about]),
   ...c.lessons.flatMap((l) => [l.group, ...l.steps.map((s) => s.kind)]),
 ]);
+const fromAreas = areas.flatMap((a) => [a.name, a.about]);
 const fromModel = MISSIONS.flatMap((m) => [m.title, m.hint]);
 for (const servers of [1, 2])
   for (let bits = 0; bits < 2 ** 8; bits++) {
@@ -40,11 +42,14 @@ const code = (s: string) => [...s.matchAll(/`[^`]+`/g)].map((m) => m[0]).sort();
 
 describe('Sinhala interface', () => {
   it('covers every sentence', () => {
-    const missing = [...new Set([...called, ...fromData, ...fromModel])].filter((s) => !(s in si.ui));
+    const missing = [...new Set([...called, ...fromData, ...fromAreas, ...fromModel])].filter((s) => !(s in si.ui));
     expect(missing).toEqual([]);
   });
   it('keeps the same values', () => {
     for (const [en, text] of Object.entries(si.ui)) expect(values(text), en).toEqual(values(en));
+  });
+  it('covers the notes on every service', () => {
+    for (const c of cloudList) expect(Object.keys(si.notes[c.id]).sort()).toEqual(c.services.map((s) => s.name).sort());
   });
   it('covers the glossary, the commands and the pairs', () => {
     for (const c of cloudList) {

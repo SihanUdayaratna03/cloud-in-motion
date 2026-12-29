@@ -8,6 +8,7 @@ import { Link, usePath } from './lib/router';
 import { CloudHome } from './pages/CloudHome';
 import { Compare, Landing } from './pages/Landing';
 import { LessonPage } from './pages/LessonPage';
+import { Notes } from './pages/Notes';
 import { Playground } from './pages/Playground';
 import { Practice } from './pages/Practice';
 import { Reference } from './pages/Reference';
@@ -24,6 +25,7 @@ function inside(cloud: Cloud, area?: string, slug?: string, step?: string) {
       page: <LessonPage key={known.slug} lesson={known} step={n - 1} />,
     };
   }
+  if (area === 'notes') return { title: t('What each {cloud} service does', { cloud: cloud.name }), page: <Notes all={slug === 'all'} /> };
   if (area === 'playground') return { title: t('{cloud} playground', { cloud: cloud.name }), page: <Playground /> };
   if (area === 'practice' && (!slug || known))
     return { title: t('{cloud} practice', { cloud: cloud.name }), page: <Practice key={slug ?? 'mixed'} slug={slug} /> };

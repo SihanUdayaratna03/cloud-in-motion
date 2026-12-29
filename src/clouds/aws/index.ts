@@ -4,10 +4,10 @@ import { grow } from './lessons/grow';
 import { builder } from './lessons/builder';
 import { industry } from './lessons/industry';
 import { start } from './lessons/start';
-import { commands, commandsNote, glossary, services } from './reference';
-import { arrange } from '../catalog';
+import { services } from './notes';
+import { commands, commandsNote, glossary } from './reference';
+import { arrange } from '../arrange';
 import type { Cloud, Level } from '../types';
-import { catalog } from './catalog';
 
 const levels: Level[] = [
   {
@@ -147,7 +147,7 @@ export const aws: Cloud = {
   },
   levels,
   lessons: arrange(levels, [...start, ...build, ...grow, ...builder, ...industry]),
-  services: [...services, ...catalog],
+  services,
   glossary,
   commands,
   commandsNote,

@@ -45,6 +45,51 @@ function Station({ cloud, slug, joined }: { cloud: CloudId; slug?: string; joine
   );
 }
 
+const STEPS = [
+  {
+    title: 'Read what each tool does',
+    text: 'Short notes, in plain words. One sentence for the job, one for when to use it.',
+    to: '/notes',
+  },
+  {
+    title: 'Watch it work, step by step',
+    text: 'Each lesson moves one picture and explains one thing at a time. Start with Beginner.',
+    to: '',
+  },
+  {
+    title: 'Check that you understood',
+    text: 'Three questions after every lesson, with the reason behind each answer.',
+    to: '/practice',
+  },
+];
+
+/** The order to learn in, for each cloud on its own. */
+function Path() {
+  return (
+    <section className="learn-path" aria-labelledby="path-title">
+      <h2 id="path-title">{t('New to the cloud? Learn in this order')}</h2>
+      <ol>
+        {STEPS.map((s, i) => (
+          <li key={s.title}>
+            <span className="num">{i + 1}</span>
+            <div>
+              <h3>{t(s.title)}</h3>
+              <p>{t(s.text)}</p>
+              <p className="both">
+                {cloudList.map((c) => (
+                  <Link key={c.id} data-cloud={c.id} className="btn" to={`/${c.id}${s.to}`} aria-label={`${c.name}: ${t(s.title)}`}>
+                    {c.name}
+                  </Link>
+                ))}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function LineMap() {
   return (
     <section className="lines" aria-labelledby="lines-title">
@@ -84,6 +129,7 @@ export function Landing() {
   return (
     <main className="landing">
       <Journey />
+      <Path />
       <LineMap />
       <section className="more" aria-label={t('More to use')}>
         <Link to="/aws/playground">
@@ -95,13 +141,6 @@ export function Landing() {
         <Link to="/compare">
           <strong>{t('Switching sides?')}</strong>
           <span>{t('{n} ideas side by side, each with the one difference that catches people out.', { n: twins.length })}</span>
-        </Link>
-        <Link to="/aws/reference">
-          <strong>Look up any service</strong>
-          <span>
-            {cloudList.map((c) => `${c.services.length} on ${c.name}`).join(' and ')}, with their match on the other cloud and the ones that
-            are being shut down.
-          </span>
         </Link>
       </section>
       <Footer />

@@ -1,13 +1,13 @@
 import { link, node, plate, scene } from '../../engine/scene';
-import { arrange } from '../catalog';
+import { arrange } from '../arrange';
 import type { Cloud, Level } from '../types';
-import { catalog } from './catalog';
 import { build } from './lessons/build';
 import { grow } from './lessons/grow';
 import { builder } from './lessons/builder';
 import { industry } from './lessons/industry';
 import { start } from './lessons/start';
-import { commands, commandsNote, glossary, services } from './reference';
+import { services } from './notes';
+import { commands, commandsNote, glossary } from './reference';
 
 const levels: Level[] = [
   {
@@ -135,7 +135,7 @@ export const azure: Cloud = {
   },
   levels,
   lessons: arrange(levels, [...start, ...build, ...grow, ...builder, ...industry]),
-  services: [...services, ...catalog],
+  services,
   glossary,
   commands,
   commandsNote,
