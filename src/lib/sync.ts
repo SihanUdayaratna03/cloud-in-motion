@@ -86,6 +86,8 @@ async function exchangeAccount() {
       { progress },
       { token: signed.token },
     );
+    // Somebody who signed out while the server was answering does not get the account back into this browser.
+    if (accountNow()?.token !== signed.token) return;
     setProfile(all.profile);
     take(all.progress, progress);
   } catch (e) {

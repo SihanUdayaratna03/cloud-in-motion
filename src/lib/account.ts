@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { GOOGLE_CLIENT, type Profile, type Progress } from '../../shared/exam';
 import { call, codeOf } from './api';
+import { forgetExams } from './exam';
+import { forgetProgress } from './store';
 
 /**
  * Signing in with Google.
@@ -45,8 +47,15 @@ export const onAccount = (l: () => void) => {
   return () => void listeners.delete(l);
 };
 export const useAccount = () => useSyncExternalStore(onAccount, () => account);
-/** Forgets the session in this browser, for example when the server no longer knows it. */
-export const forgetHere = () => set(null);
+/**
+ * Signs out in this browser. What the account did leaves with it, and comes back at the next sign-in, so
+ * that the next person who signs in here does not get it into their own account.
+ */
+export function forgetHere() {
+  set(null);
+  forgetProgress();
+  forgetExams();
+}
 export const setProfile = (profile: Profile) => {
   if (account && JSON.stringify(profile) !== JSON.stringify(account.profile)) set({ ...account, profile });
 };
@@ -115,7 +124,7 @@ export async function finishSignIn(hash: string, progress: Progress): Promise<Ar
 
 export async function signOut(everywhere = false) {
   const was = account;
-  set(null);
+  forgetHere();
   if (was) await call('POST', 'auth/signout', { everywhere }, { token: was.token }).catch(() => {});
 }
 
@@ -124,7 +133,7 @@ export async function deleteAccount() {
   if (!account) return;
   try {
     await call('DELETE', 'me', {}, { token: account.token });
-    set(null);
+    forgetHere();
   } catch (e) {
     return codeOf(e);
   }

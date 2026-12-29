@@ -333,7 +333,7 @@ function Me({ name, email, since }: { name: string; email: string; since: string
               <h3>{t('Delete your account')}</h3>
               <p>
                 {t(
-                  'Your name, your e-mail address and your progress are deleted from the server. What you did stays in this browser. Certificates stay valid, and you can remove each of them on the page of its exam.',
+                  'Your name, your e-mail address and your progress are deleted from the server and from this browser. Certificates stay valid for anybody with their number. To remove one, do it on the page of its exam before you delete the account.',
                 )}
               </p>
               {form === 'delete' && (
