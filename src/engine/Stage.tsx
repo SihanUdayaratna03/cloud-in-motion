@@ -236,6 +236,13 @@ export function Stage({
         </g>
 
         <g className="signs">
+          {/* Lines from a note down to its node come first, so that they pass behind the names. */}
+          {nodes.map((n) => {
+            const lift = nudge[`note-${n.id}`] ?? 0;
+            if (lift >= 0 || !notes?.[n.id] || !visible.has(n.id)) return null;
+            const [x, y] = noteAnchor(def, n);
+            return <line key={n.id} className="stem" x1={x} x2={x} y1={y + lift} y2={y} />;
+          })}
           {nodes.map((n) => {
             if (!n.label || !signs) return null;
             const [x, y] = signAnchor(def, n);
@@ -262,7 +269,6 @@ export function Stage({
             const lift = nudge[`note-${n.id}`] ?? 0;
             return (
               <g key={`note-${n.id}`} transform={`translate(${x.toFixed(1)} ${(y + lift).toFixed(1)})`}>
-                {lift < 0 && <line className="stem" x1={0} x2={0} y1={0} y2={-lift} />}
                 <g data-sign={`note-${n.id}`} className={`note${bad ? ' bad' : ''}`}>
                   <path d={`M${-w / 2} -24h${w}v22h${-w / 2 + 5}l-5 6-5-6h${-w / 2 + 5}z`} />
                   <text x={0} y={-8.8} textAnchor="middle">
