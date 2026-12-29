@@ -59,7 +59,7 @@
   --flow-data: #d97900;
   --sign: #ffffff;
   --sign-line: #97a5b1;
-  --shadow: rgb(22 32 46 / 0.13);
+  --shadow-o: 0.24;
   --dim: grayscale(0.75) contrast(0.45) brightness(1.32);
   --stage-bg:
     linear-gradient(#d3dbe0 1px, transparent 1px) 0 0 / 100% 4rem, linear-gradient(90deg, #d3dbe0 1px, transparent 1px) 0 0 / 4rem 100%,
@@ -106,7 +106,7 @@
   --flow-data: #ffa826;
   --sign: #0f1720;
   --sign-line: #51647a;
-  --shadow: rgb(0 0 0 / 0.3);
+  --shadow-o: 0.5;
   --dim: grayscale(0.7) brightness(0.5);
   --stage-bg:
     linear-gradient(#18222d 1px, transparent 1px) 0 0 / 100% 4rem, linear-gradient(90deg, #18222d 1px, transparent 1px) 0 0 / 4rem 100%,
@@ -123,7 +123,6 @@
   --font: 'Hanken Grotesk Variable', 'Noto Sans Sinhala Variable', 'Segoe UI', system-ui, sans-serif;
   --font-head: 'Schibsted Grotesk Variable', 'Yaldevi Variable', 'Segoe UI', system-ui, sans-serif;
   --head-stretch: normal;
-  --facet: rgb(255 255 255 / 0.45);
 
   --ground: #dcecfb;
   --paper: #fdfeff;
@@ -172,14 +171,13 @@
   --flow-data: #a03cbb;
   --sign: #ffffff;
   --sign-line: #9db8d2;
-  --shadow: rgb(11 55 105 / 0.14);
+  --shadow-o: 0.22;
   --dim: grayscale(0.6) contrast(0.5) brightness(1.28);
   --stage-bg: linear-gradient(#cfe5fa, #eef6fe);
 }
 [data-theme='dark'] [data-cloud='azure'],
 [data-theme='dark'][data-cloud='azure'],
 [data-theme='dark'][data-cloud='both'] {
-  --facet: rgb(255 255 255 / 0.18);
   --ground: #071a30;
   --paper: #0e2542;
   --ink: #eaf3fd;
@@ -221,7 +219,7 @@
   --flow-data: #e08bf5;
   --sign: #071a30;
   --sign-line: #456a94;
-  --shadow: rgb(0 0 0 / 0.28);
+  --shadow-o: 0.5;
   --dim: grayscale(0.6) brightness(0.5);
   --stage-bg: linear-gradient(#0a213d, #071a30);
 }

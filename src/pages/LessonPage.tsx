@@ -76,7 +76,7 @@ export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
         {!!s.flows?.length && (
           <button type="button" className="pause" onClick={() => setPlaying(!playing)}>
             <Icon name={playing ? 'pause' : 'play'} size={16} />
-            {t(playing ? 'Pause' : 'Play')}
+            <span>{t(playing ? 'Pause' : 'Play')}</span>
           </button>
         )}
       </section>

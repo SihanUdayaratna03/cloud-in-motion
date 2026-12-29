@@ -28,9 +28,9 @@ function across(path: string, to: CloudId) {
 export function Mark() {
   return (
     <svg className="mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
-      <path className="m-l" d="M4 12l12 6v11L4 23z" />
-      <path className="m-r" d="M28 12l-12 6v11l12-6z" />
-      <path className="m-t" d="M16 6l12 6-12 6L4 12z" />
+      <path className="m-l" d="M3.500 11.600 15.300 18v11.700L4.300 23.700a1.500 1.500 0 0 1-.8-1.300z" />
+      <path className="m-r" d="M28.500 11.600 16.700 18v11.700l11-6a1.500 1.500 0 0 0 .8-1.300z" />
+      <path className="m-t" d="M15.300 4.300a1.500 1.500 0 0 1 1.400 0L28 10.400 16 16.900 4 10.400z" />
     </svg>
   );
 }
