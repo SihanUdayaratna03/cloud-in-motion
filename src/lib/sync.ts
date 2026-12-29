@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Progress } from '../../shared/exam';
 import { call, codeOf } from './api';
-import { examsNow, subscribe as onExams, takeCertificates, type Kept } from './exam';
+import { examsNow, subscribe as onExams, takeCertificates } from './exam';
 import { progressNow, subscribe as onProgress, takeProgress } from './store';
 
 /** Keeps the progress of this browser and the server the same, for people who asked for it. */
@@ -48,7 +48,7 @@ export const useSync = () =>
 
 const mine = (): Progress => ({
   ...progressNow(),
-  exams: Object.fromEntries(Object.entries(examsNow().certificate).flatMap(([k, c]) => (c ? [[k, c.sitting]] : []))),
+  certificates: Object.fromEntries(Object.entries(examsNow().certificate).flatMap(([k, c]) => (c ? [[k, c]] : []))),
 });
 
 /** Something changed here while the server was answering. */
@@ -59,10 +59,10 @@ let taking = false;
 async function exchange(code: string) {
   dirty = false;
   const progress = mine();
-  const all = await call<Pick<Progress, 'seen' | 'best'> & { certificates: Record<string, Kept> }>('POST', 'progress', { code, progress });
+  const all = await call<Progress>('POST', 'progress', { code, progress });
   taking = true;
   takeProgress(all);
-  takeCertificates(all.certificates, progress.exams);
+  takeCertificates(all.certificates, progress.certificates);
   taking = false;
 }
 

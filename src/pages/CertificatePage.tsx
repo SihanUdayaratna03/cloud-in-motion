@@ -83,7 +83,7 @@ export function CertificatePage({ number }: { number?: string }) {
           <input
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
-            placeholder="AWS-1-XXXXXX"
+            placeholder="AWS-1-XXXXXXXX"
             required
             maxLength={30}
             autoComplete="off"

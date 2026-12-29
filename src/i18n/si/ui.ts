@@ -371,6 +371,14 @@ export const ui: Record<string, string> = {
   'Opens after {n} more lessons': 'තව පාඩම් {n} කින් open වෙනවා',
   'Take the exam': 'Exam එක ලියන්න',
   // Server, certificates and progress
+  'Names are encrypted, each with a key that the server does not keep. Somebody who steals the database cannot read them.':
+    'නම් තියෙන්නේ encrypt කරලා, හැම එකකටම වෙන වෙනම key එකක්. ඒ key එක server එකේ තියාගන්නේ නැහැ. ඒ නිසා database එක හොරකම් කරත් නම් කියවන්න බැහැ.',
+  'For an exam: the name and the date, until you hand it in. If you do not pass, the name is deleted. Your answers stay, without a name.':
+    'Exam එකකට: නමයි දවසයි, භාරදෙනකම් විතරයි. Pass වුණේ නැත්නම් නම මැකෙනවා. උත්තර තියෙනවා, ඒත් නමක් නැතුව.',
+  'For a certificate: the name, the date and the score. Only its number opens it. You can remove it on the page of the exam.':
+    'Certificate එකකට: නම, දවස සහ ලකුණු. ඒක open වෙන්නේ අංකයෙන් විතරයි. Exam එකේ page එකෙන් අයින් කරන්න පුළුවන්.',
+  'For a code: which steps you have seen, your practice scores and your certificates. Only the code opens it.':
+    'Code එකකට: ඔයා බලපු පියවර, practice ලකුණු සහ certificates. ඒවා open වෙන්නේ code එකෙන් විතරයි.',
   'Your answers are saved as you go. You can change them until you hand in.': 'උත්තර දෙන ගමන්ම save වෙනවා. භාරදෙනකම් ඒවා වෙනස් කරන්න පුළුවන්.',
   'If you pass, anybody with the number of your certificate can see your name, your score and the date.':
     'Pass වුණොත්, certificate එකේ අංකය දන්න ඕනෙම කෙනෙක්ට ඔයාගේ නම, ලකුණු සහ දවස බලන්න පුළුවන්.',
@@ -440,12 +448,6 @@ export const ui: Record<string, string> = {
   'I have a code already': 'මගේ ළඟ code එකක් තියෙනවා',
   'Open my progress': 'මගේ progress එක ගන්න',
   'What the server keeps': 'Server එකේ තියාගන්න දේවල්',
-  'For an exam: the name you typed, the date, your answers and the score. An exam that is never handed in is deleted after 30 days.':
-    'Exam එකකට: ඔයා type කරපු නම, දවස, උත්තර සහ ලකුණු. භාර නොදීපු exam එකක් දවස් 30 කින් පස්සේ මැකෙනවා.',
-  'For a certificate: the name, the date and the score. You can remove it on the page of the exam.':
-    'Certificate එකකට: නම, දවස සහ ලකුණු. Exam එකේ page එකෙන් ඒක අයින් කරන්න පුළුවන්.',
-  'For a code: which steps you have seen, your practice scores and your certificates.':
-    'Code එකකට: ඔයා බලපු පියවර, practice ලකුණු සහ certificates.',
   'For a report: the message and the address of the page.': 'Report එකකට: message එක සහ page එකේ address එක.',
   'No e-mail address, no advertising and no tracking. Your internet address is not kept. To stop misuse, the site only counts how often it asks for something, in a form that cannot be read back.':
     'Email එකක් ගන්නේ නැහැ. Ads නැහැ, tracking නැහැ. ඔයාගේ IP address එක තියාගන්නේ නැහැ. වැරදි විදිහට පාවිච්චි කරන එක නවත්තන්න, requests කීයක් එනවද කියලා විතරක් ගණන් කරනවා. ඒකෙන් address එක ආපහු හොයාගන්න බැහැ.',

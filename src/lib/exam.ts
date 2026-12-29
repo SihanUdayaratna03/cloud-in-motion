@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { Certificate, Item, Paper, Result } from '../../shared/exam';
+import type { Certificate, Item, Kept, Paper, Result } from '../../shared/exam';
 import { call, codeOf } from './api';
 
 export interface Sitting {
@@ -17,8 +17,6 @@ export interface Sitting {
 export interface Marked extends Result {
   items: Item[];
 }
-/** A certificate, and the sitting that it came from. */
-export type Kept = Certificate & { sitting: string };
 interface Saved {
   sitting: Record<string, Sitting | undefined>;
   result: Record<string, Marked | undefined>;
@@ -139,9 +137,10 @@ export async function removeCertificate(id: string) {
 }
 
 /** Takes over what the server knows. A certificate that is newer than the question to the server stays. */
-export function takeCertificates(found: Record<string, Kept>, asked: Record<string, string>) {
+export function takeCertificates(found: Record<string, Kept>, asked: Record<string, Kept>) {
   const next = { ...found };
-  for (const [k, c] of Object.entries(data.certificate)) if (c && c.sitting !== asked[k] && c.score > (found[k]?.score ?? 0)) next[k] = c;
+  for (const [k, c] of Object.entries(data.certificate))
+    if (c && c.sitting !== asked[k]?.sitting && c.score > (found[k]?.score ?? 0)) next[k] = c;
   const same = Object.keys({ ...next, ...data.certificate }).every((k) => JSON.stringify(next[k]) === JSON.stringify(data.certificate[k]));
   if (!same) save({ ...data, certificate: next });
 }
