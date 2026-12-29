@@ -1,6 +1,7 @@
 import { useCloud } from '../clouds/context';
 import { Footer } from '../components/Footer';
 import { Stage } from '../engine/Stage';
+import { t } from '../i18n';
 import { useMapState, usePick } from '../lib/map';
 import { Link } from '../lib/router';
 import { useProgress } from '../lib/store';
@@ -30,28 +31,37 @@ export function CloudHome() {
               className="btn primary big"
               to={`${base}/learn/${resume.slug}/${started ? Math.min(seen(resume.slug).length + 1, resume.steps.length) : 1}`}
             >
-              {started ? `Continue: ${resume.title}` : 'Start the first lesson'}
+              {started ? t('Continue: {lesson}', { lesson: resume.title }) : t('Start the first lesson')}
             </Link>
             <Link className="btn big" to={`${base}/playground`}>
-              Break things in the playground
+              {t('Break things in the playground')}
             </Link>
           </div>
-          <p className="hint">Every building on the map opens a lesson.</p>
+          <p className="hint">{t('Every building on the map opens a lesson.')}</p>
         </div>
-        <Stage def={cloud.home.scene} state={state} label={`Map of ${cloud.name}`} onPick={pick} pickLabel={pickLabel} maxScale={1.6} />
+        <Stage
+          def={cloud.home.scene}
+          state={state}
+          label={t('Map of {cloud}', { cloud: cloud.name })}
+          onPick={pick}
+          pickLabel={pickLabel}
+          maxScale={1.6}
+        />
       </section>
 
       <section className="path" id="lessons" aria-labelledby="path-title">
         <div className="path-head">
-          <h2 id="path-title">{cloud.lessons.length} lessons, from zero to industry level</h2>
-          <nav aria-label="Levels">
+          <h2 id="path-title">{t('{n} lessons, from zero to industry level', { n: cloud.lessons.length })}</h2>
+          <nav aria-label={t('Levels')}>
             {cloud.levels.map((level) => (
               <a key={level.name} href={`#${level.name.toLowerCase()}`}>
-                <strong>{level.name}</strong>
-                <span>
-                  {finished(level.slugs)} of {level.slugs.length} done
-                </span>
-                <progress max={level.slugs.length} value={finished(level.slugs)} aria-label={`${level.name} progress`} />
+                <strong>{t(level.name)}</strong>
+                <span>{t('{n} of {all} done', { n: finished(level.slugs), all: level.slugs.length })}</span>
+                <progress
+                  max={level.slugs.length}
+                  value={finished(level.slugs)}
+                  aria-label={t('{level} progress', { level: t(level.name) })}
+                />
               </a>
             ))}
           </nav>
@@ -59,8 +69,8 @@ export function CloudHome() {
         {cloud.levels.map((level) => (
           <section className="level" key={level.name} id={level.name.toLowerCase()} aria-labelledby={`${level.name}-title`}>
             <header>
-              <h3 id={`${level.name}-title`}>{level.name}</h3>
-              <p>{level.about}</p>
+              <h3 id={`${level.name}-title`}>{t(level.name)}</h3>
+              <p>{t(level.about)}</p>
             </header>
             <ol start={cloud.lessons.findIndex((l) => l.slug === level.slugs[0]) + 1}>
               {level.slugs.map((slug) => {
@@ -73,14 +83,18 @@ export function CloudHome() {
                         <strong>{l.title}</strong>
                         <span>{l.blurb}</span>
                         <span className="tail">
-                          <span className="meter" aria-label={`${seen(slug).length} of ${l.steps.length} steps seen`} role="img">
+                          <span
+                            className="meter"
+                            aria-label={t('{n} of {all} steps seen', { n: seen(slug).length, all: l.steps.length })}
+                            role="img"
+                          >
                             {l.steps.map((s, i) => (
                               <i key={s.title} className={seen(slug).includes(i) ? 'full' : ''} />
                             ))}
                           </span>
                           {best(slug) !== undefined && (
                             <span>
-                              Quiz {best(slug)}/{l.quiz.length}
+                              {t('Quiz')} {best(slug)}/{l.quiz.length}
                             </span>
                           )}
                         </span>

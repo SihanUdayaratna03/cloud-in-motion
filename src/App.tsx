@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect } from 'react';
-import { clouds, isCloud } from './clouds';
+import { isCloud } from './clouds';
 import { CloudContext } from './clouds/context';
 import type { Cloud } from './clouds/types';
 import { Header } from './components/Header';
+import { cloudsNow, t, useLang } from './i18n';
 import { Link, usePath } from './lib/router';
 import { CloudHome } from './pages/CloudHome';
 import { Compare, Landing } from './pages/Landing';
@@ -15,38 +16,42 @@ const NAME = 'Cloud in Motion';
 
 function inside(cloud: Cloud, area?: string, slug?: string, step?: string) {
   const known = slug ? cloud.lessons.find((l) => l.slug === slug) : undefined;
-  if (!area) return { title: `Learn ${cloud.name}`, page: <CloudHome /> };
+  if (!area) return { title: t('Learn {cloud}', { cloud: cloud.name }), page: <CloudHome /> };
   if (area === 'learn' && known) {
     const n = Math.min(Math.max(parseInt(step ?? '1', 10) || 1, 1), known.steps.length);
-    return { title: `${known.title}, step ${n}`, page: <LessonPage key={known.slug} lesson={known} step={n - 1} /> };
+    return {
+      title: t('{lesson}, step {n}', { lesson: known.title, n }),
+      page: <LessonPage key={known.slug} lesson={known} step={n - 1} />,
+    };
   }
-  if (area === 'playground') return { title: `${cloud.name} playground`, page: <Playground /> };
+  if (area === 'playground') return { title: t('{cloud} playground', { cloud: cloud.name }), page: <Playground /> };
   if (area === 'practice' && (!slug || known))
-    return { title: `${cloud.name} practice`, page: <Practice key={slug ?? 'mixed'} slug={slug} /> };
-  if (area === 'reference') return { title: `${cloud.name} reference`, page: <Reference tab={slug} /> };
+    return { title: t('{cloud} practice', { cloud: cloud.name }), page: <Practice key={slug ?? 'mixed'} slug={slug} /> };
+  if (area === 'reference') return { title: t('{cloud} reference', { cloud: cloud.name }), page: <Reference tab={slug} /> };
   return null;
 }
 
 function route(path: string) {
+  const clouds = cloudsNow();
   const [first, ...rest] = path.split('/').filter(Boolean);
-  if (!first) return { title: 'Learn AWS and Azure, visually', page: <Landing /> };
-  if (first === 'compare') return { title: 'AWS and Azure side by side', page: <Compare /> };
+  if (!first) return { title: t('Learn AWS and Azure, visually'), page: <Landing /> };
+  if (first === 'compare') return { title: t('AWS and Azure side by side'), page: <Compare /> };
   if (isCloud(first)) {
     const hit = inside(clouds[first], ...rest);
     if (hit) return { ...hit, cloud: clouds[first] };
   }
   return {
-    title: 'Not found',
+    title: t('Not found'),
     page: (
       <main className="page missing">
-        <h1>There is no page here</h1>
-        <p>The link may be old or mistyped. Start again from one of these:</p>
+        <h1>{t('There is no page here')}</h1>
+        <p>{t('The link may be old or mistyped. Start again from one of these:')}</p>
         <p className="row">
           <Link className="btn" to="/aws">
-            AWS lessons
+            {t('{cloud} lessons', { cloud: 'AWS' })}
           </Link>
           <Link className="btn" to="/azure">
-            Azure lessons
+            {t('{cloud} lessons', { cloud: 'Azure' })}
           </Link>
         </p>
       </main>
@@ -56,6 +61,7 @@ function route(path: string) {
 
 export function App() {
   const path = usePath();
+  useLang();
   const { title, page, cloud } = route(path) as ReturnType<typeof route> & { cloud?: Cloud };
 
   useLayoutEffect(() => {
@@ -68,7 +74,7 @@ export function App() {
   return (
     <CloudContext value={cloud ?? null}>
       <a className="skip" href="#main">
-        Skip to content
+        {t('Skip to content')}
       </a>
       <Header path={path} cloud={cloud} />
       <div id="main" tabIndex={-1} key={cloud?.id ?? 'both'}>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Icon } from '../engine/icons';
+import { t } from '../i18n';
 
 export function Command({ note, code }: { note: string; code: string }) {
   const [state, setState] = useState<'idle' | 'ok' | 'fail'>('idle');
@@ -20,7 +21,7 @@ export function Command({ note, code }: { note: string; code: string }) {
       </pre>
       <button type="button" onClick={copy}>
         <Icon name={state === 'ok' ? 'check' : 'copy'} size={16} />
-        <span aria-live="polite">{state === 'ok' ? 'Copied' : state === 'fail' ? 'Select and copy' : 'Copy'}</span>
+        <span aria-live="polite">{t(state === 'ok' ? 'Copied' : state === 'fail' ? 'Select and copy' : 'Copy')}</span>
       </button>
     </figure>
   );

@@ -84,7 +84,15 @@ export interface Box {
 }
 
 /** Room a sign needs on screen, in CSS pixels. */
-export const signWidth = (text: string) => text.length * 6.8 + 28;
+export const signWidth = (text: string) => {
+  let w = 28;
+  for (const ch of text) {
+    if (!/\p{Script=Sinhala}/u.test(ch)) w += /\u200d/.test(ch) ? 0 : 6.8;
+    else if (/\p{Mc}/u.test(ch)) w += 6.5;
+    else if (!/\p{Mn}/u.test(ch)) w += 10;
+  }
+  return w;
+};
 
 export function boundsOf(def: SceneDef, ids: Iterable<string>, notes: Record<string, string> = {}, signScale = 1): Box | null {
   const set = new Set(ids);
