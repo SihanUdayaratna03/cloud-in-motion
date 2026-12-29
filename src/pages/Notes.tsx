@@ -1,6 +1,7 @@
 import { useCloud } from '../clouds/context';
 import { areas, type Area } from '../clouds/notes';
 import type { Service } from '../clouds/types';
+import { ServiceBadge } from '../components/Badge';
 import { Footer } from '../components/Footer';
 import { Icon } from '../engine/icons';
 import { Shape } from '../engine/Shapes';
@@ -20,6 +21,7 @@ function Note({ service: s }: { service: Service }) {
   const cloud = useCloud();
   return (
     <li>
+      <ServiceBadge icon={s.icon} cat={s.cat} />
       <h3>{s.name}</h3>
       <div>
         <p>{s.what}</p>

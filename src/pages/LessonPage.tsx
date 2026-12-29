@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ServiceBadge } from '../components/Badge';
 import { Command } from '../components/Command';
 import { Text } from '../components/Text';
 import { Icon } from '../engine/icons';
@@ -103,7 +104,8 @@ export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
           {!!tools.length && (
             <dl className="tools-here" aria-label={t('In this lesson')}>
               {tools.map((x) => (
-                <div key={x.name} className={`cat-${x.cat}`}>
+                <div key={x.name}>
+                  <ServiceBadge icon={x.icon} cat={x.cat} size={40} />
                   <dt>{x.name}</dt>
                   <dd>{x.what}</dd>
                 </div>

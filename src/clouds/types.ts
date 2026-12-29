@@ -4,6 +4,8 @@ export interface Service {
   name: string;
   area: string;
   cat: Cat;
+  /** A name from src/engine/icon-paths.ts. */
+  icon: string;
   /** What it does, in one or two plain sentences. */
   what: string;
   when: string;

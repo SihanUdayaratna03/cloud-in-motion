@@ -1,6 +1,7 @@
 import { cloudList } from '../clouds';
 import { twins } from '../clouds/twins';
 import type { CloudId } from '../clouds/types';
+import { LessonBadge } from '../components/Badge';
 import { Footer } from '../components/Footer';
 import { cloudsNow, t, twinsNow } from '../i18n';
 import { Link } from '../lib/router';
@@ -169,10 +170,16 @@ export function Compare() {
                 <tr key={x.idea}>
                   <th scope="row">{x.idea}</th>
                   <td>
-                    <Link to={`/aws/learn/${x.aws.lesson}`}>{x.aws.name}</Link>
+                    <Link to={`/aws/learn/${x.aws.lesson}`}>
+                      <LessonBadge slug={x.aws.lesson} cloud="aws" size={32} />
+                      <span>{x.aws.name}</span>
+                    </Link>
                   </td>
                   <td>
-                    <Link to={`/azure/learn/${x.azure.lesson}`}>{x.azure.name}</Link>
+                    <Link to={`/azure/learn/${x.azure.lesson}`}>
+                      <LessonBadge slug={x.azure.lesson} cloud="azure" size={32} />
+                      <span>{x.azure.name}</span>
+                    </Link>
                   </td>
                   <td>{x.differs}</td>
                 </tr>

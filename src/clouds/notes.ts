@@ -51,7 +51,7 @@ export const areas: Area[] = [
 
 /**
  * Reads a service list. "# area" starts a group. Then one service on each line:
- * "Name | what it does | when to use it | closest match on the other cloud | lesson (optional)".
+ * "Name [icon] | what it does | when to use it | closest match on the other cloud | lesson (optional)".
  * A star before the name marks a service to learn first.
  */
 export function readNotes(text: string): Service[] {
@@ -65,10 +65,13 @@ export function readNotes(text: string): Service[] {
       area = hit;
       continue;
     }
-    const [name, what, when, twin, lesson] = line.split('|').map((x) => x.trim());
+    const [head, what, when, twin, lesson] = line.split('|').map((x) => x.trim());
+    const [, star, name, icon] = head.match(/^(\*?)(.+) \[([a-z-]+)\]$/) ?? [];
+    if (!name) throw new Error(`No icon in "${head}"`);
     out.push({
-      name: name.replace(/^\*/, ''),
-      first: name.startsWith('*'),
+      name,
+      icon,
+      first: star === '*',
       area: area.name,
       cat: area.cat,
       what,

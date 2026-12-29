@@ -1,11 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { go } from '../lib/router';
 import { cloudList } from '../clouds';
+import { lessonIcons } from '../clouds/lesson-icons';
 import { cloudListNow, t, useLang } from '../i18n';
-import type { Cloud } from '../clouds/types';
+import { Icon } from '../engine/icons';
+import type { Cat } from '../engine/types';
+import { Badge } from './Badge';
+import type { Cloud, CloudId } from '../clouds/types';
 
 interface Hit {
-  cloud: string;
+  icon?: { icon: string; cat: Cat };
+  cloud: CloudId;
   lesson: boolean;
   title: string;
   where: string;
@@ -23,6 +28,7 @@ function buildIndex(): Hit[] {
         title: l.title,
         where: t('{cloud} lesson', { cloud: c.name }),
         lesson: true,
+        icon: lessonIcons[l.slug],
         to: `/${c.id}/learn/${l.slug}`,
         hay: `${c.name} ${l.title} ${l.blurb} ${l.learn.join(' ')} ${en.lessons[i].title} ${en.lessons[i].blurb}`,
       })),
@@ -41,6 +47,7 @@ function buildIndex(): Hit[] {
       ...c.services.map((s) => ({
         cloud: c.id,
         title: s.name,
+        icon: { icon: s.icon, cat: s.cat },
         where: t('{cloud} service', { cloud: c.name }),
         lesson: false,
         to: s.lesson ? `/${c.id}/learn/${s.lesson}` : `/${c.id}/notes/all`,
@@ -133,6 +140,7 @@ export function Search({ cloud, onClose }: { cloud?: Cloud; onClose: () => void 
               onMouseMove={() => i !== at && setAt(i)}
               onClick={() => open(h)}
             >
+              {h.icon ? <Badge {...h.icon} cloud={h.cloud} size={32} /> : <Icon name="doc" size={20} />}
               <strong>{h.title}</strong>
               <span>{h.where}</span>
             </li>

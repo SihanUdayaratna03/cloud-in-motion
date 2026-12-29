@@ -59,6 +59,10 @@ db db 9,4 database Database`,
 
 Then add its address to a level in `src/clouds/aws/index.ts` or `src/clouds/azure/index.ts`, and its Sinhala text to a file in `src/i18n/si`.
 
+### Add an icon
+
+Icons come from [Tabler Icons](https://tabler.io/icons) (MIT). Add the name to `scripts/icons.mjs`, run `npm run icons`, and use it in a lesson picture, in `src/clouds/*/notes.ts` or in `src/clouds/lesson-icons.ts`. None of them is a logo of AWS or Microsoft.
+
 ### Correct the Sinhala
 
 The Sinhala lessons are plain text, so a correction needs no code. Find the sentence in `src/i18n/si/*.txt` and change it. The first characters of a line say what it is, and `src/i18n/text.ts` lists them:

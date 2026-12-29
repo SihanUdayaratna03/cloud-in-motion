@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { clouds } from '../clouds';
 import type { CloudId } from '../clouds/types';
+import { Badge } from '../components/Badge';
 import { Icon } from '../engine/icons';
 import { lesson } from '../engine/compact';
 import { visibleAt } from '../engine/scene';
 import { Stage } from '../engine/Stage';
-import type { Flow, NodeItem, SceneDef, StageState } from '../engine/types';
+import type { Cat, Flow, NodeItem, SceneDef, StageState } from '../engine/types';
 import { setLang, t, useLang } from '../i18n';
 import { Link } from '../lib/router';
 
@@ -72,6 +73,14 @@ const LESSONS: Record<CloudId, string[]> = {
   aws: ['route53-cloudfront', 'route53-cloudfront', 'scaling', 'ec2', 'rds', 'web-app'],
   azure: ['front-door', 'front-door', 'scaling', 'virtual-machines', 'azure-sql', 'web-app'],
 };
+const STOP_ICONS: { icon: string; cat: Cat }[] = [
+  { icon: 'signpost', cat: 'network' },
+  { icon: 'globe', cat: 'network' },
+  { icon: 'load-balancer', cat: 'network' },
+  { icon: 'server', cat: 'compute' },
+  { icon: 'database', cat: 'database' },
+  { icon: 'app', cat: 'neutral' },
+];
 const STOPS = ['Name', 'Nearest copy', 'Balance', 'Server', 'Data', 'Answer'];
 const BREAKABLE = ['s1', 's2', 'd1', 'd2'];
 const SECONDS = 3.4;
@@ -280,6 +289,7 @@ export function Journey() {
             <li key={s} className={i < at ? 'past' : i === at ? 'now' : ''}>
               <button type="button" onClick={() => go(i)} aria-current={i === at ? 'step' : undefined}>
                 <i key={`${i === at}${auto}${cloud}`} className={i === at && auto ? 'run' : ''} aria-hidden="true" />
+                <Badge {...STOP_ICONS[i]} cloud={cloud} size={34} />
                 <strong>{t(s)}</strong>
                 <span>
                   {[name.dns, name.edge, name.lb, name.s1, name.d1, t(trip.ok ? 'About 0.2 seconds' : 'Something is missing')][i]}
