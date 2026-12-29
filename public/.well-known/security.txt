@@ -1,0 +1,6 @@
+# Found a security problem in Cloud in Motion? Please report it privately, not in a public issue.
+Contact: https://github.com/SihanUdayaratna03/cloud-in-motion/security/advisories/new
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: en, si
+Policy: https://github.com/SihanUdayaratna03/cloud-in-motion/blob/main/SECURITY.md
+Canonical: https://cloud-in-motion.vercel.app/.well-known/security.txt

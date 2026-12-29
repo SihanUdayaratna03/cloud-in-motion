@@ -44,6 +44,7 @@ export function Privacy() {
           )}
         </li>
         <li>{t('Delete your account on the profile page, and all of it is deleted from the server at once.')}</li>
+        <li>{t('An account that nobody uses for two years is deleted by itself.')}</li>
       </ul>
       <h2>{t('Exams and certificates')}</h2>
       <p>

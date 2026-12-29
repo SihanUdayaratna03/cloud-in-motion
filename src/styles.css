@@ -1483,8 +1483,10 @@ h2:focus {
     flex: none;
   }
   .rail a {
-    padding: 0.35rem 0;
-    margin: -0.35rem 0;
+    justify-content: center;
+    min-width: 1.75rem;
+    padding: 0.35rem 0.25rem;
+    margin: -0.35rem -0.25rem;
   }
   .practice {
     display: flex;
@@ -1650,8 +1652,10 @@ h2:focus {
     flex: none;
   }
   .rail a {
-    padding: 0.35rem 0;
-    margin: -0.35rem 0;
+    justify-content: center;
+    min-width: 1.75rem;
+    padding: 0.35rem 0.25rem;
+    margin: -0.35rem -0.25rem;
   }
   .rail i {
     margin: 0;
@@ -1919,7 +1923,7 @@ html {
   --line-on: #16202e;
 }
 [data-line='azure'] {
-  --line-c: #1577e6;
+  --line-c: #0b63ce;
   --line-ink: #0b5cc0;
   --line-on: #ffffff;
 }
@@ -2711,20 +2715,6 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
 
 .page .foot {
   padding-inline: 0;
-}
-
-.in-sinhala {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1rem;
-  padding: 0.35rem 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
 }
 
 /* The pause button sits in this corner, so long titles wrap before it. */
@@ -3609,7 +3599,6 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
   display: block;
   font-size: 0.8125rem;
   font-weight: 500;
-  opacity: 0.85;
 }
 .all-done {
   display: flex;
@@ -3775,4 +3764,8 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
 .legal .lead {
   margin-top: 1rem;
   font-size: 1.125rem;
+}
+
+.page.loading {
+  min-height: 70vh;
 }

@@ -2,6 +2,9 @@ import type { Cloud } from '../clouds/types';
 
 export type Done = 'done' | 'started' | 'new';
 
+/** The id of the exam of a level, as aws/beginner. */
+export const examId = (cloud: Cloud, level: number) => `${cloud.id}/${cloud.levels[level].name.toLowerCase()}`;
+
 /** How far somebody is with one lesson. */
 export function lessonState(cloud: Cloud, slug: string, seen: Record<string, number[]>) {
   const lesson = cloud.lessons.find((l) => l.slug === slug)!;

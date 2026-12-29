@@ -579,4 +579,10 @@ export const ui: Record<string, string> = {
     'ඔයාගේ නම, email address එක සහ progress එක server එකෙනුත් මේ browser එකෙනුත් මැකෙනවා. Certificates අංකය දන්න ඕනෙම කෙනෙක්ට වලංගුයි. එකක් අයින් කරන්න ඕනේ නම්, account එක delete කරන්න කලින් ඒකේ exam page එකෙන් අයින් කරන්න.',
   'When you sign out, your progress leaves this browser too, and comes back when you sign in again. Somebody else who signs in on the same computer does not get it.':
     'Sign out වුණාම ඔයාගේ progress එකත් මේ browser එකෙන් අයින් වෙනවා, ආයෙ sign in වුණාම ආපහු එනවා. ඒ computer එකෙන්ම වෙන කෙනෙක් sign in වුණත් ඒක එයාට යන්නේ නැහැ.',
+  'Cloud in Motion, home': 'Cloud in Motion, මුල් පිටුව',
+  'An account that nobody uses for two years is deleted by itself.': 'අවුරුදු දෙකක් කවුරුත් පාවිච්චි නොකරන account එකක් තනියම delete වෙනවා.',
+  'This page did not open': 'මේ page එක open වුණේ නැහැ',
+  'Your progress is safe. Load the page again, and if that does not help, report it with the button at the bottom.':
+    'ඔයාගේ progress එක ආරක්ෂිතයි. Page එක ආයෙ load කරන්න. ඒකෙන් හරි ගියේ නැත්නම් යට තියෙන button එකෙන් කියන්න.',
+  'Load the page again': 'Page එක ආයෙ load කරන්න',
 };
