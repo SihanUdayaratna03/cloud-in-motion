@@ -60,7 +60,12 @@ function Stop({ cloud, slug, other }: { cloud: CloudId; slug?: string; other: Cl
   const { lesson, n, all, state } = lessonState(c, slug, seen);
   const short = twins.find((x) => x[cloud].lesson === slug)?.[cloud].name ?? lesson.title;
   return (
-    <Link className={`stop ${cloud} ${state}`} data-line={cloud} to={`/${cloud}/learn/${slug}${state === 'started' ? `/${n + 1}` : ''}`} title={lesson.blurb}>
+    <Link
+      className={`stop ${cloud} ${state}`}
+      data-line={cloud}
+      to={`/${cloud}/learn/${slug}${state === 'started' ? `/${n + 1}` : ''}`}
+      title={lesson.blurb}
+    >
       <Mark state={state} />
       <span>
         <strong>{short}</strong>

@@ -575,4 +575,8 @@ export const ui: Record<string, string> = {
   'No advertising, no tracking, and no password to leak.': 'Ads නැහැ, tracking නැහැ, leak වෙන්න password එකකුත් නැහැ.',
   'Delete your account or a certificate whenever you like.': 'ඕනෙම වෙලාවක account එක හරි certificate එකක් හරි delete කරන්න පුළුවන්.',
   'Kept in this browser. Nothing to sign up for to learn.': 'මේ browser එකේ තියෙනවා. ඉගෙන ගන්න මුකුත් register වෙන්න ඕනේ නැහැ.',
+  'Your name, your e-mail address and your progress are deleted from the server and from this browser. Certificates stay valid for anybody with their number. To remove one, do it on the page of its exam before you delete the account.':
+    'ඔයාගේ නම, email address එක සහ progress එක server එකෙනුත් මේ browser එකෙනුත් මැකෙනවා. Certificates අංකය දන්න ඕනෙම කෙනෙක්ට වලංගුයි. එකක් අයින් කරන්න ඕනේ නම්, account එක delete කරන්න කලින් ඒකේ exam page එකෙන් අයින් කරන්න.',
+  'When you sign out, your progress leaves this browser too, and comes back when you sign in again. Somebody else who signs in on the same computer does not get it.':
+    'Sign out වුණාම ඔයාගේ progress එකත් මේ browser එකෙන් අයින් වෙනවා, ආයෙ sign in වුණාම ආපහු එනවා. ඒ computer එකෙන්ම වෙන කෙනෙක් sign in වුණත් ඒක එයාට යන්නේ නැහැ.',
 };

@@ -46,6 +46,8 @@ export const subscribe = (l: () => void) => {
 };
 export const useProgress = () => useSyncExternalStore(subscribe, () => data);
 export const progressNow = () => data;
+/** Empties the progress of this browser, for example when its owner signs out. */
+export const forgetProgress = () => save({ seen: {}, best: {} });
 
 /** Adds what another device has done. */
 export function takeProgress(other: Saved) {

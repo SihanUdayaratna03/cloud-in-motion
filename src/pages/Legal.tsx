@@ -38,6 +38,11 @@ export function Privacy() {
           )}
         </li>
         <li>{t('Your browser keeps a session token, which lets you stay signed in for 30 days. There are no cookies.')}</li>
+        <li>
+          {t(
+            'When you sign out, your progress leaves this browser too, and comes back when you sign in again. Somebody else who signs in on the same computer does not get it.',
+          )}
+        </li>
         <li>{t('Delete your account on the profile page, and all of it is deleted from the server at once.')}</li>
       </ul>
       <h2>{t('Exams and certificates')}</h2>

@@ -58,6 +58,8 @@ export const subscribe = (l: () => void) => {
 };
 export const useExams = () => useSyncExternalStore(subscribe, () => data);
 export const examsNow = () => data;
+/** Empties the papers and certificates of this browser, for example when their owner signs out. */
+export const forgetExams = () => save({ sitting: {}, result: {}, certificate: {} });
 
 /** Asks the server for a paper. The clock starts when it arrives. */
 export async function start(id: string, name: string, date: string) {
