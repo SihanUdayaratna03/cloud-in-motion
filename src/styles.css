@@ -1618,7 +1618,7 @@ html {
 }
 .path-head nav {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 1.5rem;
   margin-top: 2rem;
 }
@@ -1868,8 +1868,8 @@ html {
 }
 .line-levels {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4rem 4rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4rem 2.5rem;
   margin-top: 3.5rem;
 }
 .line-levels h3 {
@@ -1909,7 +1909,7 @@ html {
   align-items: center;
   justify-content: flex-end;
   min-height: 2.9rem;
-  padding: 0.3rem 4rem 0.3rem 0;
+  padding: 0.3rem 3.6rem 0.3rem 0;
   color: var(--ink);
   line-height: 1.25;
   text-align: right;
@@ -1918,7 +1918,7 @@ html {
 .station.azure {
   --line-c: #1577e6;
   justify-content: flex-start;
-  padding: 0.3rem 0 0.3rem 4rem;
+  padding: 0.3rem 0 0.3rem 3.6rem;
   text-align: left;
 }
 .station::before {
@@ -2007,7 +2007,8 @@ html {
     align-items: flex-start;
   }
   .line-levels {
-    gap: 3.5rem 1.5rem;
+    grid-template-columns: 1fr;
+    gap: 3.5rem;
   }
 }
 @media (max-width: 58rem) {
@@ -2025,10 +2026,9 @@ html {
     margin: 0;
   }
   .path-head nav {
-    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
   }
   .level ol,
-  .line-levels,
   .more {
     grid-template-columns: 1fr;
   }

@@ -1,9 +1,8 @@
 import { link, node, plate, scene } from '../../engine/scene';
 import { build } from './lessons/build';
 import { grow } from './lessons/grow';
-import { builder } from './lessons/more-builder';
-import { expert } from './lessons/more-expert';
-import { pro } from './lessons/more-pro';
+import { builder } from './lessons/builder';
+import { industry } from './lessons/industry';
 import { start } from './lessons/start';
 import { commands, commandsNote, glossary, services } from './reference';
 import { arrange } from '../catalog';
@@ -37,10 +36,8 @@ const levels: Level[] = [
       'route53-cloudfront',
       'dynamodb',
       'caching',
-      'run-code',
       'containers',
       'api-gateway',
-      'cognito',
       'sqs-sns',
       'web-app',
       'infrastructure-as-code',
@@ -48,38 +45,18 @@ const levels: Level[] = [
     ],
   },
   {
-    name: 'Professional',
-    about: 'Networks, permissions and services under real load.',
+    name: 'Industry',
+    about: 'What companies expect: tight networks and permissions, Kubernetes, AI, and a plan for bad days.',
     slugs: [
       'vpc-advanced',
-      'hybrid-network',
       'iam-advanced',
       'organizations',
       'encryption',
-      'aurora',
-      'lambda-advanced',
-      'step-functions',
-      'event-driven',
-      'eks',
-      'tracing',
-      'systems-manager',
-    ],
-  },
-  {
-    name: 'Expert',
-    about: 'Data at scale, AI, disasters, and thinking like an architect.',
-    slugs: [
       'threat-detection',
+      'eks',
       'choose-database',
-      'streaming',
-      'data-lake',
-      'warehouse',
-      'machine-learning',
       'bedrock',
-      'iot',
-      'global-apps',
       'disaster-recovery',
-      'migration',
       'well-architected',
     ],
   },
@@ -169,7 +146,7 @@ export const aws: Cloud = {
     },
   },
   levels,
-  lessons: arrange(levels, [...start, ...build, ...grow, ...builder, ...pro, ...expert]),
+  lessons: arrange(levels, [...start, ...build, ...grow, ...builder, ...industry]),
   services: [...services, ...catalog],
   glossary,
   commands,

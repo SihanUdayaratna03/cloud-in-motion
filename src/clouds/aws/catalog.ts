@@ -3,12 +3,12 @@ import { readCatalog } from '../catalog';
 /** Everything beyond the main services in reference.ts. Checked against the AWS service list, November 2026. */
 export const catalog = readCatalog(`
 # Compute | compute
-Lightsail | Small servers and sites at a fixed monthly price | App Service, small VMs | run-code
-AWS Batch | Runs many jobs from a queue, then stops | Azure Batch | run-code
-AWS Outposts | AWS hardware in your own building | Azure Local | iot
+Lightsail | Small servers and sites at a fixed monthly price | App Service, small VMs
+AWS Batch | Runs many jobs from a queue, then stops | Azure Batch
+AWS Outposts | AWS hardware in your own building | Azure Local
 EC2 Image Builder | Builds and tests server images by itself | Azure VM Image Builder
-Compute Optimizer | Tells you which servers have the wrong size | Azure Advisor | systems-manager
-Amazon EVS | Runs VMware Cloud Foundation on EC2 | Azure VMware Solution | migration
+Compute Optimizer | Tells you which servers have the wrong size | Azure Advisor
+Amazon EVS | Runs VMware Cloud Foundation on EC2 | Azure VMware Solution
 AWS Parallel Computing Service | Clusters for scientific computing | Azure CycleCloud
 Serverless Application Repository | Ready-made Lambda applications | Azure Quickstart Templates
 # Containers | integration
@@ -24,7 +24,7 @@ Data Lifecycle Manager | Takes and deletes EBS snapshots on a schedule | Azure B
 Recycle Bin | Keeps deleted snapshots for a while | Soft delete
 Elastic Disaster Recovery | Copies whole servers, ready to start elsewhere | Azure Site Recovery | disaster-recovery
 # Databases | database
-Aurora DSQL | Serverless SQL that several Regions can write to | Cosmos DB for PostgreSQL ideas, no exact match | aurora
+Aurora DSQL | Serverless SQL that several Regions can write to | Cosmos DB for PostgreSQL ideas, no exact match
 MemoryDB | A durable database in memory | Azure Managed Redis with persistence | choose-database
 DocumentDB | Works with MongoDB applications | Azure DocumentDB | choose-database
 Keyspaces | Works with Cassandra applications | Managed Instance for Apache Cassandra | choose-database
@@ -33,21 +33,21 @@ Timestream | Data by time, now with InfluxDB | Azure Data Explorer | choose-data
 Oracle Database@AWS | Oracle’s own database hardware inside AWS | Oracle Database@Azure
 Amazon SimpleDB | A very early key-value store, kept for old users | Table Storage
 # Networking | network
-Transit Gateway | A hub that joins many networks | Virtual WAN | hybrid-network
+Transit Gateway | A hub that joins many networks | Virtual WAN
 AWS Cloud WAN | A company network across the world, by policy | Virtual WAN
-Direct Connect | A private line into AWS | ExpressRoute | hybrid-network
-AWS VPN | Encrypted tunnels for offices and people | VPN Gateway | hybrid-network
+Direct Connect | A private line into AWS | ExpressRoute
+AWS VPN | Encrypted tunnels for offices and people | VPN Gateway
 PrivateLink | Reaches services by a private address | Private Link | vpc-advanced
 VPC Lattice | Connects services across networks with access rules | No direct match
-Global Accelerator | Fixed addresses that lead to the nearest healthy Region | Cross-region Load Balancer, Front Door | global-apps
+Global Accelerator | Fixed addresses that lead to the nearest healthy Region | Cross-region Load Balancer, Front Door
 AWS Verified Access | Opens company apps without a VPN | Entra Private Access
-Amazon Application Recovery Controller | Switches traffic away from a bad zone or Region | Traffic Manager | global-apps
+Amazon Application Recovery Controller | Switches traffic away from a bad zone or Region | Traffic Manager
 AWS IoT Core for LoRaWAN | Connects long-range, low-power devices | IoT Hub with partners
 # Security | security
 IAM Identity Center | One sign-in for all accounts | Entra ID | organizations
 IAM Access Analyzer | Finds access that is too wide | Entra Permissions features | iam-advanced
 AWS STS | Hands out temporary credentials | Managed identities | iam-advanced
-Cognito | Sign-in for the users of your app | Entra External ID | cognito
+Cognito | Sign-in for the users of your app | Entra External ID
 Verified Permissions | Decides what app users may do, by policy | No direct match
 Certificate Manager | Free HTTPS certificates that renew themselves | App Service and Front Door certificates | route53-cloudfront
 Private CA | Your own certificate authority | Cloud PKI
@@ -72,38 +72,38 @@ AppSync | Managed GraphQL and real-time APIs | API Management, Web PubSub | api-
 Amazon MQ | Managed ActiveMQ and RabbitMQ | Service Bus
 AppFlow | Copies data from tools such as Salesforce | Data Factory, Logic Apps
 Managed Workflows for Apache Airflow | Runs Airflow for data jobs | Airflow in Microsoft Fabric
-EventBridge Scheduler | Starts things at a set time | Logic Apps, Functions timers | event-driven
+EventBridge Scheduler | Starts things at a set time | Logic Apps, Functions timers
 Simple Workflow Service | The ancestor of Step Functions | Durable Functions
 B2B Data Interchange | Exchanges business documents (EDI) | Logic Apps EDI
 Simple Email Service | Sends email from your app | Communication Services Email
 End User Messaging | Text messages and push notifications | Communication Services, Notification Hubs
 # Analytics | database
-Athena | SQL on files in S3 | Synapse serverless SQL, Fabric | data-lake
-Glue | Catalog and cleaning of data | Data Factory, Purview | data-lake
+Athena | SQL on files in S3 | Synapse serverless SQL, Fabric
+Glue | Catalog and cleaning of data | Data Factory, Purview
 Glue DataBrew | Cleans data without code | Dataflows in Fabric
-Lake Formation | Access by table, column and row | OneLake security | data-lake
-Redshift | Data warehouse | Fabric Warehouse, Synapse | warehouse
-EMR | Spark and other open source engines | Azure Databricks, HDInsight | warehouse
-OpenSearch Service | Search and log analysis | Azure AI Search, Data Explorer | warehouse
-Quick Sight | Dashboards | Power BI | data-lake
-Kinesis Data Streams | Keeps a stream of records for many readers | Event Hubs | streaming
-Data Firehose | Delivers streams to storage without code | Event Hubs Capture | streaming
-Managed Service for Apache Flink | Calculates on moving data | Stream Analytics | streaming
-Amazon MSK | Managed Apache Kafka | Event Hubs for Kafka | streaming
+Lake Formation | Access by table, column and row | OneLake security
+Redshift | Data warehouse | Fabric Warehouse, Synapse
+EMR | Spark and other open source engines | Azure Databricks, HDInsight
+OpenSearch Service | Search and log analysis | Azure AI Search, Data Explorer
+Quick Sight | Dashboards | Power BI
+Kinesis Data Streams | Keeps a stream of records for many readers | Event Hubs
+Data Firehose | Delivers streams to storage without code | Event Hubs Capture
+Managed Service for Apache Flink | Calculates on moving data | Stream Analytics
+Amazon MSK | Managed Apache Kafka | Event Hubs for Kafka
 DataZone | A catalog where teams find and share data | Purview
 Clean Rooms | Compare data with partners without showing it | Azure Confidential Clean Rooms
 Entity Resolution | Finds records that mean the same person | No direct match
 # AI | compute
 Bedrock | Foundation models, RAG and guardrails | Microsoft Foundry | bedrock
 Bedrock AgentCore | Runs AI agents with memory and identity | Foundry Agent Service | bedrock
-SageMaker AI | Builds, trains and hosts your own models | Azure Machine Learning | machine-learning
+SageMaker AI | Builds, trains and hosts your own models | Azure Machine Learning
 Amazon Q Developer | AI help for coding and AWS questions | GitHub Copilot, Azure Copilot
-Rekognition | Understands pictures and video | Azure Vision | machine-learning
-Textract | Reads text and tables from scans | Document Intelligence | machine-learning
-Transcribe | Speech to text | Azure Speech | machine-learning
-Polly | Text to speech | Azure Speech | machine-learning
-Translate | Translates text | Azure Translator | machine-learning
-Comprehend | Finds meaning and names in text | Azure Language | machine-learning
+Rekognition | Understands pictures and video | Azure Vision
+Textract | Reads text and tables from scans | Document Intelligence
+Transcribe | Speech to text | Azure Speech
+Polly | Text to speech | Azure Speech
+Translate | Translates text | Azure Translator
+Comprehend | Finds meaning and names in text | Azure Language
 Lex | Chat and voice bots | Azure AI Bot Service
 Personalize | Recommendations | No direct match
 HealthLake | Health records in the FHIR format | Azure Health Data Services
@@ -117,7 +117,7 @@ CodeCommit | Private Git repositories | Azure Repos, GitHub
 CodeArtifact | Stores software packages | Azure Artifacts
 AWS CDK | Infrastructure in a programming language | Bicep, Terraform | infrastructure-as-code
 CloudShell | A terminal in the browser | Azure Cloud Shell | tools
-X-Ray | Follows requests through services | Application Insights | tracing
+X-Ray | Follows requests through services | Application Insights
 Fault Injection Service | Breaks things on purpose, safely | Chaos Studio | disaster-recovery
 AppConfig | Changes settings and feature flags live | App Configuration
 Amplify | Builds and hosts web and mobile apps | Static Web Apps
@@ -126,10 +126,10 @@ Location Service | Maps, places and routes | Azure Maps
 # Operations | ops
 Organizations | Keeps many accounts together | Management groups | organizations
 Control Tower | Sets up a safe multi-account home | Landing zones | organizations
-Systems Manager | Looks after many servers at once | Arc, Automation, Update Manager | systems-manager
-AWS Config | Records changes and checks rules | Azure Policy | systems-manager
-Trusted Advisor | Finds savings and risks | Azure Advisor | systems-manager
-AWS Health | News about problems that touch you | Service Health | systems-manager
+Systems Manager | Looks after many servers at once | Arc, Automation, Update Manager
+AWS Config | Records changes and checks rules | Azure Policy
+Trusted Advisor | Finds savings and risks | Azure Advisor
+AWS Health | News about problems that touch you | Service Health
 Well-Architected Tool | Guides a review of your system | Well-Architected Review | well-architected
 Resilience Hub | Checks whether you can meet your recovery goals | No direct match
 Service Catalog | A menu of approved setups for teams | Managed Applications
@@ -142,15 +142,15 @@ Cost Explorer | Shows where money goes | Cost Management | costs
 Billing Conductor | Prepares your own bills for customers | Partner billing
 AWS Marketplace | Buy software that runs on AWS | Microsoft Marketplace
 # Migration | integration
-AWS Transform | Plans and speeds up moves with AI | Azure Migrate | migration
-Application Migration Service | Copies running servers to AWS | Azure Migrate | migration
-Database Migration Service | Moves databases while they run | Database Migration Service | migration
-DataSync | Moves files and checks them | Storage Mover, AzCopy | migration
+AWS Transform | Plans and speeds up moves with AI | Azure Migrate
+Application Migration Service | Copies running servers to AWS | Azure Migrate
+Database Migration Service | Moves databases while they run | Database Migration Service
+DataSync | Moves files and checks them | Storage Mover, AzCopy
 Transfer Family | Receives files by SFTP and FTPS | SFTP for Blob Storage
 Mainframe Modernization | Moves old mainframe programs | Azure mainframe partners
 # Internet of things and edge | integration
-IoT Core | Talks to devices over MQTT | IoT Hub | iot
-IoT Greengrass | Runs functions and models on site | IoT Edge | iot
+IoT Core | Talks to devices over MQTT | IoT Hub
+IoT Greengrass | Runs functions and models on site | IoT Edge
 IoT Device Management | Organises and updates devices | IoT Hub, Device Update
 IoT Device Defender | Checks devices for weak settings | Defender for IoT
 IoT SiteWise | Collects data from factory machines | IoT Operations

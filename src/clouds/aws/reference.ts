@@ -37,7 +37,6 @@ export const services: Service[] = [
     'Deploys a web app and sets up the servers for you',
     'You have code and want few decisions',
     'App Service',
-    'run-code',
   ),
   s(
     'ECS',
@@ -86,7 +85,6 @@ export const services: Service[] = [
     'AWS’s own MySQL and PostgreSQL compatible engine',
     'You outgrow a normal RDS database',
     'Azure SQL Hyperscale',
-    'aurora',
   ),
   s('DynamoDB', 'Databases', 'database', 'Key-value database with no servers', 'Known lookups at huge scale', 'Cosmos DB', 'dynamodb'),
   s(
@@ -149,15 +147,7 @@ export const services: Service[] = [
     'Service Bus topics, Event Grid',
     'sqs-sns',
   ),
-  s(
-    'EventBridge',
-    'Integration',
-    'integration',
-    'Routes events by rules',
-    'You react to events from AWS or other apps',
-    'Event Grid',
-    'event-driven',
-  ),
+  s('EventBridge', 'Integration', 'integration', 'Routes events by rules', 'You react to events from AWS or other apps', 'Event Grid'),
   s(
     'Step Functions',
     'Integration',
@@ -165,7 +155,6 @@ export const services: Service[] = [
     'Runs several steps in order, with retries',
     'One task has many stages',
     'Durable Functions, Logic Apps',
-    'step-functions',
   ),
   s('CloudWatch', 'Operations', 'ops', 'Metrics, logs and alarms', 'Always', 'Azure Monitor', 'monitoring'),
   s('CloudTrail', 'Operations', 'ops', 'Records who did what', 'Always', 'Activity log', 'monitoring'),
