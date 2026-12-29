@@ -69,7 +69,8 @@ describe('Sinhala lessons', () => {
     });
     for (const l of c.lessons) {
       const x = si.lessons[c.id][l.slug];
-      it.skipIf(!x)(`${c.name}: ${l.title}`, () => {
+      it(`${c.name}: ${l.title}`, () => {
+        expect(x, 'has no Sinhala text yet').toBeTruthy();
         expect(x.learn.length).toBe(l.learn.length);
         expect(x.steps.length).toBe(l.steps.length);
         expect(new Set(x.steps.map((s) => s.title)).size).toBe(l.steps.length);

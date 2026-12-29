@@ -1,0 +1,466 @@
+# network-security
+T Firewall, Bastion සහ routes
+B Traffic එක මුරකාරයෙක් ළඟින් යවන හැටි, public දොරක් නැතුව ඇතුළට යන හැටි.
+L Traffic firewall එකක් හරහා යවන හැටි | Bastion හරහා log in වෙන හැටි | ඔයාව block කරන දේ හොයන හැටි
+## Traffic යන්නේ කෙටි පාරෙන්
+සාමාන්‍යයෙන් හැම VM එකක්ම traffic කෙලින්ම එළියට යවනවා. ඒක **පරීක්ෂා** කරන්න ඕනෙ නම් පාර හරවන්න වෙනවා.
+ඒක කරන්නේ ඔයාගෙම routes (UDR) තියෙන **route table** එකකින්: "internet එකට යන හැමදේම මුලින්ම firewall එකට යනවා".
+@ 0.0.0.0/0 → 10.0.0.4
+## නම් දන්න මුරකාරයෙක්
+**Azure Firewall** address එකෙන්, port එකෙන්, **නමෙන්** ඉඩ දෙනවා: "servers වලට යන්න පුළුවන් ubuntu.com එකට විතරයි". එතකොට hack වුණ server එකකට එළියට call කරන්න බැහැ.
+පැයකට සෑහෙන ගාණක් යනවා. NSG එකක් නොමිලේ, පොඩි setups වලට ඒක ඇති.
+@ ubuntu.com විතරයි
+## Public address එකක් නැතුව log in වෙන්න
+Port 3389 හෝ 22 open කරපු VM එකකට විනාඩි කීපෙකින් පහර දෙන්න පටන් ගන්නවා. **Bastion** ඔයාගේ network එක ඇතුළේ ඉන්නවා, ඒක හරහා VM එකේ screen එක browser එකෙන් open වෙනවා.
+VM එකට public IP එකක්ම ඕනෙ නැහැ.
+## Address එකෙන් නෙවෙයි, වැඩෙන් නීති
+Addresses වෙනස් වෙනවා. VMs "web", "data" වගේ **application security group** එකකට දාලා, NSG නීතිය ඒ නම් වලින් ලියන්න: "web එකට 1433 එකෙන් data එකට යන්න පුළුවන්".
+@ web → data: 1433
+## මාව block කරන්නේ කවුද?
+උත්තරේ දෙන්නේ **Network Watcher**. *IP flow verify* packet එකකට ඉඩ දෙන හෝ තහනම් කරන නීතියේ නම කියනවා. *Next hop* packet එක යන තැන පෙන්නනවා. *Connection troubleshoot* මුළු පාරම test කරනවා.
+$ මේකට ඉඩ හම්බවෙයිද?
+@ නීති 4000 න් තහනම්
+## හරවන්න, පරීක්ෂා කරන්න, හංගන්න
+හොඳ networks කම්මැලියි: ඇතුළට එන පාරවල් ටිකයි, එළියට යන පාරවල් ටිකයි, ඔක්කොම දන්න ඒවා.
+- ඔයාගෙම routes traffic එක firewall එකට යවනවා
+- Firewall එකට නමෙන් ඉඩ දෙන්න පුළුවන්
+- Open ports වෙනුවට Bastion
+- වැරදි නීතියේ නම Network Watcher කියනවා
+? Azure Firewall එකක් දැම්මා, ඒත් traffic එක ඒක නොසලකා යනවා. අඩු මොකක්ද?
+= Traffic එක ඒකට යවන route එකක්
+x හැම VM එකකටම public IP එකක්
+x වේගවත් disk එකක්
+x දෙවෙනි subscription එකක්
+! ඔයාගෙම route එකක් නැත්නම් packets යන්නේ සාමාන්‍ය පාරෙන් එළියට.
+? Public address එකක් නැති VM එකකට යන්නේ කොහොමද?
+= Bastion හරහා
+x යන්න බැහැ
+x Disk එකක් දාලා
+x Azure DNS හරහා
+! Bastion ඉන්නේ network එක ඇතුළේ, session එක open වෙන්නේ ඔයාගේ browser එකේ.
+? Packet එකක් block කරපු නීතියේ නම කියන tool එක මොකක්ද?
+= Network Watcher එකේ IP flow verify
+x Pricing calculator එක
+x Key Vault
+x Azure Files
+! එක packet එකක් හැම නීතියක් එක්කම බලලා දිනපු එක පෙන්නනවා.
+
+# conditional-access
+T Conditional Access සහ PIM
+B ඔව්, හැබැයි ආරක්ෂිත device එකකින් විතරයි, පැය දෙකකට විතරයි.
+L ලකුණු තීරණයක් වෙන හැටි | Admins ලා admins නොවිය යුත්තේ ඇයි | තමන්වම lock කරගන්නේ නැතුව දාන හැටි
+## හරි password එකකින් ඔප්පු වෙන්නේ ටිකයි
+Passwords හැමදාම හොරකම් වෙනවා. ඒ නිසා තව අහන්න: මේ කෙනා ඉන්නේ **කොහෙද**, **කොයි device එකෙන්ද**, sign-in එක **අමුතුද**, account එක කොච්චර **බලවත්ද**?
+## මේක නම්, එහෙනම් අරක
+**Conditional Access** ඒ ලකුණු තීරණයක් බවට හරවනවා: ඇතුළට ගන්න, MFA ඉල්ලන්න, company device එකක් ඉල්ලන්න, නැත්නම් block කරන්න.
+ඒකට Entra ID P1 licence එකක් ඕනෙ. ඒක නැත්නම් නොමිලේ තියෙන **security defaults** on කරන්න.
+## තමන්වම lock කරගන්න එපා
+වැරදි නීතියකින් ඔයත් එක්කම හැමෝවම එළියට දාන්න පුළුවන්. හැම policy එකක්ම **report-only** mode එකෙන් පටන් අරන්, ඒකෙන් වෙන්න තිබුණේ මොනවද කියලා කියවන්න.
+නීති වලින් එළියේ **emergency accounts** දෙකක් තියන්න. දිග passwords safe එකක, පාවිච්චි වුණොත් වදින alarm එකකුත් එක්ක.
+@ සති දෙකක් report-only | Safe එකේ
+## පැය දෙකකට admin
+Email කියවද්දි Owner වෙලා ඉන්න කාටවත් ඕනෙ නැහැ. **Privileged Identity Management** (PIM) එක්ක මිනිස්සු **සුදුසුයි** විතරයි. එයාලා ඉල්ලනවා, හේතුවක් දෙනවා, පැය කීපෙකට role එක හම්බවෙනවා.
+එතකොට හොරකම් කරපු account එකක් ගොඩක් වෙලාවට සාමාන්‍ය එකක්. PIM වලට P2 licence එක ඕනෙ.
+@ 16:00 වෙනකම් Owner
+## නිතර පිරිසිදු කරන්න
+මිනිස්සු teams මාරු වෙනවා, පරණ අයිතිවාසිකම් තියාගන්නවා. **Access reviews** මාස කීපෙකට සැරයක් හැම manager කෙනෙක්ගෙන්ම අහනවා: එයාට මේක තාම ඕනෙද? උත්තරයක් නැති එකත් "නැහැ" වෙන්න පුළුවන්.
+@ තාම ඕනෙද?
+## කවදාවත් විශ්වාස කරන්න එපා, හැමවෙලේම බලන්න
+මිනිස්සු **Zero Trust** කියන්නේ මේකට: හැම sign-in එකක්ම access එක ආයෙ උපයගන්න ඕනෙ.
+- ලකුණු: තැන, device එක, අවදානම, role එක
+- Policies උත්තර දෙනවා: ඉඩ දෙන්න, අහන්න, block කරන්න
+- මුලින්ම report-only, හැමවෙලේම emergency accounts
+- බලවත් roles පැය කීපෙකට විතරයි
+? අලුත් Conditional Access policy එකක් ආරක්ෂිතව test කරන්නේ කොහොමද?
+= Report-only mode එකෙන්
+x සිකුරාදා හැමෝටම on කරලා
+x Boss ට දාලා බලලා
+x මුලින්ම පරණ ඒවා delete කරලා
+! ඒක කරන්න කලින්, කරන්න යන දේ ඔයාට පේනවා.
+? PIM එකෙන් වෙනස් වෙන්නේ මොකක්ද?
+= බලවත් roles තියෙන්නේ කෙටි වෙලාවකට විතරයි
+x Passwords දිග වෙනවා
+x MFA අයින් වෙනවා
+x හැම user කෙනෙක්ම admin වෙනවා
+! Account එක හොරකම් කරන කෙනාට දිගටම තියෙන බලයක් හම්බවෙන්නේ නැහැ.
+? Emergency accounts තියාගන්නේ ඇයි?
+= Policy එකකින් හෝ MFA එකෙන් හැමෝම lock වුණොත් ඇතුළට යන්න
+x අමුත්තන්ට දෙන්න
+x Licences ඉතුරු කරගන්න
+x දවසේ වැඩ වලට
+! පාවිච්චි වෙන්නේ නැති තරම්. පාවිච්චි වුණොත් alarm එකකින් දැනගන්නවා.
+
+# governance
+T Azure Policy සහ landing zones
+B Subscriptions සියයක තනියම ක්‍රියාත්මක වෙන නීති.
+L Policy එකකට කරන්න පුළුවන් දේ | Initiatives සහ exemptions | Landing zone එකකින් අලුත් team එකකට ලැබෙන දේ
+## "කරුණාකරලා" කියන්නේ නීතියක් නෙවෙයි
+Wiki එකේ තියෙනවා: "public storage එපා, regions ආසියාවේ විතරයි, හැමවෙලේම cost tag එකක්". Wiki එක කියවන්නේ කවුරුත් නැහැ.
+**Azure Policy** හැම resource එකක්ම check කරනවා, හදද්දිත් ඊට පස්සෙත්, හැදුවේ කවුරු වුණත්, කොයි tool එකෙන් වුණත්.
+@ Region එක ආසියාවේ වෙන්න ඕනෙ
+## තද කරන මට්ටම් හතරක්
+එකම නීතිය මෘදු වෙන්නත් තද වෙන්නත් පුළුවන්:
++ **Audit**: වාර්තා කරනවා විතරයි
++ **Deny**: හදන්න දෙන්නේ නැහැ
++ **Modify**: අඩු දේ එකතු කරනවා, tag එකක් වගේ
++ **DeployIfNotExists**: නැති කොටස දානවා, logging වගේ
+## මිටි සහ ව්‍යතිරේක
+ISO 27001 වගේ එක ඉලක්කයකට තියෙන නීති දුසිම් ගාණක් එකතු වුණාම **initiative** එකක්. ඒක management group එකකට දැම්මම යට තියෙන හැමදේම පිළිපදිනවා.
+Team එකකට හොඳ හේතුවක් තියෙනවද? ඉවර වෙන දවසක් එක්ක **exemption** එකක් දෙන්න.
+@ එකකින් නීති 120 ක්
+## Deny එන්නේ අන්තිමට
+සඳුදා උදේ "deny" on කරොත් හැම release එකක්ම නවතිනවා. Audit වලින් පටන් අරන්, හම්බවෙන දේවල් හදලා, ඊට පස්සේ deny කරන්න.
+RBAC සහ Policy දෙකක්: RBAC කියන්නේ **වැඩ කරන්න පුළුවන් කාටද** කියලා. Policy කියන්නේ **ප්‍රතිඵලය පේන්න ඕනෙ කොහොමද** කියලා, Owner කෙනෙක්ට වුණත්.
+@ හදන්න දේවල් 14 ක්
+## හැම team එකකටම ලෑස්ති කරපු ඉඩමක්
+**Landing zone** එකක් කියන්නේ network, logging, access, policies දාලා ලෑස්ති කරපු අලුත් subscription එකක්. Platform team එකක් ඒක code වලින් හදනවා, අලුත් team එකකට පැයකින් එකක් හම්බවෙනවා.
+Microsoft උදාහරණ design එකක් publish කරලා තියෙනවා. ඒකෙන් පොඩි කොටසකින් පටන් ගන්න.
+@ පැයකින් ලෑස්තියි
+## වැටක් ඇතුළේ නිදහස
+හොඳ පාලනයක් දැනෙන්නේ වේගයක් විදිහට මිසක් කඩදාසි වැඩක් විදිහට නෙවෙයි.
+- Policy බලන්නේ ප්‍රතිඵලය, RBAC බලන්නේ කෙනාව
+- මුලින්ම audit, පස්සේ deny
+- උඩ මට්ටමින් දාන්න, exemption දෙන්නේ දවසක් එක්ක
+- Landing zones වලින් teams වලට ආරක්ෂිත ආරම්භයක්
+? Owner කෙනෙක් public storage හදන්න හදනවා, ඒත් ඉඩ දෙන්නේ නැහැ. නැවැත්තුවේ මොකෙන්ද?
+= Azure Policy
+x RBAC
+x Billing team එක
+x DNS
+! හදන්නේ කවුරු වුණත් Policy බලන්නේ resource එක දිහා.
+? අලුත් policy එකක් මුලින්ම කරන්න ඕනෙ මොකක්ද?
+= Audit විතරක්
+x හැමදේම deny කරන එක
+x පරණ resources delete කරන එක
+x Invoices යවන එක
+! කඩන්න කලින්, කැඩෙන්න යන දේ ඔයා දැනගන්නවා.
+? Landing zone එකක් කියන්නේ මොකක්ද?
+= Network, logs, නීති දාලා ලෑස්ති කරපු subscription එකක්
+x Data centre එකක වහලක්
+x Backup copy එකක්
+x VM වර්ගයක්
+! නීති ඇතුළේම ඉඳගෙන teams වලට එවෙලෙම හදන්න පටන් ගන්න පුළුවන්.
+
+# key-vault
+T Key Vault සහ encryption
+B Secrets, keys, certificates, අන්තිම යතුර තියෙන්නේ කා ළඟද.
+L Vault එකක තියෙන දේවල් තුන | ඔයාගේ keys ද Microsoft එකේ ද | තමන්ගෙන්ම ආරක්ෂා වෙන හැටි
+## ලාච්චු තුනක්
+**Secrets** කියන්නේ text, passwords සහ connection strings වගේ. **Keys** data lock කරනවා, unlock කරනවා, කවදාවත් vault එකෙන් එළියට යන්නේ නැහැ. **Certificates** වලින් website එක ඔයාගේ කියලා ඔප්පු වෙනවා, vault එකට ඒවා renew කරන්නත් පුළුවන්.
+## Secret එකක් ගන්න හැටි
+App එක **managed identity** එකෙන් sign in වෙනවා, කියවන්න පුළුවන්ද කියලා RBAC කියනවා. App Service වලට setting එකක් කෙලින්ම vault එකෙන් පුරවන්නත් පුළුවන්, code එකේ වෙනසක් නැතුව.
+$ Vault එකට යොමු වෙන setting එකක්
+## Key එක කාගේද?
+Azure කොහොමත් storage, disks, databases **encrypt කරනවා**, Microsoft එකේ keys වලින්. සමහර සමාගම් key එක තමන් ළඟම තියාගන්න ඕනෙ: ඔයාගේ vault එකේ **customer-managed keys**.
+පාලනය හම්බවෙනවා, වරදින්න අලුත් විදිහකුත් හම්බවෙනවා: key එක නැති වුණොත් data ත් ඉවරයි.
+## අත්වැරදි සහ තරහ
+**Soft delete** delete කරපු secret එකක් දවස් 90 ක් දක්වා තියාගන්නවා. **Purge protection** තියෙනවා නම් කාටවත් ඒ කුණු bin එක කලින් හිස් කරන්න බැහැ, administrator කෙනෙක්ටවත්.
+Data encrypt කරන ඕනෙම දෙයකට purge protection on කරන්න. **Audit log** එක Log Analytics එකට යවන්න: කවුද මොන secret එකද කියෙව්වේ?
+@ Delete වුණාද? දවස් 90 ක් ඇතුළේ ආපහු
+## තදම නීති වලට
+**Managed HSM** එකේ keys තියෙන්නේ ඔයාට විතරක් අයිති hardware එකක. **Confidential computing** තව ඉස්සරහට ගිහින්, **පාවිච්චි වෙන වෙලාවෙත්** data ආරක්ෂා කරනවා: memory එක encrypt වෙලාම තියෙනවා, host එකටවත් පේන්නේ නැහැ.
+## Code එකේ secret නැහැ, එක අතක key නැහැ
+Git එකේ password එකක් හම්බුණොත්, මුලින්ම ඒක මාරු කරන්න, history එක පිරිසිදු කරන්නේ දෙවෙනුව.
+- Secrets, keys, certificates එක තැනක
+- Apps කියවන්නේ managed identity එකකින්
+- ඔයාගෙම keys ගන්නේ අනිවාර්ය නම් විතරයි
+- Purge protection on, audit log on
+? Password එකක් GitHub එකට push වුණා. පළවෙනි පියවර මොකක්ද?
+= Password එක මාරු කරන එක
+x Commit එක delete කරලා සැනසෙන එක
+x Repository එක දිග කරන එක
+x සතියක් බලන් ඉන්න එක
+! ඒ මොහොතේ ඉඳන් අනිත් අයත් ඒක දන්නවා කියලා හිතන්න ඕනෙ.
+? Purge protection එකෙන් නවත්තන්නේ මොකක්ද?
+= බලන් ඉන්න කාලය ඉවර වෙන්න කලින් key එකක් සදහටම delete කරන එක
+x Secret එකක් කියවන එක
+x Vault එකක් හදන එක
+x HTTPS පාවිච්චි කරන එක
+! තරහ ගිය administrator කෙනෙක්ටවත් data එකපාර විනාශ කරන්න බැහැ.
+? ඔයා මොකුත් කළේ නැත්නම් storage encrypt වෙලාද?
+= ඔව්, Microsoft බලාගන්න keys වලින්
+x නැහැ
+x සතියේ දවස් වල විතරයි
+x පින්තූර විතරයි
+! ඔයාගෙම keys කියන්නේ තේරීමක්, අනිවාර්ය දෙයක් නෙවෙයි.
+
+# defender-sentinel
+T Defender for Cloud සහ Sentinel
+B අමතක වුණ දොරවල් වහන එක, ඒකකින් ආපු කෙනා අඳුරගන්න එක.
+L Secure Score එකෙන් මනින්නේ මොනවද | Sentinel කරුණු එකතු කරන හැටි | කාටවත් කතා කරන්නේ නැතුව උත්තර දෙන හැටි
+## ගොරෝසු පහර දීම් නවත්තන්න
+තමන්ගේ network එකට එන traffic ගංවතුර Azure හැමෝටම පෙරලා දෙනවා. **DDoS Protection** ඔයාගේ public addresses වලට වෙනම සැකසීම් සහ උදව් එකතු කරනවා. Front Door හෝ Application Gateway එකේ **WAF** එක නරක web requests නවත්තනවා.
+## ඇරලා තියෙන ජනේල හොයන්න
+**Defender for Cloud** ඔයාගේ setup එක හොඳ පුරුදු එක්ක සසඳලා **Secure Score** එකක් දෙනවා. Public storage, encrypt නොකරපු disks, MFA නැති admins: ලොකුම අවදානම් උඩට දාපු list එකක්.
+මූලික කොටස නොමිලේ. සල්ලි ගෙවන plans වලින් servers, databases, containers වලට එන පහර දීමුත් බලාගන්නවා.
+@ Score 62%. මුලින්ම 3 ක් හදන්න
+## කරුණු එකතු කරන්න
+වැරදුණ login එකක් කියන්නේ මොකුත් නෙවෙයි. වැරදුණ login එකක්, ඊට පස්සේ වෙන රටකින් හරි ගිය එකක්, ඊට පස්සේ storage එකෙන් 40 GB එළියට: ඒක කඩාවැදීමක්.
+**Microsoft Sentinel** Azure, Microsoft 365, firewalls, අනිත් clouds වලින් events එකතු කරලා, නීති වලින් ඒවා එක **incident** එකකට යා කරනවා.
+@ ලකුණු 3 ක්, කතාව 1 යි
+## තත්පර වලින් උත්තර දෙන්න
+Logic Apps වලින් හදපු **playbook** එකක් තනියම වැඩ කරනවා: account එක block කරනවා, VM එක වෙන් කරනවා, team එකට කියනවා, ticket එකක් හදනවා. Analyst එනකොට තත්ත්වය සන්සුන්.
+@ Account එක block කළා
+## වියදම සහ සද්දේ
+Sentinel මුදල් ගන්නේ data ප්‍රමාණයට. පහර දීම් හොයන්න උදව් වෙන දේවල් විතරක් යවන්න, හැම debug පේළියක්ම නෙවෙයි. ඉතුරු ඒවා ලාබ tier එකක තියන්න.
+සකස් කරන්නත් ඕනෙ. Analysts ලා දවසකට වැරදි alarms 200 ක් වහනවා නම්, ඇත්ත එකත් වහයි.
+@ Alarms 200 යි, ඇත්ත 1 යි
+## වළක්වන්න, දැනගන්න, උත්තර දෙන්න
+Tools උදව් වෙනවා. Phone list එකක් තියෙන, පුහුණු වුණ team එකක් ඊටත් වඩා උදව් වෙනවා.
+- මායිමේදී WAF සහ DDoS Protection
+- Defender for Cloud දුර්වල settings හොයනවා
+- Sentinel events incidents බවට හරවනවා
+- Playbooks තත්පර ගාණකින් උත්තර දෙනවා
+? හදන්න ඕනෙ දුර්වල settings list එකක් දෙන්නේ කොයි tool එකද?
+= Defender for Cloud
+x Sentinel
+x Front Door
+x Azure DNS
+! ඒක settings check කරලා අවදානම් පිළිවෙළට දානවා.
+? පොඩි ලකුණු කීපයක් එකතු කරන්නේ ඇයි?
+= තනියම පේන්නේ නැති පහර දීමක් එකතු වුණාම පේන්න පුළුවන් නිසා
+x Disk එක පුරවන්න
+x DNS ඒක ඉල්ලන නිසා
+x පහර දෙන අය හිමින් කරන්න
+! Sentinel වගේ system එකක වැඩේ ඒකයි.
+? Playbook එකක් කියන්නේ මොකක්ද?
+= Incident එකකට තනියම දෙන උත්තරයක්
+x Passwords list එකක්
+x VM වර්ගයක්
+x පුහුණු පාඨමාලාවක්
+! Account එකක් block කරනවා වගේ පියවර එවෙලෙම run කරනවා.
+
+# aks
+T AKS: Azure වල Kubernetes
+B Cluster එකක් හැදිලා තියෙන දේවල්, ඒක සන්සුන්ව තියාගන්න හැටි.
+L Node pools සහ scaling | Pods වලට identity සහ network | Automatic ද Standard ද
+## Containers වලට manager කෙනෙක්
+Run වෙන්න ඕනෙ මොනවද කියලා ඔයා **Kubernetes** එකට කියනවා. ඇත්ත ඒකට ගැළපෙනකම් ඒක containers start කරනවා, ගෙනියනවා, restart කරනවා.
+**AKS** වල cluster එකේ මොළේ run කරන්නේ Azure. ඔයා ගේන්නේ කැමැත්තයි, සාමාන්‍යයෙන් machines යි.
+$ සම්බන්ධ වෙලා බලන්න
+## Machines කට්ටල
+**System pool** එකක cluster එකේම services run වෙනවා. **User pools** වල ඔයාගේ apps, වෙනස් sizes වලින්: එකක් GPUs එක්ක, තව එකක් ටිකක් පරක්කු වුණාට කමක් නැති වැඩ වලට ලාබ **Spot** machines එක්ක.
+@ ලාබයි, නැති වෙන්න පුළුවන්
+## පියවර දෙකකින් ලොකු වෙනවා
+වැඩ වැඩියි: තව **pods**. ඉඩ නැහැ: තව **nodes**. **KEDA** වලට queue එකක දිගෙන් pods scale කරන්න පුළුවන්, node autoprovisioning හරියන VM size එකක් තෝරනවා.
+ඇත්ත **requests** සහ **limits** දාන්න. ඒවා නැත්නම් එක කෑදර pod එකක් අනිත් ඒවාට කන්න ඉතුරු කරන්නේ නැහැ.
+@ CPU 0.5 ක් ඉල්ලනවා
+## Identity එකක් තියෙන pods
+**Workload identity** එකකින් pod එකකට තමන්ගෙම Entra identity එකක් හම්බවෙනවා, ඒ නිසා secret එකක් නැතුව Key Vault කියවනවා. කොයි pods වලට කතා කරන්න පුළුවන්ද කියලා **network policies** කියනවා. මුලින්ම ඔක්කොටම පුළුවන්.
+## Automatic ද Standard ද?
+**AKS Automatic** nodes, scaling, security settings, upgrades ඔයා වෙනුවෙන් තෝරනවා. **Standard** ඒ ඔක්කොම ඔයාට දෙනවා.
+Automatic වලින් පටන් ගන්න. **Container Apps** ඇතිද කියලා තව සැරයක් අහන්න. Versions වල support එක අවුරුද්දකින් විතර ඉවර වෙනවා, ඒ නිසා upgrades කවදාවත් ඉවර වෙන්නේ නැහැ.
+[ Automatic | හොඳ මුල් settings | තීරණ අඩුයි
+[ Standard | හැම setting එකක්ම | හේතුව දන්න team එකක් ඕනෙ
+## කන්න ඕනෙ ශක්තිමත් tool එකක්
+Cluster එකක් පණ තියෙන දෙයක් වගේ. ඒකට කන්න දෙන්න වෙලාව වෙන් කරන්න.
+- Control plane එක Azure run කරනවා
+- System සහ user pools වෙන් කරන්න
+- පළවෙනි දවසේ ඉඳන් requests, limits, network policies
+- Dentist ළඟට යනවා වගේ upgrades plan කරන්න
+? Teams දෙකක් එක cluster එකක් බෙදාගන්නවා. මුල් settings වලින් එයාලගේ pods වලට එකිනෙකාට කතා කරන්න පුළුවන්ද?
+= ඔව්, network policy එකකින් සීමා කරනකම්
+x නැහැ, කවදාවත්
+x රෑට විතරයි
+x VPN එකක් එක්ක විතරයි
+! ඔයා වහනකම් Kubernetes networks open.
+? Spot node pools හොඳ මොනවටද?
+= නවත්තලා ආයෙ පටන් ගන්න පුළුවන් වැඩ වලට
+x Database එකක එකම copy එකට
+x Control plane එකට
+x Secrets තියාගන්න
+! Azure ඕනෙම වෙලාවක machines ආපහු ගන්න පුළුවන්.
+? Resource requests දාන්නේ ඇයි?
+= Pod එකක් හරියන තැන Kubernetes දැනගන්න
+x දෙපාරක් ගෙවන්න
+x Pod එක හංගන්න
+x ඒක encrypt කරන්න
+! තැන තෝරන එකයි scaling එකයි දෙකම ඒවා මත රඳා පවතිනවා.
+
+# choose-database
+T Azure වල database එකක් තෝරන හැටි
+B තේරුමක් තියෙන උත්තරයකට යන ප්‍රශ්න හයක්.
+L ප්‍රශ්න වලට තීරණය කරන්න දෙන හැටි | PostgreSQL ද SQL Server ද | එක database එකක් ඇති වෙලාව
+## Product එකෙන් පටන් ගන්න එපා
+App එක නිතරම අහන ප්‍රශ්න පහ ලියන්න. "Order එකක් පෙන්නන්න." "එක customer ගේ orders ඔක්කොම." "මාසෙට විකුණුම්." Database එක තෝරන්නේ ඒ උත්තර වලින්.
+## Joins සහ reports? SQL
+**Azure SQL** හෝ **Azure Database for PostgreSQL**. දෙකම හරිම හොඳයි. Team එකයි tools ටිකයි ඉන්නේ Microsoft ලෝකේ නම් SQL Server ගන්න, open source සහ ඒකේ extensions ගොඩට කැමති නම් PostgreSQL ගන්න.
+විශ්වාස නැත්නම් ඔයාගේ උත්තරේ මේකයි.
+@ Text search සහ vectors ත්
+## හැමතැනම, key එකෙන්? Cosmos DB
+මහද්වීප තුනක users, සරල lookups, milliseconds වලින් උත්තරයක්. **Cosmos DB** තියෙන්නේ ඒකට. Joins ගොඩක් තියෙන reports වලට ඒක හොඳ තේරීමක් නෙවෙයි.
+## විශේෂ හැඩ
+වෙලාව අනුව readings බිලියන ගාණක්: **Data Explorer**. ගෙනියන්න MongoDB application එකක්: **Azure DocumentDB**. හරිම අඩු ගාණකට සරල rows: **Table Storage**. Text සහ documents හොයන්න: **Azure AI Search**, හැමවෙලේම දෙවෙනි copy එකක් විදිහට.
+## තව database එකක් කියන්නේ තව වගකීමක්
+Backups, updates, අයිතිවාසිකම්, alarms, පාන්දර තුනට ඒක තේරෙන කෙනෙක්. එකකින් පටන් ගන්න. මනින්න. දෙවෙනි එකකින් හැදෙන දේ කියන්න පුළුවන් වුණාම ඒක එකතු කරන්න.
+@ අවුරුදු ගාණකට ඇති
+## මුලින්ම ප්‍රශ්න
+හොඳම database එක තමයි, නරක දවසක ඔයාගේ team එකට run කරගන්න පුළුවන් එක.
+- නිතරම අහන ප්‍රශ්න list කරන්න
+- විශ්වාස නැත්නම් SQL
+- ලෝකේ පුරා lookups වලට Cosmos DB
+- විශේෂ හැඩ වලට විතරක් විශේෂ ගබඩා
+? ඔයාට විශ්වාස නැහැ, app එකේ customers, orders, reports තියෙනවා. ගන්නේ මොකක්ද?
+= Azure SQL හෝ PostgreSQL
+x Data Explorer
+x Table Storage
+x Event Hubs
+! එකිනෙකට සම්බන්ධ data, වෙනස් වෙන ප්‍රශ්න. ඒවාට හරියන්නේ SQL.
+? Database එකක් තෝරන එක තීරණය කරන්නේ මොකෙන්ද?
+= App එක අහන ප්‍රශ්න වලින්
+x අලුත්ම නිවේදනයෙන්
+x Logo එකෙන්
+x Installer එකේ size එකෙන්
+! තියාගන්නේ මොනවද කියන එකට වඩා කියවන්නේ කොහොමද කියන එක වැදගත්.
+? මේ පින්තූරේ AI Search කියන්නේ මොකක්ද?
+= හොයන්න හදපු දෙවෙනි copy එකක්
+x ප්‍රධාන database එක
+x Backup එකක්
+x Firewall එකක්
+! ඇත්ත තියෙන්නේ ප්‍රධාන database එකේම.
+
+# ai-foundry
+T Microsoft Foundry: AI apps සහ agents
+B එක prompt එකක ඉඳන්, customers ළඟට යවන්න පුළුවන් assistant කෙනෙක් දක්වා.
+L Models, deployments, tokens | ඔයාගේ documents උඩ පදනම් කරන හැටි | Agents, ඒවා ආරක්ෂිතව තියාගන්න හැටි
+## Model එකක් කුලියට ගන්න
+Azure වල AI කරන තැන **Microsoft Foundry** (ඔයා දන්නේ Azure AI Foundry හෝ Azure AI Studio කියලා වෙන්න පුළුවන්). OpenAI සහ තව ගොඩදෙනෙක්ගේ models තියෙන catalog එකෙන් **model** එකක් තෝරලා **deployment** එකක් හදන්න: ඒකට යන්න ඔයාගෙම නමක් තියෙන පාරක්.
+ගෙවන්නේ **token** එකට. එකක් කියන්නේ ඉංග්‍රීසි වචනෙකින් හතරෙන් තුනක් විතර.
+## එයා කවුද කියලා කියන්න
+**System message** එකෙන් වැඩේ, කතා කරන විදිහ, සීමා තීරණය වෙනවා: "ඔයා අපේ shop එකේ customers ලාට උදව් කරනවා. දන්නේ නැත්නම් ඒක කියන්න."
+හොඳ උපදෙස් ලොකු model එකකට වඩා ලාබයි. මුලින්ම පොඩි model එක බලන්න.
+$ System message එකක්
+## ඔයාගේ documents දෙන්න
+Model එක ඔයාගේ return policy එක දන්නේ නැහැ, සතුටින් **එකක් හදලා කියයි**. **Azure AI Search** ඔයාගේ documents වල ගැළපෙන කොටස් හොයනවා, model එක ඒවායෙන් උත්තර දෙනවා, link එකකුත් එක්ක. මේක **RAG**.
+නරක documents වලින් නරක උත්තර එනවා. මුලින්ම ඒවා පිරිසිදු කරන්න.
+@ පිටුව 14: දවස් 30
+## වැඩ කරන්න දෙන්න
+**Agent** කෙනෙක්ට tools පාවිච්චි කරන්න පුළුවන්: order එකක් බලන්න, සල්ලි ආපහු දෙන එක පටන් ගන්න. **Foundry Agent Service** එයාව run කරලා හැම පියවරක්ම ලියාගන්නවා.
+කියවන එක තනියම වෙන්න දෙන්න පුළුවන්. සල්ලි තියෙන ඕනෙම දෙයකට සීමා, customer ගේම identity එක, ගාණක් පැන්නම මනුස්සයෙක් ඕනෙ.
+@ ඩොලර් 50 ට වැඩි නම්: අහන්න
+## Software එකක් වගේ test කරන්න
+හොඳ උත්තර තියෙන ඇත්ත ප්‍රශ්න 100 ක් එකතු කරන්න. හැම වෙනසකට පස්සෙම ඒවා run කරන්න: හරිද? Documents වලින්ද? ආචාරශීලීද? ඒක **evaluation**.
+**Guardrails** හානිකර දේවල් සහ document එකක හංගපු commands වගේ උපක්‍රම ගොඩක් නවත්තනවා. අවදානම අඩු වෙනවා, සම්පූර්ණයෙන් නැති වෙන්නේ නැහැ.
+@ 100 න් 88. කලින් 91!
+## පොඩි model එකක්, හොඳ documents, තද සීමා
+Demo එකට දවසක් යනවා. ඒක විශ්වාස කරන්න පුළුවන් දෙයක් කරන්න project එකේ ඉතුරු කාලෙම යනවා.
+- Deployment එකක් කියන්නේ model එකකට යන ඔයාගේ පාර
+- RAG ඔයාගේ documents වලින් උත්තර දෙනවා
+- Agents වැඩ කරනවා, ඒ නිසා සීමා දාන්න
+- හැම වෙනසකට පස්සෙම මනින්න
+? Assistant return policy එකක් හදලා කියනවා. හොඳම විසඳුම මොකක්ද?
+= AI Search එක්ක ඔයාගේ documents උඩ පදනම් කරන එක
+x ලොකු font එකක්
+x අඩු users ගාණක්
+x දිග password එකක්
+! එතකොට උත්තර දෙන්නේ දීපු කොටස් වලින්, link එකත් දෙන්න පුළුවන්.
+? උපදෙස් වෙනස් කළා. හොඳ වුණාද කියලා දැනගන්නේ කොහොමද?
+= එකම test ප්‍රශ්න ටික ආයෙ run කරලා
+x Model එකෙන්ම අහලා
+x එක ප්‍රශ්නයක් අහලා
+x පැමිණිලි එනකම් ඉඳලා
+! ඇත්ත වෙනස පේන්නේ එකම ප්‍රශ්න වලින් විතරයි.
+? Foundry වල deployment එකක් කියන්නේ මොකක්ද?
+= Model එකකට යන, නමක් තියෙන ඔයාගේ පාරක්
+x ඔයා patch කරන්න ඕනෙ server එකක්
+x Document එකක්
+x User account එකක්
+! App එක deployment එකට call කරන්නේ ඒකේ නමෙන්.
+
+# disaster-recovery
+T Backup සහ Site Recovery
+B නැති වෙන්න පුළුවන් දේ, ආපහු එන වේගය, ඒක වැඩ කියලා ඔප්පු කරන එක.
+L උදාහරණයක් එක්ක RPO සහ RTO | Ransomware එකට delete කරන්න බැරි backups | මුළු site එකක් ගෙනියන හැටි
+## අඟහරුවාදා, 11:20
+අන්තිම backup එක වුණේ මහ රෑ, දැන් හැමදේම නැහැ. පැය 11 ක වැඩ නැති වුණා: ඒ කතා කරන්නේ **RPO** එක. ආයෙ open වෙන්නේ බදාදා 15:00 ට: ඒක **RTO** එක.
+දරාගන්න පුළුවන් මොනවද කියලා හැම අංශයකින්ම අහන්න. පඩි system එකයි දවල් කෑම menu එකයි එකම දේ කියන්නේ නැහැ.
+@ අන්තිම backup එක: 00:00
+## Azure Backup
+එක **vault** එකක් VMs, VMs ඇතුළේ databases, disks, file shares, blobs වල backups එකතු කරනවා. කොච්චර නිතරද, කොච්චර කල්ද කියලා policy එකකින් කියනවා. Azure SQL වගේ PaaS databases තමන්ගේ backups තමන්ම කරගන්නවා.
+@ හැමදාම, දවස් 90 ක් තියාගන්නවා
+## එයාලා එන්නේ backups හොයාගෙන
+පහර දෙන අය මුලින්ම backups delete කරලා, ඊට පස්සේ data lock කරනවා. Vault එක **immutable** කරන්න, **soft delete** on කරලා තියන්න, භයානක වැඩ වලට දෙවෙනි කෙනෙක්ගේ අනුමැතිය (**multi-user authorization**) ඉල්ලන්න.
+@ Delete ද? දෙන්නෙක් ඕනෙ
+## මුළු site එකක්ම ගෙනියනවා
+**Site Recovery** run වෙන VMs හැමවෙලේම වෙන region එකකට copy කරනවා. මුලින්ම start වෙන්නේ මොකක්ද කියලා **recovery plan** එකක් කියනවා: database, ඊට පස්සේ app, ඊට පස්සේ web.
+Backup එකකින් restore කරන්න පැය ගාණක් යනවා. මේකට යන්නේ විනාඩි.
+@ 1 data, 2 app, 3 web
+## ඔප්පු කරන්න
+**Test failover** එකකින් copies start වෙන්නේ වෙනම network එකක. Live කිසි දෙයකට අත තියන්නේ නැහැ. Log in වෙලා, test order එකක් දාලා, වෙලාව ලියාගන්න. ඊට පස්සේ test එක delete කරන්න.
+@ විනාඩි 14 කින් run වුණා
+## බලාපොරොත්තුව කියන්නේ plan එකක් නෙවෙයි
+හොඳ test එකක ප්‍රතිඵලය ඉලක්කමකුයි, දියුණු කරන්න දේවල් තුනක list එකකුයි.
+- RPO: නැති වෙන data. RTO: නැති වෙන වෙලාව
+- වැරදි වලට backups, විනාශ වලට replicas
+- Immutable vaults පහර දෙන අයගෙන් බේරෙනවා
+- Test කරන්න, වෙලාව මනින්න, දියුණු කරන්න
+? Backups හැම පැය 4 කට සැරයක් run වෙනවා. RPO එක කීයද?
+= පැය 4 ක් විතර
+x විනාඩි 4 ක්
+x දවස් 4 ක්
+x බිංදුවයි
+! නරකම විදිහට අන්තිම එකෙන් පස්සේ හැමදේම නැති වෙනවා.
+? ගිය සතියේ වැරදිලා file එකක් delete වුණා. උදව් වෙන්නේ මොකක්ද?
+= Backup එකක්
+x Site Recovery
+x දෙවෙනි zone එකක්
+x Front Door
+! Replicas delete එකත් එවෙලෙම copy කරනවා. Backup එකකට මතකයි.
+? Test failover එකකින් live system එකට වෙන්නේ මොකක්ද?
+= කිසි දෙයක් නැහැ
+x ඒක නවතිනවා
+x Disks delete වෙනවා
+x DNS වෙනස් වෙනවා
+! ඒක run වෙන්නේ වෙනම network එකක. ඒ නිසා වැඩ කරන දවසක වුණත් කරන්න පුළුවන්.
+
+# well-architected
+T Architect කෙනෙක් වගේ හිතමු
+B Pillars පහක්, අවංක හුවමාරු, මිනිස්සුන්ට තේරෙන චිත්‍ර.
+L Azure වල pillars පහ | Availability එකතු කරලා බලන හැටි | තීරණ ලියලා තියන හැටි
+## හැමවෙලේම ප්‍රශ්න පහක්
+Microsoft එකේ **Well-Architected Framework** එකේ pillars පහක් තියෙනවා. Architect කෙනෙක් system එක වටේ ඇවිදලා හැම පැත්තකින්ම බලනවා.
++ **Reliability**: නරක දවසකින් බේරෙනවද?
++ **Security**: හානියක් කරන්න පුළුවන් කාටද?
++ **Cost**: යන සල්ලි වලින් දෙයක් ලැබෙනවද?
++ **Operations**: මහන්සි වෙලා ඉන්න කෙනෙක්ටත් run කරගන්න පුළුවන්ද?
++ **Performance**: ලොකු වෙද්දිත් වේගෙ තියෙනවද?
+## ගණන හදලා බලන්න
+පෙළකට කොටස් තුනක්, හැම එකක්ම පොරොන්දු වෙන්නේ 99.9%. එකක් කැඩුණොත් ඔක්කොම නවතිනවා. එකතු වුණාම: 0.999 × 0.999 × 0.999 = **99.7%**, මාසෙකට පැය දෙකක් විතර.
+**පෙළට** එකතු කරන හැම කොටසකින්ම තත්ත්වය නරක වෙනවා. **එක ළඟ** තියෙන copies දෙකකින් හොඳ වෙනවා.
+@ 99.9% | 99.9% | 99.9%
+## හැමවෙලේම දෙයක් අතහරිනවා
+දෙවෙනි region එකක්: reliability වැඩියි, වියදම දෙගුණයයි. Cache එකක්: වේගය වැඩියි, සමහර වෙලාවට data පරණයි. තද security: වැඩ හිමින්.
+"මේකේ තියෙන්නේ වාසි විතරයි" කියන කෙනා තාම හිතලා ඉවර නැහැ.
+@ දෙවෙනි region එකක් | +90%
+## ඇයි කියලා ලියන්න
+**Architecture decision record** එකක් කියන්නේ පිටු බාගයක්: තත්ත්වය, තෝරගත්ත දේ, ප්‍රතික්ෂේප කරපු දේ, ඒකට යන වියදම. ඒක code එකත් එක්කම තියන්න.
+අවුරුදු දෙකකින් කවුරු හරි "මේ මිනිස්සු මේක කළේ ඇයි...?" කියලා අහලා උත්තරේ හොයාගන්නවා.
+$ ADR 014
+## ඔයාගේ ඊළඟ පැය
+එක system එකක් ගන්න. පෙට්ටි දහයකින් අඳින්න. ප්‍රශ්න පහ අහලා අවදානම් තුනක් ලියන්න. Web එකේ තියෙන **Azure Well-Architected Review** එක ඔයාට පාර පෙන්නනවා.
+Azure පාඩම් මෙතනින් ඉවරයි. දැන් පොඩි දෙයක් හදලා, කඩලා, යාළුවෙක්ට පැහැදිලි කරලා දෙන්න.
+@ අවදානම් තුනක්, එකක් හැදුවා
+## ඇති තරම් හොඳයි, හොඳ හේතු එක්ක
+Services වල නම් ආයෙත් වෙනස් වෙයි. මේ හිතන විදිහ වෙනස් වෙන්නේ නැහැ.
+- Pillars පහයි, system එකයි
+- පෙළට තියෙන කොටස් අවදානම වැඩි කරනවා
+- අතහරින දේ නම් කරන්න
+- තීරණ ලියලා තියන්න
+? පෙළට services දෙකක්, හැම එකක්ම 99%. එකතුව කීයද?
+= 98% ක් විතර
+x 99%
+x 100%
+x 50% ක් විතර
+! 0.99 × 0.99 කියන්නේ 0.9801. දෙකම එකම වෙලාවේ වැඩ කරන්න ඕනෙ.
+? Decision record එකක තියෙන්න ඕනෙ මොනවද?
+= තෝරගත්ත දේ, ඇයි, ප්‍රතික්ෂේප කරපු දේ
+x අන්තිම චිත්‍රය විතරයි
+x Passwords
+x හැම user කෙනෙක්ගෙම නම්
+! පස්සේ මිනිස්සුන්ට ඕනෙ වෙන්නේ හේතු.
+? Availability වැඩි කරන්නේ කොහොමද?
+= Copies එක ළඟ run කරලා
+x පෙළට තව කොටස් එකතු කරලා
+x Errors හංගලා
+x දිග නම් දාලා
+! එකක් කැඩුණත් අනික වැඩ.
