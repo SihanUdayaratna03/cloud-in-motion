@@ -48,7 +48,12 @@ function draw(names: Cloud['play'], d: Design, hurt: Trouble, r: Result) {
   if (d.lb) nodes.push(node('lb', 'block', 2.7, entry, names.lb, 'network', 'fork'));
   nodes.push(node('db', 'db', 15.4, 1.9, names.db, 'database'));
   if (d.cache) nodes.push(node('cache', 'block', 12.1, 1.9, names.cache, 'database', 'bolt'));
-  if (d.standby) nodes.push(node('standby', 'db', 15.4, d.zones > 1 ? STEP + 1.9 : 3.9, t('Standby'), 'database'));
+  const standbyY = d.zones > 1 ? STEP + 1.9 : 3.9;
+  if (d.standby) nodes.push(node('standby', 'db', 15.4, standbyY, t('Standby'), 'database'));
+  // Where the servers find their data: after a failover that is the standby, and a lost zone takes the cache with it.
+  const home = r.failedOver ? { id: 'standby', y: standbyY } : { id: 'db', y: 1.9 };
+  const cached = d.cache && !hurt.zone;
+  const target = cached ? { id: 'cache', y: 1.9 } : home;
 
   const chain = ['users', ...(d.cdn ? ['cdn'] : []), ...(d.lb ? ['lb'] : [])];
   const trunk: string[] = [];
@@ -82,30 +87,18 @@ function draw(names: Cloud['play'], d: Design, hurt: Trouble, r: Result) {
             ],
       ),
     );
-    const target = d.cache ? 'cache' : 'db';
-    const tx = d.cache ? 12.1 : 15.4;
     links.push(
-      link(
-        `out${z}`,
-        `s${z}0`,
-        target,
-        z === 0
-          ? [
-              [10.6, y],
-              [10.6, 1.9],
-            ]
-          : [
-              [10.6, y],
-              [10.6, 1.9],
-              [tx, 1.9],
-            ],
-      ),
+      link(`out${z}`, `s${z}0`, target.id, [
+        [10.6, y],
+        [10.6, target.y],
+      ]),
     );
     const live = r.alive[z] > 0 && (d.lb || z === 0);
-    if (live) flows.push({ path: [...trunk, `in${z}`, `out${z}`], n: 3, tone: r.ok > 0.999 ? 'ok' : 'data' });
+    if (live && !r.dbUp) flows.push({ path: [...trunk, `in${z}`, `out${z}`], n: 2, tone: 'bad', stop: 0.94 });
+    else if (live) flows.push({ path: [...trunk, `in${z}`, `out${z}`], n: 3, tone: r.ok > 0.999 ? 'ok' : 'data' });
     else if (z === 0 && !r.serverLoad) flows.push({ path: [...trunk, `in${z}`], tone: 'bad', stop: 0.86 });
   }
-  if (d.cache) links.push(link('cachedb', 'cache', 'db'));
+  if (d.cache) links.push(cached ? link('cachedb', 'cache', home.id, [[12.1, home.y]]) : link('cachedb', 'cache', 'db'));
   if (d.standby) links.push(link('sync', 'db', 'standby'));
 
   if (hurt.db || hurt.zone) {
@@ -116,7 +109,8 @@ function draw(names: Cloud['play'], d: Design, hurt: Trouble, r: Result) {
   const notes: Record<string, string> = {};
   if (r.failedOver) notes.standby = t('Now the primary');
   if (r.dbLoad > 1) notes[r.failedOver ? 'standby' : 'db'] = t('Full');
-  if (r.serverLoad > 1 && r.serverLoad < Infinity) notes.s00 = t('Overloaded');
+  const busy = nodes.find((n) => n.kind === 'server' && !down.includes(n.id));
+  if (busy && r.serverLoad > 1 && r.serverLoad < Infinity) notes[busy.id] = t('Overloaded');
 
   const def = scene(plates, nodes, links);
   const state: StageState = { visible: new Set([...plates, ...nodes, ...links].map((x) => x.id)), down, flows, notes };
@@ -185,7 +179,7 @@ export function Playground() {
 
   const put = (p: Partial<Design>) => setD({ ...d, ...p });
   const hit = (p: Partial<Trouble>) => setHurt({ ...hurt, ...p });
-  const pct = r.ok >= 0.9995 ? '100%' : `${(Math.floor(r.ok * 1000) / 10).toFixed(1)}%`;
+  const pct = r.ok >= 0.9995 ? '100%' : `${Math.floor(r.ok * 1000) / 10}%`;
   const next = MISSIONS.find((m) => !won.includes(m.id));
 
   return (
