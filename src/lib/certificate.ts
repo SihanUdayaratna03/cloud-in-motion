@@ -1,6 +1,4 @@
-import type { CloudId } from '../clouds/types';
-import { covers } from '../exams';
-import type { Certificate } from './exam';
+import { covers, LEVELS, type Certificate } from '../../shared/exam';
 
 /** A4 on its side, at 96 dots per inch. The drawing uses these units at every size. */
 export const PAGE = { w: 1123, h: 794 };
@@ -14,14 +12,10 @@ const LOOK = {
   aws: { name: 'AWS', accent: '#f59a14', ink: '#8a5200', line: '#c77700', faint: 0.1 },
   azure: { name: 'Azure', accent: '#0b63ce', ink: '#0a55b0', line: '#0b63ce', faint: 0.075 },
 };
-export const LEVELS = ['Beginner', 'Builder', 'Industry'];
+/** Where anybody can check a certificate. */
+export const addressOf = (c: Certificate) => `cloud-in-motion.vercel.app/certificate/${c.number}`;
 
-export interface Printed extends Certificate {
-  cloud: CloudId;
-  level: number;
-}
-
-export const titleOf = (c: Printed) => `${LOOK[c.cloud].name} Cloud: ${LEVELS[c.level]} Level`;
+export const titleOf = (c: Certificate) => `${LOOK[c.cloud].name} Cloud: ${LEVELS[c.level]} Level`;
 export const longDate = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -68,7 +62,7 @@ function rosette(g: CanvasRenderingContext2D, color: string, faint: number) {
   g.restore();
 }
 
-function seal(g: CanvasRenderingContext2D, c: Printed) {
+function seal(g: CanvasRenderingContext2D, c: Certificate) {
   const { accent, ink, name } = LOOK[c.cloud];
   const white = '#ffffff';
   const dark = c.cloud === 'aws' ? NAVY : white;
@@ -78,7 +72,7 @@ function seal(g: CanvasRenderingContext2D, c: Printed) {
     [NAVY, accent, white, ['#f59a14', '#4f9bee', white]],
   ][c.level] as [string, string, string, string[]];
   g.save();
-  g.translate(MID, 644);
+  g.translate(MID, 627);
   g.beginPath();
   for (let i = 0; i <= 480; i++) {
     const a = (i / 480) * 2 * Math.PI;
@@ -118,7 +112,7 @@ function seal(g: CanvasRenderingContext2D, c: Printed) {
   g.restore();
 }
 
-function frame(g: CanvasRenderingContext2D, c: Printed) {
+function frame(g: CanvasRenderingContext2D, c: Certificate) {
   const { accent } = LOOK[c.cloud];
   const box = (inset: number, width: number, color: string) => {
     g.strokeStyle = color;
@@ -137,7 +131,7 @@ function frame(g: CanvasRenderingContext2D, c: Printed) {
 }
 
 /** Draws the certificate on a canvas of the given width, in pixels. */
-export async function draw(canvas: HTMLCanvasElement, c: Printed, width: number) {
+export async function draw(canvas: HTMLCanvasElement, c: Certificate, width: number) {
   // The letters must be there before they are drawn, also the Sinhala ones if the name needs them.
   const words = `${c.name} Certificate 0123456789`;
   await Promise.all(
@@ -201,10 +195,11 @@ export async function draw(canvas: HTMLCanvasElement, c: Printed, width: number)
     rule(x - 135, x + 135, 656, NAVY);
     say(label, x, 679, 400, 15, SOFT, false);
   }
+  say(`Check this certificate at ${addressOf(c)}`, MID, 716, 600, 13, TEXT, false);
   say(
     'Issued by cloud-in-motion.vercel.app, an independent learning site. Not an AWS or Microsoft certification.',
     MID,
-    734,
+    735,
     400,
     12.5,
     SOFT,
@@ -215,8 +210,8 @@ export async function draw(canvas: HTMLCanvasElement, c: Printed, width: number)
 const blob = (canvas: HTMLCanvasElement, type: string, quality?: number) =>
   new Promise<Blob>((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error('The picture could not be made'))), type, quality));
 
-/** One A4 page with the picture on it, and the main words as invisible text, so that it can be searched. */
-export function pdf(jpeg: Uint8Array, w: number, h: number, words: string[]): Uint8Array {
+/** One A4 page with the picture on it, the main words as invisible text for searching, and a link over the address. */
+export function pdf(jpeg: Uint8Array, w: number, h: number, words: string[], link: string): Uint8Array {
   const [pw, ph] = [841.89, 595.28];
   const plain = words.filter((x) => /^[\x20-\x7e]+$/.test(x)).map((x) => x.replace(/[\\()]/g, '\\$&'));
   const page =
@@ -227,7 +222,7 @@ export function pdf(jpeg: Uint8Array, w: number, h: number, words: string[]): Ui
     [bytes('<< /Type /Pages /Kids [3 0 R] /Count 1 >>')],
     [
       bytes(
-        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Contents 4 0 R /Resources << /XObject << /Im0 5 0 R >> /Font << /F1 6 0 R >> >> >>`,
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Contents 4 0 R /Resources << /XObject << /Im0 5 0 R >> /Font << /F1 6 0 R >> >> /Annots [8 0 R] >>`,
       ),
     ],
     [bytes(`<< /Length ${page.length} >>\nstream\n${page}\nendstream`)],
@@ -240,6 +235,7 @@ export function pdf(jpeg: Uint8Array, w: number, h: number, words: string[]): Ui
     ],
     [bytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')],
     [bytes(`<< /Title (${plain[0] ?? 'Certificate'}) /Creator (cloud-in-motion.vercel.app) >>`)],
+    [bytes(`<< /Type /Annot /Subtype /Link /Rect [180 50 662 72] /Border [0 0 0] /A << /S /URI /URI (${link}) >> >>`)],
   ];
   const parts: Uint8Array[] = [bytes('%PDF-1.4\n')];
   let at = parts[0].length;
@@ -271,15 +267,15 @@ export function pdf(jpeg: Uint8Array, w: number, h: number, words: string[]): Ui
 }
 
 /** Saves the certificate, sharp enough for print. */
-export async function download(c: Printed, as: 'pdf' | 'png') {
+export async function download(c: Certificate, as: 'pdf' | 'png') {
   const canvas = document.createElement('canvas');
   await draw(canvas, c, as === 'pdf' ? 3508 : 2246);
   let file: Blob;
   if (as === 'png') file = await blob(canvas, 'image/png');
   else {
     const jpeg = new Uint8Array(await (await blob(canvas, 'image/jpeg', 0.93)).arrayBuffer());
-    const words = [`Certificate of Achievement, ${titleOf(c)}`, c.name, longDate(c.date), c.number];
-    file = new Blob([pdf(jpeg, canvas.width, canvas.height, words) as BlobPart], { type: 'application/pdf' });
+    const words = [`Certificate of Achievement, ${titleOf(c)}`, c.name, longDate(c.date), c.number, addressOf(c)];
+    file = new Blob([pdf(jpeg, canvas.width, canvas.height, words, `https://${addressOf(c)}`) as BlobPart], { type: 'application/pdf' });
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file);

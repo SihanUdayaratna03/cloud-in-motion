@@ -2,27 +2,16 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useCloud } from '../clouds/context';
 import { Footer } from '../components/Footer';
 import { Text } from '../components/Text';
+import { Trouble } from '../components/Trouble';
 import { Icon } from '../engine/icons';
-import { loadExam, NEEDED, RULES, type ExamQuestion } from '../exams';
+import { NAME_MAX, NEEDED, RULES, type Item } from '../../shared/exam';
 import { t, useLang, type Lang } from '../i18n';
-import { download, draw as drawCertificate, longDate, PAGE, titleOf, type Printed } from '../lib/certificate';
-import {
-  answer,
-  draw,
-  endsAt,
-  finish,
-  flag,
-  rename,
-  rightAnswer,
-  start,
-  useExams,
-  type Pick,
-  type Result,
-  type Sitting,
-} from '../lib/exam';
+import { codeOf } from '../lib/api';
+import { answer, correctName, finish, flag, removeCertificate, start, useExams, type Marked, type Sitting } from '../lib/exam';
 import { Link } from '../lib/router';
 import { useProgress } from '../lib/store';
 import type { Cloud } from '../clouds/types';
+import { Certificate, Share } from '../components/Certificate';
 
 export const examId = (cloud: Cloud, level: number) => `${cloud.id}/${cloud.levels[level].name.toLowerCase()}`;
 /** The lessons of a level that still have steps nobody has looked at. */
@@ -37,20 +26,16 @@ const today = () => {
 interface Shown {
   q: string;
   code?: string;
-  /** Text and number of each answer, in the order of this sitting. */
-  options: { text: string; n: number }[];
-  why: string;
+  options: string[];
+  why?: string;
 }
-function show(cloud: Cloud, own: ExamQuestion[], lang: Lang, p: Pick): Shown {
-  if (p.own) {
-    const x = own[p.n];
-    return { q: x.q[lang], code: x.code, options: p.order.map((n) => ({ text: x.options[n][lang], n })), why: x.why[lang] };
-  }
-  const x = cloud.lessons.find((l) => l.slug === p.slug)!.quiz[p.n];
-  return { q: x.q, options: p.order.map((n) => ({ text: x.options[n], n })), why: x.why };
+function show(cloud: Cloud, lang: Lang, x: Item): Shown {
+  if (x.own) return { q: x.q[lang], code: x.code, options: x.options.map((o) => o[lang]) };
+  const l = cloud.lessons.find((l) => l.slug === x.slug)!.quiz[x.n];
+  return { q: l.q, options: x.order.map((n) => l.options[n]), why: l.why };
 }
 
-function Intro({ level, own }: { level: number; own: ExamQuestion[] }) {
+function Intro({ level, lost }: { level: number; lost: boolean }) {
   const cloud = useCloud();
   const { seen } = useProgress();
   const { name } = cloud.levels[level];
@@ -58,11 +43,18 @@ function Intro({ level, own }: { level: number; own: ExamQuestion[] }) {
   const [who, setWho] = useState('');
   const [date, setDate] = useState(today);
 
-  const begin = (e: FormEvent) => {
+  const [state, setState] = useState<'' | 'busy' | { failed: string }>('');
+
+  const begin = async (e: FormEvent) => {
     e.preventDefault();
-    if (!who.trim() || !date) return;
-    start(examId(cloud, level), { name: who.trim().replace(/\s+/g, ' '), date }, draw(cloud, cloud.levels[level].slugs, own));
-    scrollTo(0, 0);
+    if (state === 'busy') return;
+    setState('busy');
+    try {
+      await start(examId(cloud, level), who, date);
+      scrollTo(0, 0);
+    } catch (e) {
+      setState({ failed: codeOf(e) });
+    }
   };
 
   return (
@@ -73,6 +65,11 @@ function Intro({ level, own }: { level: number; own: ExamQuestion[] }) {
           'Most questions show you something real, such as an error, a policy or a bill, and ask what you would do. Pass, and you get a certificate.',
         )}
       </p>
+      {lost && (
+        <p role="alert" className="trouble">
+          {t('The server no longer has that exam, so it could not be marked. You can start a new one.')}
+        </p>
+      )}
       <dl className="exam-facts">
         <div>
           <dt>{t('Questions')}</dt>
@@ -117,7 +114,7 @@ function Intro({ level, own }: { level: number; own: ExamQuestion[] }) {
               value={who}
               onChange={(e) => setWho(e.target.value)}
               required
-              maxLength={60}
+              maxLength={NAME_MAX}
               autoComplete="name"
               spellCheck={false}
               aria-describedby="name-note"
@@ -126,15 +123,17 @@ function Intro({ level, own }: { level: number; own: ExamQuestion[] }) {
           </label>
           <label>
             <strong>{t('Date of the exam')}</strong>
-            <input type="date" value={date} max={today()} onChange={(e) => setDate(e.target.value)} required />
+            <input type="date" value={date} min={today()} max={today()} onChange={(e) => setDate(e.target.value)} required />
           </label>
           <ul className="exam-rules">
             <li>{t('The clock starts when you press the button, and it keeps running if you close the page.')}</li>
-            <li>{t('Your answers are saved in this browser as you go. You can change them until you hand in.')}</li>
+            <li>{t('Your answers are saved as you go. You can change them until you hand in.')}</li>
             <li>{t('When the time is over, the exam is handed in by itself.')}</li>
+            <li>{t('If you pass, anybody with the number of your certificate can see your name, your score and the date.')}</li>
           </ul>
-          <button className="btn primary big" type="submit">
-            {t('Start the exam')}
+          {typeof state === 'object' && <Trouble code={state.failed} />}
+          <button className="btn primary big" type="submit" disabled={state === 'busy'}>
+            {t(state === 'busy' ? 'Getting your questions' : 'Start the exam')}
           </button>
         </form>
       )}
@@ -168,19 +167,27 @@ function Clock({ ends, onEnd }: { ends: number; onEnd: () => void }) {
   );
 }
 
-function Running({ level, own, sitting }: { level: number; own: ExamQuestion[]; sitting: Sitting }) {
+function Running({ level, sitting, onLost }: { level: number; sitting: Sitting; onLost: () => void }) {
   const cloud = useCloud();
   const lang = useLang();
   const id = examId(cloud, level);
-  const { picks, answers, flags } = sitting;
+  const { items, answers, flags } = sitting;
   const [at, setAt] = useState(() => Math.max(0, answers.indexOf(null)));
   const [asking, setAsking] = useState(false);
   const top = useRef<HTMLDivElement>(null);
-  const q = show(cloud, own, lang, picks[at]);
+  const q = show(cloud, lang, items[at]);
   const empty = answers.filter((a) => a === null).length;
 
-  const hand = () => {
-    finish(id, cloud, level);
+  const [handing, setHanding] = useState<'' | 'busy' | { failed: string }>('');
+  const over = Date.now() >= sitting.ends;
+
+  const hand = async () => {
+    if (handing === 'busy') return;
+    setAsking(true);
+    setHanding('busy');
+    const failed = await finish(id);
+    if (failed === 'unknown') onLost();
+    else if (failed) setHanding({ failed });
     scrollTo(0, 0);
   };
   const move = (n: number) => {
@@ -193,36 +200,46 @@ function Running({ level, own, sitting }: { level: number; own: ExamQuestion[]; 
     <div ref={top}>
       <div className="exam-bar">
         <strong>{t('{cloud} exam: {level}', { cloud: cloud.name, level: t(cloud.levels[level].name) })}</strong>
-        <Clock ends={endsAt(sitting)} onEnd={hand} />
-        <button type="button" className="btn" onClick={() => setAsking(true)}>
+        <Clock ends={sitting.ends} onEnd={hand} />
+        <button type="button" className="btn" disabled={asking} onClick={() => setAsking(true)}>
           {t('Hand in')}
         </button>
-        <progress max={picks.length} value={picks.length - empty} aria-label={t('Questions answered')} />
+        <progress max={items.length} value={items.length - empty} aria-label={t('Questions answered')} />
       </div>
 
       <div className="exam-room">
         {asking ? (
-          <section className="exam-ask" role="alertdialog" aria-labelledby="ask-title">
-            <h1 id="ask-title">{t('Hand in the exam?')}</h1>
-            <p>
-              {empty
-                ? t('{n} questions have no answer yet. They count as wrong.', { n: empty })
-                : t('Every question has an answer. You cannot change them afterwards.')}
-            </p>
-            {flags.some(Boolean) && <p>{t('Marked to look at again: {n}', { n: flags.filter(Boolean).length })}</p>}
+          <section className="exam-ask" role="alertdialog" aria-labelledby="ask-title" aria-busy={handing === 'busy'}>
+            <h1 id="ask-title">{t(over ? 'The time is over' : 'Hand in the exam?')}</h1>
+            {!over && (
+              <p>
+                {empty
+                  ? t('{n} questions have no answer yet. They count as wrong.', { n: empty })
+                  : t('Every question has an answer. You cannot change them afterwards.')}
+              </p>
+            )}
+            {!over && flags.some(Boolean) && <p>{t('Marked to look at again: {n}', { n: flags.filter(Boolean).length })}</p>}
+            {typeof handing === 'object' && (
+              <>
+                <Trouble code={handing.failed} />
+                <p>{t('Your answers are safe in this browser.')}</p>
+              </>
+            )}
             <div className="row">
-              <button type="button" className="btn primary" onClick={hand}>
-                {t('Hand in now')}
+              <button type="button" className="btn primary" disabled={handing === 'busy'} onClick={hand}>
+                {t(handing === 'busy' ? 'Marking your answers' : 'Hand in now')}
               </button>
-              <button type="button" className="btn" autoFocus onClick={() => setAsking(false)}>
-                {t('Go back to the questions')}
-              </button>
+              {!over && handing !== 'busy' && (
+                <button type="button" className="btn" autoFocus onClick={() => setAsking(false)}>
+                  {t('Go back to the questions')}
+                </button>
+              )}
             </div>
           </section>
         ) : (
           <section className="exam-question" key={at}>
             <p className="count">
-              {t('Question {n} of {all}', { n: at + 1, all: picks.length })}
+              {t('Question {n} of {all}', { n: at + 1, all: items.length })}
               <button type="button" className="later" aria-pressed={flags[at]} onClick={() => flag(id, at)}>
                 <Icon name="flag" size={18} /> {t(flags[at] ? 'Marked for later' : 'Mark for later')}
               </button>
@@ -237,11 +254,11 @@ function Running({ level, own, sitting }: { level: number; own: ExamQuestion[]; 
                 </pre>
               )}
               <div className="choices">
-                {q.options.map((o) => (
-                  <label key={o.n}>
-                    <input type="radio" name={`q${at}`} checked={answers[at] === o.n} onChange={() => answer(id, at, o.n)} />
+                {q.options.map((o, n) => (
+                  <label key={n}>
+                    <input type="radio" name={`q${at}`} checked={answers[at] === n} onChange={() => answer(id, at, n)} />
                     <span>
-                      <Text>{o.text}</Text>
+                      <Text>{o}</Text>
                     </span>
                   </label>
                 ))}
@@ -251,7 +268,7 @@ function Running({ level, own, sitting }: { level: number; own: ExamQuestion[]; 
               <button type="button" className="btn" disabled={!at} onClick={() => move(at - 1)}>
                 {t('Back')}
               </button>
-              {at < picks.length - 1 ? (
+              {at < items.length - 1 ? (
                 <button type="button" className="btn primary" onClick={() => move(at + 1)}>
                   {t('Next question')}
                 </button>
@@ -265,9 +282,9 @@ function Running({ level, own, sitting }: { level: number; own: ExamQuestion[]; 
         )}
 
         <nav className="exam-map" aria-label={t('All questions')}>
-          <h2>{t('{n} of {all} answered', { n: picks.length - empty, all: picks.length })}</h2>
+          <h2>{t('{n} of {all} answered', { n: items.length - empty, all: items.length })}</h2>
           <ol>
-            {picks.map((_, i) => (
+            {items.map((_, i) => (
               <li key={i}>
                 <button
                   type="button"
@@ -291,89 +308,81 @@ function Running({ level, own, sitting }: { level: number; own: ExamQuestion[]; 
   );
 }
 
-function CertificateView({ level }: { level: number }) {
+/** The certificate that this browser earned, with everything its owner can do with it. */
+function MyCertificate({ level }: { level: number }) {
   const cloud = useCloud();
   const id = examId(cloud, level);
-  const saved = useExams().certificate[id]!;
-  const c: Printed = { ...saved, cloud: cloud.id, level };
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [state, setState] = useState<'' | 'busy' | 'failed'>('');
-  const [name, setName] = useState<string>();
+  const c = useExams().certificate[id]!;
+  const [form, setForm] = useState<'' | 'name' | 'remove'>('');
+  const [name, setName] = useState(c.name);
+  const [state, setState] = useState<'' | 'busy' | { failed: string }>('');
 
-  useEffect(() => {
-    drawCertificate(canvas.current!, c, 2246);
-  }, [cloud.id, level, saved]);
-
-  const get = async (as: 'pdf' | 'png') => {
+  const change = async (work: () => Promise<void>) => {
     setState('busy');
     try {
-      await download(c, as);
+      await work();
       setState('');
-    } catch {
-      setState('failed');
+      setForm('');
+    } catch (e) {
+      setState({ failed: codeOf(e) });
     }
   };
 
   return (
     <section className="certificate" aria-labelledby="certificate-title">
       <h2 id="certificate-title">{t('Your certificate')}</h2>
-      <canvas
-        ref={canvas}
-        width={PAGE.w}
-        height={PAGE.h}
-        role="img"
-        aria-label={`Certificate of Achievement. ${c.name}. ${titleOf(c)}. ${c.score}%. ${longDate(c.date)}. ${c.number}`}
-      />
-      <div className="row">
-        <button type="button" className="btn primary big" disabled={state === 'busy'} onClick={() => get('pdf')}>
-          <Icon name="down" size={20} /> {t('Download PDF')}
-        </button>
-        <button type="button" className="btn big" disabled={state === 'busy'} onClick={() => get('png')}>
-          {t('Download as a picture')}
-        </button>
-        {name === undefined && (
-          <button type="button" className="btn big" onClick={() => setName(c.name)}>
+      <Certificate c={c} />
+      <h3>{t('Show it to others')}</h3>
+      <p>{t('Anybody can open this address and see that the certificate is real.')}</p>
+      <Share c={c} />
+      <p className="hint certificate-care">
+        {!c.corrected && (
+          <button type="button" className="as-link" onClick={() => setForm(form === 'name' ? '' : 'name')}>
             {t('Correct the name')}
           </button>
         )}
-      </div>
-      {state === 'failed' && <p role="alert">{t('The file could not be made. Try the other format, or another browser.')}</p>}
-      {name !== undefined && (
+        <button type="button" className="as-link" onClick={() => setForm(form === 'remove' ? '' : 'remove')}>
+          {t('Remove the certificate')}
+        </button>
+      </p>
+      {form === 'name' && (
         <form
           className="rename"
           onSubmit={(e) => {
             e.preventDefault();
-            rename(id, name);
-            setName(undefined);
+            void change(() => correctName(id, name));
           }}
         >
           <label>
             <strong>{t('Your full name')}</strong>
-            <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} autoFocus spellCheck={false} />
+            <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={NAME_MAX} autoFocus spellCheck={false} />
+            <small>{t('You can correct it once, so check the spelling.')}</small>
           </label>
-          <button type="submit" className="btn primary">
+          <button type="submit" className="btn primary" disabled={state === 'busy'}>
             {t('Save the name')}
           </button>
         </form>
       )}
-      <p className="hint">{t('The certificate is kept in this browser only, so download it now.')}</p>
+      {form === 'remove' && (
+        <div className="rename">
+          <p>{t('The certificate and your name are deleted from the site, and its address stops working. This cannot be undone.')}</p>
+          <button type="button" className="btn" disabled={state === 'busy'} onClick={() => change(() => removeCertificate(id))}>
+            {t('Remove it for good')}
+          </button>
+        </div>
+      )}
+      {typeof state === 'object' && <Trouble code={state.failed} />}
     </section>
   );
 }
 
-function Outcome({ level, own, result, again }: { level: number; own: ExamQuestion[]; result?: Result; again: () => void }) {
+function Outcome({ level, result, again }: { level: number; result?: Marked; again: () => void }) {
   const cloud = useCloud();
   const lang = useLang();
   const has = !!useExams().certificate[examId(cloud, level)];
   const next = cloud.levels[level + 1];
-  const wrong = result
-    ? result.picks.flatMap((p, i) => (result.answers[i] === rightAnswer(cloud, p) ? [] : [{ p, given: result.answers[i] }]))
-    : [];
-  const percent = result && Math.round((result.right / result.picks.length) * 100);
+  const percent = result && Math.round((result.right / result.total) * 100);
   const lesson = (slug: string) => cloud.lessons.find((l) => l.slug === slug)!;
-  const weak = [...new Set(wrong.map((x) => x.p.slug))]
-    .map((slug) => ({ slug, n: wrong.filter((x) => x.p.slug === slug).length }))
-    .sort((a, b) => b.n - a.n);
 
   return (
     <>
@@ -384,18 +393,18 @@ function Outcome({ level, own, result, again }: { level: number; own: ExamQuesti
       </h1>
       {result && (
         <p className="lead">
-          <strong className="percent">{percent}%</strong> {t('{n} of {all} right', { n: result.right, all: result.picks.length })}.{' '}
+          <strong className="percent">{percent}%</strong> {t('{n} of {all} right', { n: result.right, all: result.total })}.{' '}
           {!result.passed && t('You need {n}. The lessons below will get you there.', { n: NEEDED })}
         </p>
       )}
 
-      {has && <CertificateView level={level} />}
+      {has && <MyCertificate key={examId(cloud, level)} level={level} />}
 
       {result && !result.passed && (
         <section className="relearn">
           <h2>{t('Lessons to look at again')}</h2>
           <ul>
-            {weak.map(({ slug, n }) => (
+            {result.weak.map(({ slug, n }) => (
               <li key={slug}>
                 <Link to={`/${cloud.id}/learn/${slug}`}>{lesson(slug).title}</Link>
                 <span>{t('{n} wrong', { n })}</span>
@@ -406,15 +415,15 @@ function Outcome({ level, own, result, again }: { level: number; own: ExamQuesti
         </section>
       )}
 
-      {result?.passed && !!wrong.length && (
+      {!!result?.wrong.length && (
         <section className="review">
           <h2>{t('What you got wrong')}</h2>
           <ol>
-            {wrong.map(({ p, given }) => {
-              const x = show(cloud, own, lang, p);
-              const right = rightAnswer(cloud, p);
+            {result.wrong.map(({ at, given, right, why }) => {
+              const { slug } = result.items[at];
+              const x = show(cloud, lang, result.items[at]);
               return (
-                <li key={`${p.own}${p.slug}${p.n}`}>
+                <li key={at}>
                   <h3>
                     <Text>{x.q}</Text>
                   </h3>
@@ -425,16 +434,16 @@ function Outcome({ level, own, result, again }: { level: number; own: ExamQuesti
                   )}
                   <p className="yours">
                     <Icon name="cross" size={18} />
-                    <span>{given === null ? t('No answer') : <Text>{x.options.find((o) => o.n === given)!.text}</Text>}</span>
+                    <span>{given === null ? t('No answer') : <Text>{x.options[given]}</Text>}</span>
                   </p>
                   <p className="good">
                     <Icon name="check" size={18} />
                     <span>
-                      <Text>{x.options.find((o) => o.n === right)!.text}</Text>
+                      <Text>{x.options[right]}</Text>
                     </span>
                   </p>
                   <p>
-                    <Text>{x.why}</Text> <Link to={`/${cloud.id}/learn/${p.slug}`}>{lesson(p.slug).title}</Link>
+                    <Text>{why?.[lang] ?? x.why ?? ''}</Text> <Link to={`/${cloud.id}/learn/${slug}`}>{lesson(slug).title}</Link>
                   </p>
                 </li>
               );
@@ -464,32 +473,25 @@ export function Exam({ level }: { level: number }) {
   const cloud = useCloud();
   const id = examId(cloud, level);
   const exams = useExams();
-  const [own, setOwn] = useState<ExamQuestion[]>();
-  const [failed, setFailed] = useState(false);
   const [again, setAgain] = useState(false);
+  const [lost, setLost] = useState(false);
   const sitting = exams.sitting[id];
   const result = exams.result[id];
 
-  useEffect(() => {
-    loadExam(cloud.id, cloud.levels[level].name.toLowerCase()).then(setOwn, () => setFailed(true));
-  }, [cloud.id, level]);
   // A new sitting ends the wish for one.
   useEffect(() => {
-    if (sitting) setAgain(false);
-  }, [sitting]);
+    if (!sitting) return;
+    setAgain(false);
+    setLost(false);
+  }, [sitting?.id]);
 
   return (
     <main className="page exam">
-      {failed ? (
-        <p role="alert">{t('The questions could not be loaded. Check your connection and open the page again.')}</p>
-      ) : !own ? (
-        <p className="hint">{t('Loading the questions')}</p>
-      ) : sitting ? (
-        <Running key={sitting.started} level={level} own={own} sitting={sitting} />
+      {sitting ? (
+        <Running key={sitting.id} level={level} sitting={sitting} onLost={() => setLost(true)} />
       ) : (result || exams.certificate[id]) && !again ? (
         <Outcome
           level={level}
-          own={own}
           result={result}
           again={() => {
             setAgain(true);
@@ -497,7 +499,7 @@ export function Exam({ level }: { level: number }) {
           }}
         />
       ) : (
-        <Intro level={level} own={own} />
+        <Intro level={level} lost={lost} />
       )}
       {!sitting && <Footer />}
     </main>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ServiceBadge } from '../components/Badge';
 import { Command } from '../components/Command';
+import { Report } from '../components/Report';
 import { Text } from '../components/Text';
 import { Icon } from '../engine/icons';
 import { visibleAt } from '../engine/scene';
@@ -176,6 +177,7 @@ export function LessonPage({ lesson, step }: { lesson: Lesson; step: number }) {
               {t('Check yourself with {n} questions', { n: lesson.quiz.length })}
             </Link>
           )}
+          {last && <Report />}
         </div>
         <div className="moves">
           <Link className="btn" to={step > 0 ? to(step - 1) : base} keepScroll={step > 0}>

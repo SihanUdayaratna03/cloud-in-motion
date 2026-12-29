@@ -131,6 +131,15 @@ export function Header({ path, cloud }: { path: string; cloud?: Cloud }) {
           <span>{t('Search')}</span>
           <kbd>Ctrl K</kbd>
         </button>
+        <Link
+          to="/progress"
+          className="square"
+          aria-label={t('Your progress')}
+          title={t('Your progress')}
+          aria-current={path === '/progress' ? 'page' : undefined}
+        >
+          <Icon name="user" size={18} />
+        </Link>
         <button
           type="button"
           className="square"
