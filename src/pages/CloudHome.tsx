@@ -1,4 +1,5 @@
 import { useCloud } from '../clouds/context';
+import { LessonBadge, ServiceBadge } from '../components/Badge';
 import { Footer } from '../components/Footer';
 import { Icon } from '../engine/icons';
 import { Stage } from '../engine/Stage';
@@ -72,6 +73,7 @@ export function CloudHome() {
                   <dl>
                     {list.map((s) => (
                       <div key={s.name}>
+                        <ServiceBadge icon={s.icon} cat={s.cat} size={36} />
                         <dt>{s.lesson ? <Link to={`${base}/learn/${s.lesson}`}>{s.name}</Link> : s.name}</dt>
                         <dd>{s.what}</dd>
                       </div>
@@ -118,6 +120,7 @@ export function CloudHome() {
                   <li key={slug}>
                     <Link to={`${base}/learn/${slug}`}>
                       <span className="num">{cloud.lessons.indexOf(l) + 1}</span>
+                      <LessonBadge slug={slug} cloud={cloud.id} />
                       <span className="what">
                         <strong>{l.title}</strong>
                         <span>{l.blurb}</span>

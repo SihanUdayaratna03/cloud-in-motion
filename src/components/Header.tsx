@@ -119,7 +119,7 @@ export function Header({ path, cloud }: { path: string; cloud?: Cloud }) {
       ) : (
         <nav aria-label={t('Main')} className="few">
           <Link to="/compare" aria-current={path === '/compare' ? 'page' : undefined}>
-            <Icon name="scale" size={18} />
+            <Icon name="arrows-lr" size={18} />
             <span>{t('Compare')}</span>
           </Link>
         </nav>

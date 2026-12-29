@@ -78,7 +78,7 @@ h2:focus {
 .icon path {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -251,9 +251,10 @@ h2:focus {
   padding: 0.4rem;
 }
 .search li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.85rem;
   padding: 0.6rem 0.85rem;
   border-radius: calc(var(--r) * 0.7);
   cursor: pointer;
@@ -1136,7 +1137,8 @@ h2:focus {
   cursor: default;
 }
 .toggle {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0.8rem;
   padding: 0.5rem 0;
   cursor: pointer;
@@ -1170,15 +1172,15 @@ h2:focus {
   background: var(--soft);
   transition: transform 0.15s;
 }
-.toggle input:checked + i {
+.toggle input:checked ~ i {
   border-color: var(--accent-deep);
   background: var(--accent);
 }
-.toggle input:checked + i::after {
+.toggle input:checked ~ i::after {
   background: var(--on-accent);
   transform: translateX(1.1rem);
 }
-.toggle input:focus-visible + i {
+.toggle input:focus-visible ~ i {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -1641,7 +1643,7 @@ html {
 }
 .level li a {
   display: grid;
-  grid-template-columns: 2.25rem 1fr;
+  grid-template-columns: 1.6rem auto minmax(0, 1fr);
   gap: 0.75rem;
   height: 100%;
   padding: 1rem 0.75rem;
@@ -1652,7 +1654,8 @@ html {
   background: var(--paper);
 }
 .level .num {
-  padding-top: 0.15rem;
+  padding-top: 0.75rem;
+  text-align: right;
 }
 .tail {
   display: flex;
@@ -2194,8 +2197,8 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
 }
 .notes li {
   display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr) auto;
-  gap: 0.5rem 1.75rem;
+  grid-template-columns: auto 10.5rem minmax(0, 1fr) auto;
+  gap: 0.5rem 1.25rem;
   padding: 1.15rem 0 1.25rem;
   border-bottom: 1px solid var(--line);
 }
@@ -2203,6 +2206,7 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
   padding-top: 0;
 }
 .notes li h3 {
+  padding-top: 0.55rem;
   font-size: 1.1875rem;
   line-height: 1.35;
 }
@@ -2267,7 +2271,10 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
   border-top: 2px solid var(--ink);
 }
 .tool-areas dl div {
-  padding: 0.7rem 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.85rem;
+  padding: 0.85rem 0;
   border-bottom: 1px solid var(--line);
 }
 .tool-areas dt {
@@ -2277,21 +2284,13 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
   border-block: 1px solid var(--line);
 }
 .tools-here div {
-  position: relative;
-  padding: 0.65rem 0 0.7rem 1.35rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.9rem;
+  padding: 0.75rem 0 0.8rem;
 }
 .tools-here div + div {
   border-top: 1px solid var(--line);
-}
-.tools-here div::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 1.1rem;
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: var(--dot-r);
-  background: var(--c);
 }
 .tools-here dt {
   font-weight: 700;
@@ -2376,7 +2375,15 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
     columns: 1;
   }
   .notes li {
-    grid-template-columns: 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .notes li h3 {
+    padding: 0;
+  }
+  .notes li > div,
+  .notes li > a {
+    grid-column: 1 / -1;
   }
   .notes li > a {
     justify-self: start;
@@ -2411,5 +2418,70 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
 @media (min-width: 58.01rem) {
   .lesson .lesson-title {
     padding-right: 11rem;
+  }
+}
+
+/* Icons of services and lessons */
+.badge {
+  flex: none;
+  overflow: visible;
+}
+.badge[data-cloud='aws'].cat-compute {
+  --c: #dd7700;
+}
+.b-face {
+  fill: var(--c);
+}
+.b-lit {
+  fill: color-mix(in oklab, var(--c) 48%, white);
+}
+.b-dark {
+  fill: color-mix(in oklab, var(--c) 66%, #0c1522);
+}
+.b-glyph {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:is(.notes li, .tool-areas dl div, .tools-here div) .badge {
+  grid-row: span 2;
+}
+.notes li .badge {
+  grid-row: auto;
+}
+.pairs td a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.7rem;
+}
+.stops button {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.75rem;
+}
+.stops button > i {
+  grid-column: 1 / -1;
+}
+.stops .badge {
+  grid-row: 2 / span 2;
+  align-self: center;
+}
+.stops li:not(.now) .badge {
+  opacity: 0.55;
+}
+@media (max-width: 44rem) {
+  .stops button {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stops .badge {
+    grid-row: auto;
+    margin-bottom: 0.4rem;
+  }
+}
+@media (min-width: 58.01rem) and (max-width: 110rem) and (min-height: 50.01rem) {
+  .journey .stage {
+    margin-left: 26%;
   }
 }

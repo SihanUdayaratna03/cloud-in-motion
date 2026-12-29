@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
+import { ServiceBadge } from '../components/Badge';
 import { Icon } from '../engine/icons';
 import { link, node, plate, scene } from '../engine/scene';
 import { Stage } from '../engine/Stage';
-import type { Flow, LinkItem, NodeItem, StageState } from '../engine/types';
+import type { Cat, Flow, LinkItem, NodeItem, StageState } from '../engine/types';
 import { MAX_AUTO, MISSIONS, simulate, type Design, type Result, type Trouble } from '../lib/sim';
 import { t, useLang } from '../i18n';
 import { useCloud } from '../clouds/context';
@@ -122,15 +123,32 @@ function draw(names: Cloud['play'], d: Design, hurt: Trouble, r: Result) {
   return { def, state };
 }
 
-function Toggle({ on, set, label, note, off }: { on: boolean; set: (v: boolean) => void; label: string; note: string; off?: boolean }) {
+function Toggle({
+  on,
+  set,
+  label,
+  note,
+  off,
+  icon,
+  cat,
+}: {
+  on: boolean;
+  set: (v: boolean) => void;
+  label: string;
+  note: string;
+  off?: boolean;
+  icon: string;
+  cat: Cat;
+}) {
   return (
     <label className={`toggle${off ? ' is-off' : ''}`}>
       <input type="checkbox" role="switch" checked={on && !off} disabled={off} onChange={(e) => set(e.target.checked)} />
-      <i aria-hidden="true" />
+      <ServiceBadge icon={icon} cat={cat} size={36} />
       <span>
         <strong>{label}</strong>
         <small>{note}</small>
       </span>
+      <i aria-hidden="true" />
     </label>
   );
 }
@@ -227,17 +245,47 @@ export function Playground() {
             <h2>{t('Build')}</h2>
             <Count label={t('Servers')} value={d.servers} min={1} max={6} set={(servers) => put({ servers })} />
             <Count label={t('Zones')} value={d.zones} min={1} max={3} set={(zones) => put({ zones })} />
-            <Toggle on={d.lb} set={(lb) => put({ lb })} label={names.lbLong} note={t('Shares requests between servers')} />
             <Toggle
+              icon="load-balancer"
+              cat="network"
+              on={d.lb}
+              set={(lb) => put({ lb })}
+              label={names.lbLong}
+              note={t('Shares requests between servers')}
+            />
+            <Toggle
+              icon="server-bolt"
+              cat="compute"
               on={d.autoscale}
               off={!d.lb}
               set={(autoscale) => put({ autoscale })}
               label={names.autoscale}
               note={d.lb ? t('Adds servers when busy, up to {n}', { n: MAX_AUTO }) : t('Needs a load balancer first')}
             />
-            <Toggle on={d.cdn} set={(cdn) => put({ cdn })} label={names.cdnLong} note={t('Answers for images and files near the user')} />
-            <Toggle on={d.cache} set={(cache) => put({ cache })} label={names.cacheLong} note={t('Remembers common database answers')} />
-            <Toggle on={d.standby} set={(standby) => put({ standby })} label={names.standby} note={t('A live copy that takes over')} />
+            <Toggle
+              icon="globe"
+              cat="network"
+              on={d.cdn}
+              set={(cdn) => put({ cdn })}
+              label={names.cdnLong}
+              note={t('Answers for images and files near the user')}
+            />
+            <Toggle
+              icon="gauge"
+              cat="database"
+              on={d.cache}
+              set={(cache) => put({ cache })}
+              label={names.cacheLong}
+              note={t('Remembers common database answers')}
+            />
+            <Toggle
+              icon="database-star"
+              cat="database"
+              on={d.standby}
+              set={(standby) => put({ standby })}
+              label={names.standby}
+              note={t('A live copy that takes over')}
+            />
           </section>
           <section>
             <h2>{t('Break')}</h2>
