@@ -8,9 +8,9 @@ Azure Batch | Runs thousands of jobs, then stops | AWS Batch
 Spot Virtual Machines | Spare capacity, very cheap, may be taken back | EC2 Spot | virtual-machines
 Azure Compute Fleet | Starts many VMs of mixed types at once | EC2 Fleet
 Dedicated Host | A physical server for you alone | EC2 Dedicated Hosts
-Azure VMware Solution | Runs VMware inside Azure | Amazon EVS | migration
+Azure VMware Solution | Runs VMware inside Azure | Amazon EVS
 VM Image Builder | Builds server images by recipe | EC2 Image Builder
-SQL Server on Virtual Machines | Full SQL Server on your own VM | SQL Server on EC2 | sql-advanced
+SQL Server on Virtual Machines | Full SQL Server on your own VM | SQL Server on EC2
 Azure Linux | Microsoft’s own small Linux | Amazon Linux
 Nutanix Cloud Clusters | Runs Nutanix on Azure | Nutanix on AWS
 Azure Quantum | Experiments with quantum computers | Braket
@@ -22,7 +22,7 @@ Azure Container Storage | Disks for containers | EBS for EKS
 # Storage | storage
 Queue Storage | A simple, cheap message queue | SQS | messaging
 Table Storage | Simple rows by key for little money | DynamoDB, SimpleDB | choose-database
-Data Lake Storage | Blob Storage with real folders, for analysis | S3 with Lake Formation | data-lake
+Data Lake Storage | Blob Storage with real folders, for analysis | S3 with Lake Formation
 Azure NetApp Files | Very fast shared files | FSx for NetApp ONTAP | storage-types
 Managed Lustre | File system for scientific computing | FSx for Lustre | storage-types
 Elastic SAN | One big disk pool for many servers | EBS | storage-types
@@ -31,7 +31,7 @@ Storage Actions | Changes millions of blobs by rule | S3 Batch Operations
 Storage Discovery | Shows what is in all your storage accounts | S3 Storage Lens
 Azure Backup | Backups of VMs, files and databases | AWS Backup | disaster-recovery
 # Databases | database
-SQL Managed Instance | Nearly a full SQL Server, managed | RDS for SQL Server | sql-advanced
+SQL Managed Instance | Nearly a full SQL Server, managed | RDS for SQL Server
 Database for MySQL | Managed MySQL | RDS for MySQL
 Azure DocumentDB | Works with MongoDB applications | Amazon DocumentDB | choose-database
 Managed Instance for Apache Cassandra | Works with Cassandra applications | Keyspaces
@@ -44,18 +44,18 @@ Private Link | Private addresses for services | PrivateLink | virtual-network
 Azure Firewall | Inspects and filters traffic, also by name | Network Firewall | network-security
 Firewall Manager | One set of firewall rules for many networks | Firewall Manager
 Bastion | Opens VMs in the browser, no public address | Session Manager | network-security
-VPN Gateway | Encrypted tunnels for offices and people | AWS VPN | hybrid-network
-ExpressRoute | A private line into Azure | Direct Connect | hybrid-network
-Virtual WAN | A worldwide network hub run by Microsoft | Cloud WAN, Transit Gateway | hybrid-network
+VPN Gateway | Encrypted tunnels for offices and people | AWS VPN
+ExpressRoute | A private line into Azure | Direct Connect
+Virtual WAN | A worldwide network hub run by Microsoft | Cloud WAN, Transit Gateway
 Virtual Network Manager | Rules for many networks at once | Network Manager
 Route Server | Exchanges routes with your own routers | Transit Gateway Connect
-Traffic Manager | Chooses a region by DNS | Route 53 policies | global-apps
+Traffic Manager | Chooses a region by DNS | Route 53 policies
 Network Watcher | Finds out what blocks a connection | Reachability Analyzer, flow logs | network-security
 Multicloud Interconnect | A private link to other clouds | Interconnect partners
 Web Application Firewall | Filters bad web requests | AWS WAF | front-door
 DDoS Protection | Protects against floods of traffic | Shield Advanced | defender-sentinel
 # Identity and security | security
-Entra External ID | Sign-in for customers and guests | Cognito | external-id
+Entra External ID | Sign-in for customers and guests | Cognito
 Entra Domain Services | Classic domain functions without a server | Directory Service
 Entra Verified ID | Digital proof, such as a diploma | No direct match
 Conditional Access | Decides by place, device and risk | IAM conditions | conditional-access
@@ -66,7 +66,7 @@ Cloud HSM | Hardware for keys that only you control | CloudHSM | key-vault
 Attestation | Proves that a machine is what it claims | Nitro attestation
 Artifact Signing | Signs programs so people can trust them | AWS Signer
 Defender External Attack Surface Management | Finds what you left open to the internet | No direct match
-Microsoft Purview | Catalog, origin and protection of data | Glue Data Catalog, Macie | data-lake
+Microsoft Purview | Catalog, origin and protection of data | Glue Data Catalog, Macie
 # Integration | integration
 App Configuration | Settings and feature flags in one place | AppConfig
 Web PubSub | Live messages to browsers | API Gateway WebSocket
@@ -76,20 +76,20 @@ Communication Services | Calls, chat, SMS and email in your app | Chime SDK, SES
 Fluid Relay | Several people edit one thing together | No direct match
 Health Data Services | Health records in the FHIR format | HealthLake
 # Analytics | database
-Microsoft Fabric | One place for data engineering, reports and streams | SageMaker Unified Studio, Redshift | warehouse
-Power BI | Reports and dashboards | Quick Sight | warehouse
-Synapse Analytics | Warehouse and Spark. New work goes to Fabric | Redshift, EMR | warehouse
-Data Factory | Moves data on a schedule | Glue, AppFlow | data-lake
-Azure Databricks | Spark for data and AI teams | EMR, Databricks on AWS | data-lake
-Data Explorer | Searches huge logs and sensor data by time | OpenSearch, Timestream | warehouse
-Stream Analytics | SQL on moving data | Managed Service for Apache Flink | streaming
+Microsoft Fabric | One place for data engineering, reports and streams | SageMaker Unified Studio, Redshift
+Power BI | Reports and dashboards | Quick Sight
+Synapse Analytics | Warehouse and Spark. New work goes to Fabric | Redshift, EMR
+Data Factory | Moves data on a schedule | Glue, AppFlow
+Azure Databricks | Spark for data and AI teams | EMR, Databricks on AWS
+Data Explorer | Searches huge logs and sensor data by time | OpenSearch, Timestream
+Stream Analytics | SQL on moving data | Managed Service for Apache Flink
 HDInsight | Managed open source clusters | EMR
 Analysis Services | Business models for reports | No direct match
 Data Share | Shares data with other companies | Data Exchange
 # AI | compute
 Microsoft Foundry | Models, agents and evaluation | Bedrock | ai-foundry
 Foundry Agent Service | Runs AI agents with tools | Bedrock AgentCore | ai-foundry
-Azure Machine Learning | Builds, trains and hosts your own models | SageMaker AI | machine-learning
+Azure Machine Learning | Builds, trains and hosts your own models | SageMaker AI
 Azure AI Search | Finds passages by word and by meaning | OpenSearch, Bedrock Knowledge Bases | ai-foundry
 Document Intelligence | Reads forms, invoices and tables | Textract
 Content Understanding | Turns documents, audio and video into data | Bedrock Data Automation
@@ -114,32 +114,32 @@ Azure Maps | Maps, places and routes | Location Service
 Resource Manager | The door for every change | CloudFormation, Cloud Control API | resource-groups
 Azure Policy | Rules that check every resource | AWS Config, SCPs | governance
 Management groups | Levels above subscriptions | Organizations | governance
-Azure Advisor | Finds savings and risks | Trusted Advisor | operations
-Service Health | News about outages and retirements | AWS Health | operations
-Azure Arc | Manages servers anywhere from Azure | Systems Manager | operations
-Update Manager | Installs updates in planned windows | Patch Manager | operations
-Automation | Runs scripts on a schedule | Systems Manager Automation | operations
-Application Insights | Follows requests through your app | X-Ray | tracing
-Managed Grafana | Dashboards with Grafana | Managed Grafana | tracing
-Chaos Studio | Breaks things on purpose, safely | Fault Injection Service | tracing
+Azure Advisor | Finds savings and risks | Trusted Advisor
+Service Health | News about outages and retirements | AWS Health
+Azure Arc | Manages servers anywhere from Azure | Systems Manager
+Update Manager | Installs updates in planned windows | Patch Manager
+Automation | Runs scripts on a schedule | Systems Manager Automation
+Application Insights | Follows requests through your app | X-Ray
+Managed Grafana | Dashboards with Grafana | Managed Grafana
+Chaos Studio | Breaks things on purpose, safely | Fault Injection Service
 Resource Mover | Moves resources to another region | No direct match
 Lighthouse | Looks after the Azure of several customers | Organizations delegation
 Managed Applications | Offers a ready setup to customers | Service Catalog
 Resource Graph | Searches all your resources quickly | Resource Explorer
 # Migration | integration
-Azure Migrate | Finds, plans and moves servers | AWS Transform | migration
-Database Migration Service | Moves databases while they run | DMS | migration
-Data Box | A sealed device for moving many files | None since the Snow Family ended | migration
-Storage Mover | Moves file shares into Azure | DataSync | migration
+Azure Migrate | Finds, plans and moves servers | AWS Transform
+Database Migration Service | Moves databases while they run | DMS
+Data Box | A sealed device for moving many files | None since the Snow Family ended
+Storage Mover | Moves file shares into Azure | DataSync
 Site Recovery | Keeps VMs ready in another region | Elastic Disaster Recovery | disaster-recovery
 # Internet of things and edge | integration
-IoT Hub | Talks with devices in both directions | IoT Core | iot
-IoT Edge | Runs containers on site | Greengrass | iot
+IoT Hub | Talks with devices in both directions | IoT Core
+IoT Edge | Runs containers on site | Greengrass
 IoT Operations | Joins factory machines to the cloud | IoT SiteWise
-Device Provisioning Service | Enrols devices by themselves | IoT Core fleet provisioning | iot
+Device Provisioning Service | Enrols devices by themselves | IoT Core fleet provisioning
 Digital Twins | Models of real buildings and machines | IoT TwinMaker
 Azure Sphere | Safe chips and system for small devices | FreeRTOS, Device Defender
-Azure Local | Azure on hardware in your building | Outposts | iot
+Azure Local | Azure on hardware in your building | Outposts
 Stack Edge | A device for computing on site | Outposts servers
 Operator Nexus | Runs mobile phone networks | Telco Network Builder
 # People and offices | neutral

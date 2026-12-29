@@ -8,7 +8,7 @@ Learn AWS and Azure from the basics by watching them work. Every lesson is an an
 
 ## What is inside
 
-- **97 lessons in four levels**: 48 for AWS and 49 for Azure, from "what is the cloud" to multi-region design, data platforms and AI
+- **66 lessons in three levels**: 32 for AWS and 34 for Azure, from "what is the cloud" to what companies expect at work
 - **A front page you can break**: follow one click through the cloud, switch between AWS and Azure names, and knock out a server
 - **Playground**: build a web app, send it traffic, then break a server, a zone or the database and see what users notice
 - **Practice**: questions for every lesson, with an explanation after each answer

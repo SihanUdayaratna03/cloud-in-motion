@@ -43,7 +43,7 @@ export function CloudHome() {
 
       <section className="path" id="lessons" aria-labelledby="path-title">
         <div className="path-head">
-          <h2 id="path-title">{cloud.lessons.length} lessons in four levels</h2>
+          <h2 id="path-title">{cloud.lessons.length} lessons, from zero to industry level</h2>
           <nav aria-label="Levels">
             {cloud.levels.map((level) => (
               <a key={level.name} href={`#${level.name.toLowerCase()}`}>

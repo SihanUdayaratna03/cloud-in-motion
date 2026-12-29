@@ -4,9 +4,8 @@ import type { Cloud, Level } from '../types';
 import { catalog } from './catalog';
 import { build } from './lessons/build';
 import { grow } from './lessons/grow';
-import { builder } from './lessons/more-builder';
-import { expert } from './lessons/more-expert';
-import { pro } from './lessons/more-pro';
+import { builder } from './lessons/builder';
+import { industry } from './lessons/industry';
 import { start } from './lessons/start';
 import { commands, commandsNote, glossary, services } from './reference';
 
@@ -34,53 +33,21 @@ const levels: Level[] = [
   {
     name: 'Builder',
     about: 'Everything a real web app needs, up to the first automatic release.',
-    slugs: [
-      'storage-types',
-      'front-door',
-      'cosmos-db',
-      'caching',
-      'containers',
-      'api-management',
-      'external-id',
-      'messaging',
-      'web-app',
-      'bicep',
-      'cicd',
-    ],
+    slugs: ['storage-types', 'front-door', 'cosmos-db', 'caching', 'containers', 'api-management', 'messaging', 'web-app', 'bicep', 'cicd'],
   },
   {
-    name: 'Professional',
-    about: 'Networks, governance and services under real load.',
+    name: 'Industry',
+    about: 'What companies expect: tight networks and permissions, Kubernetes, AI, and a plan for bad days.',
     slugs: [
       'network-security',
-      'hybrid-network',
       'conditional-access',
       'governance',
       'key-vault',
-      'sql-advanced',
-      'functions-advanced',
-      'workflows',
-      'event-driven',
-      'aks',
-      'tracing',
-      'operations',
-    ],
-  },
-  {
-    name: 'Expert',
-    about: 'Data at scale, AI, disasters, and thinking like an architect.',
-    slugs: [
       'defender-sentinel',
+      'aks',
       'choose-database',
-      'streaming',
-      'data-lake',
-      'warehouse',
-      'machine-learning',
       'ai-foundry',
-      'iot',
-      'global-apps',
       'disaster-recovery',
-      'migration',
       'well-architected',
     ],
   },
@@ -167,7 +134,7 @@ export const azure: Cloud = {
     },
   },
   levels,
-  lessons: arrange(levels, [...start, ...build, ...grow, ...builder, ...pro, ...expert]),
+  lessons: arrange(levels, [...start, ...build, ...grow, ...builder, ...industry]),
   services: [...services, ...catalog],
   glossary,
   commands,
