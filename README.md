@@ -8,13 +8,14 @@ Learn AWS and Azure from the basics by watching them work. Every lesson is an an
 
 ## What is inside
 
-- **66 lessons in three levels**: 32 for AWS and 34 for Azure, from "what is the cloud" to what companies expect at work
-- **A front page you can break**: follow one click through the cloud, switch between AWS and Azure names, and knock out a server
+- **English and Sinhala**: press සිංහල in the header, or open any page with `?lang=si`. Service names stay in English, because that is what the consoles show
+- **Notes first**: what each service does, when to use it, and its match on the other cloud. 105 services, with the ones to learn first on top
+- **66 lessons in three levels**: Beginner, Builder and Industry. 32 for AWS and 34 for Azure
 - **Playground**: build a web app, send it traffic, then break a server, a zone or the database and see what users notice
-- **Practice**: questions for every lesson, with an explanation after each answer
-- **Reference**: more than 380 services with their match on the other cloud, the ones being retired, a glossary and CLI commands
+- **Practice**: three questions for every lesson, with the reason behind each answer
 - **Compare**: the same ideas on both clouds, and what trips people up when they switch
-- Search across everything (`Ctrl K`), light and dark themes, keyboard control, phone layout. Progress is kept in the browser, with no account.
+- **Reference**: a glossary and CLI commands
+- Search across everything (`Ctrl K`), light and dark themes, keyboard control, phone layout. Progress is kept in the browser, with no account
 
 ## Run it
 
@@ -32,7 +33,8 @@ React, TypeScript and Vite. No drawing library: the scenes are SVG, projected fr
 | Folder | What it holds |
 | --- | --- |
 | `src/engine` | Isometric projection, shapes, camera, animated traffic |
-| `src/clouds/aws`, `src/clouds/azure` | Lessons, map, reference and names for each cloud |
+| `src/clouds/aws`, `src/clouds/azure` | Lessons, notes, map and reference for each cloud |
+| `src/i18n` | The language switch, and all Sinhala text in `src/i18n/si` |
 | `src/clouds/twins.ts` | Which lesson matches which on the other cloud |
 | `src/lib/sim.ts` | The playground model |
 | `src/pages` | One file for each kind of page |
@@ -55,9 +57,22 @@ db db 9,4 database Database`,
 });
 ```
 
-Then add its address to a level in `src/clouds/aws/index.ts` or `src/clouds/azure/index.ts`.
+Then add its address to a level in `src/clouds/aws/index.ts` or `src/clouds/azure/index.ts`, and its Sinhala text to a file in `src/i18n/si`.
 
-`npm test` reports any step that points at something that is not on screen.
+### Correct the Sinhala
+
+The Sinhala lessons are plain text, so a correction needs no code. Find the sentence in `src/i18n/si/*.txt` and change it. The first characters of a line say what it is, and `src/i18n/text.ts` lists them:
+
+```text
+# iam
+T IAM: කාට මොනවා කරන්න පුළුවන්ද
+## Root user ළඟ හැම key එකක්ම තියෙනවා
+Sign up වෙන email එක තමයි **root user** වෙන්නේ.
+? Sign up වුණාට පස්සේ root user ට මොකද කරන්නේ?
+= MFA දාලා, දවසේ වැඩ වලට පාවිච්චි කරන එක නවත්තන්න
+```
+
+`npm test` reports any step that points at something that is not on screen, and any lesson, note or button without Sinhala text.
 
 ## Note
 

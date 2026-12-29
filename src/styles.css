@@ -2025,8 +2025,11 @@ html {
   font-size: 1.125rem;
 }
 @media (min-width: 58.01rem) and (max-height: 50rem) {
+  .journey {
+    min-height: 40rem;
+  }
   .journey .stage {
-    margin-left: 25%;
+    margin-left: 31%;
   }
 }
 
@@ -2388,4 +2391,18 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
 
 .page .foot {
   padding-inline: 0;
+}
+
+.in-sinhala {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
