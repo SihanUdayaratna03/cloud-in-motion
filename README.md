@@ -166,9 +166,9 @@ npm install
 npm run dev      # start a local server
 ```
 
-That is all. The exams and the certificates work too, with a small Postgres in memory that starts empty every time. To keep the data, set `DATABASE_URL` to a Postgres database and run `npm run migrate` once.
+Lessons, practice, the playground and the search need nothing else. The exams need their server, which answers only the live site.
 
-`npm test` checks every lesson and the server, and `npm run build` makes the finished site in `dist/`.
+`npm test` checks every lesson, and `npm run build` makes the finished site in `dist/`.
 
 ## How it is built
 
@@ -191,17 +191,19 @@ lesson({
 
 <p align="center"><img src="docs/images/example.webp" width="62%" alt="The picture that the code draws: a web server and a database in a private network"></p>
 
-The exams, the certificates and the shared progress have a small server: Vercel Functions in `api`, and a Neon Postgres database.
+The exams, the certificates and the shared progress have a server of their own, in TypeScript on Vercel Functions with a Neon Postgres database. Its code is in a private repository, because the exam questions are there too.
 
 ```mermaid
 flowchart LR
-  B[Browser] -->|name and date| S[exam/start]
+  B[Browser] -->|name and date| S[Exam server]
   S -->|40 questions, no answers| B
-  B -->|answers| F[exam/finish]
-  F -->|score and certificate| B
-  C[Anybody] -->|certificate number| K[certificate]
-  S & F & K --> D[(Postgres)]
+  B -->|answers| S
+  S -->|score and certificate| B
+  C[Anybody] -->|certificate number| S
+  S -->|encrypted| D[(Postgres)]
 ```
+
+The server keeps as little as it can. A name is encrypted with a key made from the certificate number, and the server keeps neither the key nor the number. After a failed exam the name is deleted. There are no accounts, no e-mail addresses, no cookies and no tracking.
 
 | Folder | What it holds |
 | --- | --- |
@@ -211,9 +213,7 @@ flowchart LR
 | `src/i18n` | The language switch, and all Sinhala text in `src/i18n/si` |
 | `src/lib/sim.ts` | The model behind the playground |
 | `src/pages` | One file for each kind of page |
-| `api` | The addresses that the browser talks to |
-| `server` | What they do, and the tables of the database in `schema.sql` |
-| `server/exams` | The questions of the six exams, in English and Sinhala |
+| `src/lib/api.ts` | How the site talks to the exam server |
 | `tests` | Checks that every scene, flow, link and translation is valid |
 
 <details>
@@ -221,27 +221,7 @@ flowchart LR
 
 Write it as above. `src/engine/compact.ts` explains the short notation. Then add its address to a level in `src/clouds/aws/index.ts` or `src/clouds/azure/index.ts`, its icon to `src/clouds/lesson-icons.ts`, its Sinhala text to a file in `src/i18n/si`, and its link to this page.
 
-`npm test` reports any step that points at something that is not on screen, and any lesson, note or button without Sinhala text.
-
-</details>
-
-<details>
-<summary><b>Add an exam question</b></summary>
-
-The exams are plain text in `server/exams/*.txt`. Each question names its lesson and has both languages, and `server/read-exam.ts` explains the marks. Run `npm run bank` after a change. `npm test` checks that every question is complete, and that the right answer is not usually the longest one.
-
-</details>
-
-<details>
-<summary><b>Look after the site</b></summary>
-
-Vercel runs `npm run migrate` before each build, so a change in `server/schema.sql` reaches the database with the release. These tables are worth a look in the Neon console:
-
-| Table | What it tells |
-| --- | --- |
-| `reports` | Mistakes that visitors wrote about, with the page |
-| `exam_overview` | How many people started, finished and passed each exam |
-| `hard_questions` | Which questions are answered wrong most often |
+Run `npm run lessons` at the end, so that the exam server learns about it. `npm test` reports any step that points at something that is not on screen, and any lesson, note or button without Sinhala text.
 
 </details>
 

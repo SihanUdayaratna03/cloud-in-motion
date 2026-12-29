@@ -9,8 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "icons": "node scripts/icons.mjs",
-    "bank": "node scripts/bank.mjs",
-    "migrate": "node scripts/migrate.mjs"
+    "lessons": "node scripts/lessons.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",
@@ -18,16 +17,12 @@
     "@fontsource-variable/noto-sans-sinhala": "^6.0.0",
     "@fontsource-variable/schibsted-grotesk": "^6.0.1",
     "@fontsource-variable/yaldevi": "^6.0.0",
-    "@vercel/functions": "^4.0.8",
-    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4",
     "@tabler/icons": "^3.64.0",
     "@types/node": "^26.6.12",
-    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",

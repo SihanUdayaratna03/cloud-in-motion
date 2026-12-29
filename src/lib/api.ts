@@ -1,3 +1,6 @@
+/** The server is a project of its own, so that the exam questions and the database stay out of this public code. */
+const SERVER = import.meta.env.VITE_API ?? 'https://cloud-in-motion-api.vercel.app';
+
 /** Why a request failed: what the server said, or 'offline' when it did not answer. */
 export class ApiError extends Error {
   constructor(readonly code: string) {
@@ -13,11 +16,13 @@ export async function call<T>(
 ): Promise<T> {
   let answer: Response;
   try {
-    answer = await fetch(`/api/${path}`, {
+    answer = await fetch(`${SERVER}/api/${path}`, {
       method,
       body: body === undefined ? undefined : JSON.stringify(body),
       // Lets the last answers go out while the page closes.
       keepalive,
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
       signal: AbortSignal.timeout(20_000),
     });
   } catch {

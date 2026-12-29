@@ -1,4 +1,4 @@
-/** What the site and its server both need to know about the exams. */
+/** What the site and its server send each other. The server has the same types in its own repository. */
 export type CloudId = 'aws' | 'azure';
 export const LEVELS = ['Beginner', 'Builder', 'Industry'];
 
@@ -21,6 +21,7 @@ export type Item =
   { own: true; slug: string; q: Both; code?: string; options: Both[] } | { own: false; slug: string; n: number; order: number[] };
 
 export interface Paper {
+  /** Secret. Whoever has it can answer this exam, and correct or remove its certificate. */
   id: string;
   /** Milliseconds until the time is over. */
   left: number;
@@ -40,6 +41,9 @@ export interface Certificate {
   corrected: boolean;
 }
 
+/** A certificate, and the secret id of the paper that it came from. */
+export type Kept = Certificate & { sitting: string };
+
 export interface Result {
   right: number;
   total: number;
@@ -51,12 +55,12 @@ export interface Result {
   certificate: Certificate | null;
 }
 
-/** What somebody has done, as it is kept for them on the server. */
+/** What somebody has done, as it is kept for them under a code. */
 export interface Progress {
   seen: Record<string, number[]>;
   best: Record<string, number>;
-  /** The sitting behind the certificate of each exam. Keys look like aws/beginner. */
-  exams: Record<string, string>;
+  /** The best certificate of each exam. Keys look like aws/beginner. */
+  certificates: Record<string, Kept>;
 }
 
 /** What the certificate says was in the exam. It is printed in English. */

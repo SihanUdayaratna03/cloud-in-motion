@@ -158,14 +158,17 @@ export function Progress() {
       <Devices />
       <section className="devices">
         <h2>{t('What the server keeps')}</h2>
+        <p>{t('Names are encrypted, each with a key that the server does not keep. Somebody who steals the database cannot read them.')}</p>
         <ul className="kept">
           <li>
             {t(
-              'For an exam: the name you typed, the date, your answers and the score. An exam that is never handed in is deleted after 30 days.',
+              'For an exam: the name and the date, until you hand it in. If you do not pass, the name is deleted. Your answers stay, without a name.',
             )}
           </li>
-          <li>{t('For a certificate: the name, the date and the score. You can remove it on the page of the exam.')}</li>
-          <li>{t('For a code: which steps you have seen, your practice scores and your certificates.')}</li>
+          <li>
+            {t('For a certificate: the name, the date and the score. Only its number opens it. You can remove it on the page of the exam.')}
+          </li>
+          <li>{t('For a code: which steps you have seen, your practice scores and your certificates. Only the code opens it.')}</li>
           <li>{t('For a report: the message and the address of the page.')}</li>
         </ul>
         <p>
