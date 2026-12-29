@@ -2406,3 +2406,10 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
+
+/* The pause button sits in this corner, so long titles wrap before it. */
+@media (min-width: 58.01rem) {
+  .lesson .lesson-title {
+    padding-right: 11rem;
+  }
+}
