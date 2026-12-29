@@ -457,4 +457,78 @@ export const ui: Record<string, string> = {
   'Only the message and the address of the page are sent.': 'යවන්නේ message එකයි page එකේ address එකයි විතරයි.',
   'Send the message': 'Message එක යවන්න',
   Close: 'වහන්න',
+  // Accounts, privacy and terms
+  'Signing you in': 'ඔයාව sign in කරනවා',
+  'Privacy policy': 'Privacy policy එක',
+  'Terms of use': 'පාවිච්චි කිරීමේ නීති',
+  'Your profile: {name}': 'ඔයාගේ profile එක: {name}',
+  'Last changed on {date}.': 'අන්තිමට වෙනස් කළේ {date}.',
+  'Cloud in Motion is a free learning site by Sihan Udayaratna, a student in Sri Lanka. It keeps as little about you as it can, and sells nothing.':
+    'Cloud in Motion කියන්නේ ශ්‍රී ලංකාවේ ශිෂ්‍යයෙක් වන සිහාන් උදයරත්න හදපු නොමිලේ ඉගෙන ගන්න site එකක්. ඔයා ගැන පුළුවන් තරම් අඩුවෙන් තියාගන්නවා, මුකුත් විකුණන්නේ නැහැ.',
+  'Without an account': 'Account එකක් නැතුව',
+  'Your progress, your practice scores and your settings stay in your own browser. The site does not know who you are.':
+    'ඔයාගේ progress එක, practice ලකුණු සහ settings තියෙන්නේ ඔයාගේම browser එකේ. ඔයා කවුද කියලා site එක දන්නේ නැහැ.',
+  'When you sign in with Google': 'Google වලින් sign in වුණාම',
+  'Google tells the site your name, your e-mail address and an id of your Google account. The site asks for nothing more: not your contacts, files, photos or mail.':
+    'Google එකෙන් site එකට කියන්නේ ඔයාගේ නම, email address එක සහ Google account එකේ id එකක් විතරයි. Site එක ඊට වඩා මුකුත් ඉල්ලන්නේ නැහැ: contacts, files, photos, mail මුකුත් නැහැ.',
+  'The server keeps your name, your e-mail address and your progress, encrypted with a key that comes from your Google account. It does not keep that key, nor the id itself.':
+    'Server එකේ ඔයාගේ නම, email address එක සහ progress එක තියාගන්නේ ඔයාගේ Google account එකෙන් හැදෙන key එකකින් encrypt කරලා. ඒ key එකවත් id එකවත් server එකේ තියාගන්නේ නැහැ.',
+  'Your browser keeps a session token, which lets you stay signed in for 30 days. There are no cookies.':
+    'ඔයාගේ browser එකේ session token එකක් තියෙනවා. ඒකෙන් දවස් 30 ක් sign in වෙලා ඉන්න පුළුවන්. Cookies නැහැ.',
+  'Delete your account on the profile page, and all of it is deleted from the server at once.':
+    'Profile page එකෙන් account එක delete කළාම, ඒ ඔක්කොම එවෙලේම server එකෙන් මැකෙනවා.',
+  'Exams and certificates': 'Exams සහ certificates',
+  'For an exam the server keeps the name and the date that you type, until you hand it in. If you pass, they are on your certificate, which anybody with its number can see. If you do not pass, the name is deleted. Your answers stay, without a name, so that weak questions can be improved.':
+    'Exam එකකට ඔයා type කරන නමයි දවසයි server එකේ තියාගන්නේ භාරදෙනකම් විතරයි. Pass වුණොත් ඒවා certificate එකේ තියෙනවා, අංකය දන්න ඕනෙම කෙනෙක්ට ඒක බලන්න පුළුවන්. Pass වුණේ නැත්නම් නම මැකෙනවා. දුර්වල ප්‍රශ්න හදන්න, උත්තර නමක් නැතුව තියාගන්නවා.',
+  'What is never done': 'කවදාවත් කරන්නේ නැති දේවල්',
+  'No advertising, no tracking and no analytics.': 'Ads නැහැ, tracking නැහැ, analytics නැහැ.',
+  'Nothing is sold or given to anybody.': 'කාටවත් මුකුත් විකුණන්නේවත් දෙන්නේවත් නැහැ.',
+  'Your internet address is not stored. To stop misuse, only a count of requests is kept, in a form that cannot be read back, for one day.':
+    'ඔයාගේ IP address එක save කරන්නේ නැහැ. වැරදි විදිහට පාවිච්චි කරන එක නවත්තන්න, requests ගණන විතරක් දවසකට තියාගන්නවා. ඒකෙන් address එක ආපහු හොයාගන්න බැහැ.',
+  'Who else is involved': 'තව සම්බන්ධ වෙන්නේ කවුද',
+  'Vercel runs the site and its server, Neon keeps the database in Singapore, and Google checks who signs in. Each of them has its own privacy policy.':
+    'Site එකයි server එකයි run කරන්නේ Vercel. Database එක Singapore වල තියාගන්නේ Neon. Sign in වෙන්නේ කවුද කියලා බලන්නේ Google. ඒ හැම එකටම තමන්ගේම privacy policy එකක් තියෙනවා.',
+  'Use "Report a mistake" at the bottom of any page, or write to the support address on the Google sign-in screen.':
+    'ඕනෙම page එකක යට තියෙන "වැරැද්දක් කියන්න" පාවිච්චි කරන්න, නැත්නම් Google sign-in screen එකේ තියෙන support address එකට ලියන්න.',
+  'Read the terms of use': 'පාවිච්චි කිරීමේ නීති කියවන්න',
+  'Cloud in Motion is free. By using it, you agree to these few rules.':
+    'Cloud in Motion නොමිලේ. ඒක පාවිච්චි කරනවා කියන්නේ මේ පොඩි නීති ටිකට එකඟ වෙනවා කියන එක.',
+  'Learn as much as you like, alone or with your class. Do not attack the site, or try to break its exams or the accounts of others.':
+    'තනියම හරි class එකත් එක්ක හරි ඕනෙ තරම් ඉගෙන ගන්න. Site එකට පහර දෙන්න, exams කඩන්න, අනිත් අයගේ accounts වලට අත දාන්න එපා.',
+  'Take an exam yourself, and give your own real name. A certificate shows what you learned here. It is not an AWS or Microsoft certification.':
+    'Exam එක ඔයාම ලියන්න, ඔයාගේම ඇත්ත නම දෙන්න. Certificate එකෙන් පෙන්නන්නේ මෙතන ඉගෙන ගත්ත දේ. ඒක AWS හරි Microsoft හරි දෙන certification එකක් නෙවෙයි.',
+  'The lessons are written with care, but they can be wrong or out of date. Check the official documentation before you build something that matters.':
+    'පාඩම් ලිව්වේ පරිස්සමෙන්, ඒත් වැරදි වෙන්න හරි පරණ වෙන්න හරි පුළුවන්. වැදගත් දෙයක් හදන්න කලින් නිල documentation එක බලන්න.',
+  'The site is offered as it is. It can change, stop or lose data, so download your certificates.':
+    'Site එක දෙන්නේ තියෙන විදිහටම. ඒක වෙනස් වෙන්න, නවතින්න, data නැති වෙන්න පුළුවන්. ඒ නිසා certificates download කරගන්න.',
+  'AWS and Azure belong to Amazon and Microsoft. This site is not made or endorsed by them.':
+    'AWS සහ Azure අයිති Amazon සහ Microsoft ට. මේ site එක ඒ අය හදපු හරි අනුමත කරපු හරි එකක් නෙවෙයි.',
+  'Read how your data is handled': 'ඔයාගේ data බලාගන්න හැටි කියවන්න',
+  'Sign in to keep your progress': 'Progress එක තියාගන්න sign in වෙන්න',
+  'With an account, your lessons, scores and certificates are the same on every device, and your name is filled in for the exams.':
+    'Account එකක් තියෙනවා නම් පාඩම්, ලකුණු සහ certificates හැම device එකකම එක වගේ තියෙනවා. Exams වලට නමත් තනියම පිරෙනවා.',
+  'Google tells the site only your name and your e-mail address.': 'Google එකෙන් site එකට කියන්නේ ඔයාගේ නමයි email address එකයි විතරයි.',
+  'Read the privacy policy': 'Privacy policy එක කියවන්න',
+  'Signed in with Google. Member since {date}.': 'Google වලින් sign in වෙලා. සාමාජිකයා {date} ඉඳන්.',
+  'Sign out': 'Sign out වෙන්න',
+  'Sign out on all devices': 'හැම device එකකින්ම sign out වෙන්න',
+  'Delete your account': 'ඔයාගේ account එක delete කරන්න',
+  'Your name, your e-mail address and your progress are deleted from the server. What you did stays in this browser. Certificates stay valid, and you can remove each of them on the page of its exam.':
+    'ඔයාගේ නම, email address එක සහ progress එක server එකෙන් මැකෙනවා. ඔයා කරපු දේවල් මේ browser එකේ තියෙනවා. Certificates වලංගුයි, හැම එකක්ම ඒකේ exam page එකෙන් අයින් කරන්න පුළුවන්.',
+  'Delete it for good': 'සම්පූර්ණයෙන්ම delete කරන්න',
+  'For an account: your name, your e-mail address and your progress, locked with your Google account. No password, because Google checks who you are.':
+    'Account එකකට: ඔයාගේ නම, email address එක සහ progress එක, ඔයාගේ Google account එකෙන් lock කරලා. Password එකක් නැහැ, ඔයා කවුද කියලා බලන්නේ Google.',
+  'No advertising and no tracking. Your internet address is not kept. To stop misuse, the site only counts how often it asks for something, in a form that cannot be read back.':
+    'Ads නැහැ, tracking නැහැ. ඔයාගේ IP address එක තියාගන්නේ නැහැ. වැරදි විදිහට පාවිච්චි කරන එක නවත්තන්න, requests කීයක් එනවද කියලා විතරක් ගණන් කරනවා. ඒකෙන් address එක ආපහු හොයාගන්න බැහැ.',
+  'Read the whole privacy policy': 'මුළු privacy policy එකම කියවන්න',
+  'This sign-in is too old or was not started here. Start it again.': 'මේ sign-in එක පරණයි, නැත්නම් පටන් ගත්තේ මෙතනින් නෙවෙයි. ආයෙ පටන් ගන්න.',
+  'Google has not verified the e-mail address of this account. Verify it with Google, or use another account.':
+    'මේ account එකේ email address එක Google එකෙන් verify කරලා නැහැ. Google එකේ verify කරන්න, නැත්නම් වෙන account එකක් පාවිච්චි කරන්න.',
+  'Nothing was saved. You can go on without an account.': 'මුකුත් save වුණේ නැහැ. Account එකක් නැතුව දිගටම යන්න පුළුවන්.',
+  'Google did not confirm who you are. Start the sign-in again.': 'ඔයා කවුද කියලා Google එකෙන් තහවුරු කළේ නැහැ. Sign-in එක ආයෙ පටන් ගන්න.',
+  'Back to the start': 'මුල් පිටුවට',
+  'You did not sign in': 'ඔයා sign in වුණේ නැහැ',
+  'The sign-in did not work': 'Sign-in එක වැඩ කළේ නැහැ',
+  'Opening Google': 'Google open වෙනවා',
+  'Continue with Google': 'Google වලින් ඉස්සරහට යන්න',
 };

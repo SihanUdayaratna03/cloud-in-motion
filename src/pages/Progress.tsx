@@ -6,7 +6,8 @@ import { cloudListNow, t } from '../i18n';
 import { useExams } from '../lib/exam';
 import { Link } from '../lib/router';
 import { useProgress } from '../lib/store';
-import { createCode, deleteCopy, leave, openCode, useSync } from '../lib/sync';
+import { deleteAccount, signOut, startSignIn, useAccount } from '../lib/account';
+import { createCode, deleteCopy, leave, openCode, useSaving, useSync } from '../lib/sync';
 import { examId } from './Exam';
 
 function Clouds() {
@@ -150,33 +151,169 @@ function Devices() {
   );
 }
 
-export function Progress() {
+function Initials({ name }: { name: string }) {
+  const letters = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => [...w][0])
+    .join('')
+    .toUpperCase();
   return (
-    <main className="page progress-page">
-      <h1>{t('Your progress')}</h1>
+    <span className="initials" aria-hidden="true">
+      {letters || '?'}
+    </span>
+  );
+}
+
+/** The button that sends the browser to Google, and why it could not. */
+export function SignInButton({ big }: { big?: boolean }) {
+  const [state, setState] = useState<'' | 'busy' | { failed: string }>('');
+  const go = async () => {
+    setState('busy');
+    const failed = await startSignIn(location.pathname === '/signin' ? '/profile' : location.pathname);
+    setState(failed ? { failed } : 'busy');
+  };
+  return (
+    <>
+      <button type="button" className={`btn primary google ${big ? 'big' : ''}`} disabled={state === 'busy'} onClick={go}>
+        <Icon name="user" size={20} /> {t(state === 'busy' ? 'Opening Google' : 'Continue with Google')}
+      </button>
+      {typeof state === 'object' && <Trouble code={state.failed} />}
+    </>
+  );
+}
+
+function Welcome() {
+  return (
+    <section className="welcome">
+      <h2>{t('Sign in to keep your progress')}</h2>
+      <p>
+        {t(
+          'With an account, your lessons, scores and certificates are the same on every device, and your name is filled in for the exams.',
+        )}
+      </p>
+      <SignInButton big />
+      <p className="hint">
+        {t('Google tells the site only your name and your e-mail address.')} <Link to="/privacy">{t('Read the privacy policy')}</Link>
+      </p>
+    </section>
+  );
+}
+
+function Me({ name, email, since }: { name: string; email: string; since: string }) {
+  const saving = useSaving();
+  const [form, setForm] = useState<'' | 'delete'>('');
+  const [state, setState] = useState<'' | 'busy' | { failed: string }>('');
+  const remove = async () => {
+    setState('busy');
+    const failed = await deleteAccount();
+    setState(failed ? { failed } : '');
+  };
+  return (
+    <>
+      <header className="me">
+        <Initials name={name} />
+        <div>
+          <h1>{name}</h1>
+          <p>{email}</p>
+          <p className="hint">
+            {t('Signed in with Google. Member since {date}.', {
+              date: new Date(`${since}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }),
+            })}{' '}
+            <span role="status">
+              {saving === 'busy'
+                ? t('Saving')
+                : saving === 'offline'
+                  ? t('The server does not answer now. Your progress is safe here, and is sent later.')
+                  : t('Everything is saved.')}
+            </span>
+          </p>
+        </div>
+      </header>
+      <div className="row">
+        <button type="button" className="btn" onClick={() => signOut()}>
+          {t('Sign out')}
+        </button>
+        <button type="button" className="btn" onClick={() => signOut(true)}>
+          {t('Sign out on all devices')}
+        </button>
+      </div>
       <Clouds />
-      <Devices />
       <section className="devices">
-        <h2>{t('What the server keeps')}</h2>
-        <p>{t('Names are encrypted, each with a key that the server does not keep. Somebody who steals the database cannot read them.')}</p>
-        <ul className="kept">
-          <li>
-            {t(
-              'For an exam: the name and the date, until you hand it in. If you do not pass, the name is deleted. Your answers stay, without a name.',
-            )}
-          </li>
-          <li>
-            {t('For a certificate: the name, the date and the score. Only its number opens it. You can remove it on the page of the exam.')}
-          </li>
-          <li>{t('For a code: which steps you have seen, your practice scores and your certificates. Only the code opens it.')}</li>
-          <li>{t('For a report: the message and the address of the page.')}</li>
-        </ul>
+        <h2>{t('Delete your account')}</h2>
         <p>
           {t(
-            'No e-mail address, no advertising and no tracking. Your internet address is not kept. To stop misuse, the site only counts how often it asks for something, in a form that cannot be read back.',
+            'Your name, your e-mail address and your progress are deleted from the server. What you did stays in this browser. Certificates stay valid, and you can remove each of them on the page of its exam.',
           )}
         </p>
+        {form === 'delete' ? (
+          <div className="row">
+            <button type="button" className="btn primary" disabled={state === 'busy'} onClick={remove}>
+              {t('Delete it for good')}
+            </button>
+            <button type="button" className="btn" onClick={() => setForm('')}>
+              {t('Keep it')}
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="btn" onClick={() => setForm('delete')}>
+            {t('Delete your account')}
+          </button>
+        )}
+        {typeof state === 'object' && <Trouble code={state.failed} />}
       </section>
+    </>
+  );
+}
+
+function Kept() {
+  return (
+    <section className="devices">
+      <h2>{t('What the server keeps')}</h2>
+      <p>{t('Names are encrypted, each with a key that the server does not keep. Somebody who steals the database cannot read them.')}</p>
+      <ul className="kept">
+        <li>
+          {t(
+            'For an account: your name, your e-mail address and your progress, locked with your Google account. No password, because Google checks who you are.',
+          )}
+        </li>
+        <li>
+          {t(
+            'For an exam: the name and the date, until you hand it in. If you do not pass, the name is deleted. Your answers stay, without a name.',
+          )}
+        </li>
+        <li>
+          {t('For a certificate: the name, the date and the score. Only its number opens it. You can remove it on the page of the exam.')}
+        </li>
+        <li>{t('For a code: which steps you have seen, your practice scores and your certificates. Only the code opens it.')}</li>
+        <li>{t('For a report: the message and the address of the page.')}</li>
+      </ul>
+      <p>
+        {t(
+          'No advertising and no tracking. Your internet address is not kept. To stop misuse, the site only counts how often it asks for something, in a form that cannot be read back.',
+        )}{' '}
+        <Link to="/privacy">{t('Read the whole privacy policy')}</Link>
+      </p>
+    </section>
+  );
+}
+
+export function Progress() {
+  const account = useAccount();
+  return (
+    <main className="page progress-page">
+      {account ? (
+        <Me {...account.profile} />
+      ) : (
+        <>
+          <h1>{t('Your progress')}</h1>
+          <Welcome />
+          <Clouds />
+          <Devices />
+        </>
+      )}
+      <Kept />
       <Footer />
     </main>
   );

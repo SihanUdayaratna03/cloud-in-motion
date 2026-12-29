@@ -83,7 +83,7 @@ function send(closing = false) {
   clearTimeout(timer);
   waiting = undefined;
   // A failure here is harmless: the next change, or handing in, sends all answers again.
-  call('POST', 'exam/save', { id: sitting.id, answers: sitting.answers }, closing).catch(() => {});
+  call('POST', 'exam/save', { id: sitting.id, answers: sitting.answers }, { keepalive: closing }).catch(() => {});
 }
 if (typeof document !== 'undefined')
   document.addEventListener('visibilitychange', () => {

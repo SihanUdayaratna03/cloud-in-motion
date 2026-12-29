@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import type { Progress } from '../../shared/exam';
+import { accountNow, forgetHere, onAccount, setProfile } from './account';
 import { call, codeOf } from './api';
 import { examsNow, subscribe as onExams, takeCertificates } from './exam';
 import { progressNow, subscribe as onProgress, takeProgress } from './store';
 
-/** Keeps the progress of this browser and the server the same, for people who asked for it. */
+/** Keeps the progress of this browser and the server the same: under the account of a signed-in person, or else under a code. */
 interface State {
   code?: string;
   status: 'off' | 'busy' | 'saved' | 'offline';
@@ -24,6 +25,9 @@ const read = () => {
 const first = read();
 let state: State = { code: first, status: first ? 'saved' : 'off' };
 let timer: ReturnType<typeof setTimeout> | undefined;
+/** How the saving goes for a signed-in person. */
+let accountStatus: State['status'] = 'saved';
+export const accountSaving = () => accountStatus;
 
 function set(next: State) {
   if (next.code !== state.code)
@@ -46,7 +50,7 @@ export const useSync = () =>
     () => state,
   );
 
-const mine = (): Progress => ({
+export const mine = (): Progress => ({
   ...progressNow(),
   certificates: Object.fromEntries(Object.entries(examsNow().certificate).flatMap(([k, c]) => (c ? [[k, c]] : []))),
 });
@@ -55,20 +59,57 @@ const mine = (): Progress => ({
 let dirty = false;
 let taking = false;
 
+/** Takes over what the server knows. */
+export function take(all: Progress, sent: Progress) {
+  taking = true;
+  takeProgress(all);
+  takeCertificates(all.certificates ?? {}, sent.certificates ?? {});
+  taking = false;
+}
+
 /** Sends what is new here, and takes over what is new there. */
 async function exchange(code: string) {
   dirty = false;
   const progress = mine();
-  const all = await call<Progress>('POST', 'progress', { code, progress });
-  taking = true;
-  takeProgress(all);
-  takeCertificates(all.certificates, progress.certificates);
-  taking = false;
+  take(await call<Progress>('POST', 'progress', { code, progress }), progress);
+}
+
+/** The same for a signed-in person. */
+async function exchangeAccount() {
+  const signed = accountNow()!;
+  dirty = false;
+  const progress = mine();
+  try {
+    const all = await call<{ progress: Progress; profile: Parameters<typeof setProfile>[0] }>(
+      'POST',
+      'me',
+      { progress },
+      { token: signed.token },
+    );
+    setProfile(all.profile);
+    take(all.progress, progress);
+  } catch (e) {
+    if (codeOf(e) === 'signed-out') forgetHere();
+    throw e;
+  }
 }
 
 async function refresh() {
   clearTimeout(timer);
   timer = undefined;
+  if (accountNow()) {
+    accountStatus = 'busy';
+    listeners.forEach((l) => l());
+    try {
+      await exchangeAccount();
+      accountStatus = 'saved';
+    } catch {
+      accountStatus = 'offline';
+    }
+    listeners.forEach((l) => l());
+    if (dirty) later();
+    return;
+  }
   const { code } = state;
   if (!code) return;
   set({ code, status: 'busy' });
@@ -81,8 +122,8 @@ async function refresh() {
   if (dirty) later();
 }
 function later() {
-  if (!state.code || taking) return;
-  if (state.status === 'busy') dirty = true;
+  if ((!state.code && !accountNow()) || taking) return;
+  if (state.status === 'busy' || accountStatus === 'busy') dirty = true;
   else timer ??= setTimeout(refresh, 8_000);
 }
 
@@ -90,11 +131,23 @@ function later() {
 export function startSync() {
   onProgress(later);
   onExams(later);
-  if (state.code) void refresh();
+  // Only a new sign-in needs the server at once; a changed name or e-mail address does not.
+  let token = accountNow()?.token;
+  onAccount(() => {
+    const now = accountNow()?.token;
+    if (now && now !== token) void refresh();
+    token = now;
+  });
+  if (state.code || accountNow()) void refresh();
   addEventListener('online', () => void refresh());
   document.addEventListener('visibilitychange', () => {
     // Somebody who switches to another device expects to find everything there.
-    if (document.visibilityState === 'hidden' ? timer !== undefined : state.status === 'offline') void refresh();
+    if (
+      document.visibilityState === 'hidden'
+        ? timer !== undefined
+        : state.status === 'offline' || accountStatus === 'offline' || accountNow()
+    )
+      void refresh();
   });
 }
 
@@ -127,3 +180,9 @@ export async function deleteCopy() {
 }
 /** Stops on this device. The copy and the other devices stay as they are. */
 export const leave = () => set({ status: 'off' });
+
+export const useSaving = () =>
+  useSyncExternalStore((l) => {
+    listeners.add(l);
+    return () => void listeners.delete(l);
+  }, accountSaving);

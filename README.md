@@ -65,7 +65,7 @@ You give your name and the date before you start. A server sets the questions, k
 
 Anybody can [check a certificate](https://cloud-in-motion.vercel.app/certificate) by its number. Nobody watches the person who sits the exam, and it is not an AWS or Microsoft certification.
 
-There is also a glossary, a list of commands, and a search over everything (`Ctrl K`). The arrow keys move through a lesson. Your progress stays in your browser. To go on with it on a phone or another computer, get a code on the [progress page](https://cloud-in-motion.vercel.app/progress). There is no account and no e-mail address.
+There is also a glossary, a list of commands, and a search over everything (`Ctrl K`). The arrow keys move through a lesson. Your progress stays in your browser. Sign in with Google on the [profile page](https://cloud-in-motion.vercel.app/profile), and it is the same on every device; or get a code instead, with no account at all. The [privacy policy](https://cloud-in-motion.vercel.app/privacy) says what is kept.
 
 ## සිංහලෙන්
 
@@ -191,7 +191,7 @@ lesson({
 
 <p align="center"><img src="docs/images/example.webp" width="62%" alt="The picture that the code draws: a web server and a database in a private network"></p>
 
-The exams, the certificates and the shared progress have a server of their own, in TypeScript on Vercel Functions with a Neon Postgres database. Its code is in a private repository, because the exam questions are there too.
+The exams, the certificates, the accounts and the shared progress have a server of their own, in TypeScript on Vercel Functions with a Neon Postgres database. Its code is in a private repository, because the exam questions are there too.
 
 ```mermaid
 flowchart LR

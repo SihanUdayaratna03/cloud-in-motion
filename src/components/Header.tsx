@@ -4,6 +4,7 @@ import { Link } from '../lib/router';
 import { cloudList } from '../clouds';
 import { setLang, t, twinOf, useLang, type Lang } from '../i18n';
 import type { Cloud, CloudId } from '../clouds/types';
+import { useAccount } from '../lib/account';
 import { Search } from './Search';
 
 const NAV = [
@@ -69,6 +70,7 @@ function Language() {
 export function Header({ path, cloud }: { path: string; cloud?: Cloud }) {
   const area = path.split('/').filter(Boolean)[1] ?? '';
   const [open, setOpen] = useState(false);
+  const account = useAccount();
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'light');
 
   useEffect(() => {
@@ -132,13 +134,17 @@ export function Header({ path, cloud }: { path: string; cloud?: Cloud }) {
           <kbd>Ctrl K</kbd>
         </button>
         <Link
-          to="/progress"
-          className="square"
-          aria-label={t('Your progress')}
-          title={t('Your progress')}
-          aria-current={path === '/progress' ? 'page' : undefined}
+          to="/profile"
+          className={`square ${account ? 'signed' : ''}`}
+          aria-label={account ? t('Your profile: {name}', { name: account.profile.name }) : t('Your progress')}
+          title={account ? account.profile.name : t('Your progress')}
+          aria-current={path === '/profile' || path === '/progress' ? 'page' : undefined}
         >
-          <Icon name="user" size={18} />
+          {account ? (
+            <span aria-hidden="true">{[...account.profile.name.trim()][0]?.toUpperCase() ?? '?'}</span>
+          ) : (
+            <Icon name="user" size={18} />
+          )}
         </Link>
         <button
           type="button"

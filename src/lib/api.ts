@@ -12,12 +12,14 @@ export async function call<T>(
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   path: string,
   body?: unknown,
-  keepalive = false,
+  { keepalive = false, token }: { keepalive?: boolean; token?: string } = {},
 ): Promise<T> {
   let answer: Response;
   try {
     answer = await fetch(`${SERVER}/api/${path}`, {
       method,
+      // The session token of a signed-in person. There are no cookies.
+      headers: token ? { authorization: `Bearer ${token}` } : undefined,
       body: body === undefined ? undefined : JSON.stringify(body),
       // Lets the last answers go out while the page closes.
       keepalive,
