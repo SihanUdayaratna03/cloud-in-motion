@@ -6,6 +6,7 @@ import { Trouble } from '../components/Trouble';
 import { Icon } from '../engine/icons';
 import { NAME_MAX, NEEDED, RULES, type Item } from '../../shared/exam';
 import { t, useLang, type Lang } from '../i18n';
+import { accountNow } from '../lib/account';
 import { codeOf } from '../lib/api';
 import { answer, correctName, finish, flag, removeCertificate, start, useExams, type Marked, type Sitting } from '../lib/exam';
 import { Link } from '../lib/router';
@@ -40,7 +41,7 @@ function Intro({ level, lost }: { level: number; lost: boolean }) {
   const { seen } = useProgress();
   const { name } = cloud.levels[level];
   const open = openLessons(cloud, level, seen);
-  const [who, setWho] = useState('');
+  const [who, setWho] = useState(() => accountNow()?.profile.name ?? '');
   const [date, setDate] = useState(today);
 
   const [state, setState] = useState<'' | 'busy' | { failed: string }>('');

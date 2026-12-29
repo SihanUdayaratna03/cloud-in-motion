@@ -19,6 +19,8 @@ export function Footer() {
         ))}
         <a href="https://github.com/SihanUdayaratna03/cloud-in-motion">{t('Source code on GitHub')}</a>
         <Link to="/certificate">{t('Check a certificate')}</Link>
+        <Link to="/privacy">{t('Privacy policy')}</Link>
+        <Link to="/terms">{t('Terms of use')}</Link>
         <Report />
       </div>
     </footer>

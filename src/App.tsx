@@ -14,7 +14,9 @@ import { LessonPage } from './pages/LessonPage';
 import { Notes } from './pages/Notes';
 import { Playground } from './pages/Playground';
 import { Practice } from './pages/Practice';
+import { Privacy, Terms } from './pages/Legal';
 import { Progress } from './pages/Progress';
+import { Signin } from './pages/Signin';
 import { Reference } from './pages/Reference';
 
 const NAME = 'Cloud in Motion';
@@ -50,7 +52,10 @@ function route(path: string) {
   const [first, ...rest] = path.split('/').filter(Boolean);
   if (!first) return { title: t('Learn AWS and Azure, visually'), page: <Landing /> };
   if (first === 'compare') return { title: t('AWS and Azure side by side'), page: <Compare /> };
-  if (first === 'progress') return { title: t('Your progress'), page: <Progress /> };
+  if (first === 'progress' || first === 'profile') return { title: t('Your progress'), page: <Progress /> };
+  if (first === 'signin') return { title: t('Signing you in'), page: <Signin /> };
+  if (first === 'privacy') return { title: t('Privacy policy'), page: <Privacy /> };
+  if (first === 'terms') return { title: t('Terms of use'), page: <Terms /> };
   if (first === 'certificate')
     return { title: t('Check a certificate'), page: <CertificatePage key={rest[0]} number={rest[0] && decodeURIComponent(rest[0])} /> };
   if (isCloud(first)) {

@@ -76,3 +76,14 @@ export const covers: Record<CloudId, [string, string, string]> = {
     'Network security, conditional access, policy and landing zones, encryption, threat detection, Kubernetes, AI apps and recovery.',
   ],
 };
+
+/** The person behind an account, as Google told the server at the last sign-in. */
+export interface Profile {
+  name: string;
+  email: string;
+  /** The day the account was made, as 2026-12-30. */
+  since: string;
+}
+
+/** The sign-in client of the site in Google Cloud. It is public: it only names the site to Google. */
+export const GOOGLE_CLIENT = '620222128960-38gp1l2elado1hmifb8ugdtmq6h755tj.apps.googleusercontent.com';
