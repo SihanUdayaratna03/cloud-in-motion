@@ -3,6 +3,7 @@ import { isCloud } from './clouds';
 import { CloudContext } from './clouds/context';
 import type { Cloud } from './clouds/types';
 import { Header } from './components/Header';
+import { ShapeDefs } from './engine/Shapes';
 import { cloudsNow, t, useLang } from './i18n';
 import { Link, usePath } from './lib/router';
 import { CloudHome } from './pages/CloudHome';
@@ -78,6 +79,7 @@ export function App() {
       <a className="skip" href="#main">
         {t('Skip to content')}
       </a>
+      <ShapeDefs />
       <Header path={path} cloud={cloud} />
       <div id="main" tabIndex={-1} key={cloud?.id ?? 'both'}>
         {page}

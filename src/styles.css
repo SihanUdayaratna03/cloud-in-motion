@@ -332,7 +332,7 @@ h2:focus {
   --c: var(--cat-neutral);
 }
 .node .f-top {
-  fill: color-mix(in oklab, var(--c) 58%, white);
+  fill: color-mix(in oklab, var(--c) 60%, white);
 }
 .node .f-left {
   fill: var(--c);
@@ -340,56 +340,122 @@ h2:focus {
 .node .f-right {
   fill: color-mix(in oklab, var(--c) 72%, #0c1522);
 }
+/* A hairline in the wall's own colour closes the gap between two walls. */
 .node .f-top,
 .node .f-left,
 .node .f-right {
-  stroke: var(--facet, none);
-  stroke-width: 1;
+  stroke-width: 0.6;
   stroke-linejoin: round;
+}
+.node .deep .f-top {
+  fill: color-mix(in oklab, var(--c) 85%, white);
+}
+.node .deep .f-left {
+  fill: color-mix(in oklab, var(--c) 78%, #0c1522);
+}
+.node .deep .f-right {
+  fill: color-mix(in oklab, var(--c) 56%, #0c1522);
 }
 .node .paper .f-top {
   fill: #fff;
 }
 .node .paper .f-left {
-  fill: #f5f8fa;
+  fill: #f6f9fb;
 }
 .node .paper .f-right {
-  fill: #b9c5cf;
+  fill: #c3ced8;
+}
+.node .shine {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.62);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+.node .shine.soft {
+  stroke: rgb(255 255 255 / 0.28);
+}
+.node .wash {
+  fill: color-mix(in oklab, var(--c) 13%, white);
 }
 .node .band {
   fill: var(--c);
 }
+.node .band.lit {
+  fill: color-mix(in oklab, var(--c) 72%, white);
+}
 .node .dot {
   fill: #fff;
 }
+.node .pill {
+  fill: rgb(255 255 255 / 0.82);
+}
+.node .text-line {
+  stroke: color-mix(in oklab, var(--c) 42%, white);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
 .node .slot {
-  fill: rgb(8 16 28 / 0.42);
+  fill: rgb(8 16 28 / 0.4);
+}
+.node .bay {
+  fill: rgb(255 255 255 / 0.17);
+}
+.node .vent {
+  stroke: rgb(8 16 28 / 0.34);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.node .window {
+  fill: rgb(8 16 28 / 0.36);
+}
+.node .window.lit {
+  fill: #ffe39a;
+}
+.node .platter {
+  fill: #e6edf2;
+}
+.node .roller {
+  fill: rgb(255 255 255 / 0.78);
+}
+.node .scan {
+  fill: color-mix(in oklab, var(--c) 24%, transparent);
 }
 .node .led {
   fill: #b9f7c4;
 }
 .node .rib,
-.node .mesh {
+.node .mesh,
+.node .ring,
+.node .arm {
   fill: none;
-  stroke: rgb(255 255 255 / 0.65);
+  stroke: rgb(255 255 255 / 0.55);
   stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.node .ring {
+  stroke: rgb(255 255 255 / 0.42);
+  stroke-width: 1.1;
+}
+.node .arm {
+  stroke: #f4f8fa;
+  stroke-width: 2.2;
 }
 .node .glyph {
   fill: none;
   stroke: #fff;
-  stroke-width: 2.2;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.node .tile-glyph,
 .node .glyph.dark {
   stroke: #0c1522;
 }
 .node .glyph.tint {
-  stroke: color-mix(in oklab, var(--c) 82%, #0c1522);
+  stroke: color-mix(in oklab, var(--c) 84%, #0c1522);
 }
 .node .shadow {
-  fill: var(--shadow);
+  opacity: var(--shadow-o);
 }
 .node.dim {
   filter: var(--dim);
@@ -1342,12 +1408,23 @@ h2:focus {
     grid-template-rows: auto clamp(17rem, 42dvh, 27rem) auto;
   }
   .lesson-title {
-    padding: 1rem 1.25rem 0;
+    padding: 1rem 4.5rem 0 1.25rem;
   }
+  /* Next to the title, where it cannot cover a name in the picture. */
   .pause {
-    top: auto;
-    bottom: 0.75rem;
-    right: 0.75rem;
+    top: 1rem;
+    right: 1.25rem;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+  }
+  .pause span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .panel {
     flex: 1;

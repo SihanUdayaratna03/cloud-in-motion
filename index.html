@@ -4,22 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Learn AWS and Azure, visually | Cloud in Motion</title>
-    <meta name="description" content="Free animated lessons on AWS and Azure in English and Sinhala, from the basics to industry level. Plain notes on what each service does, a playground to break things in, and practice questions." />
+    <meta
+      name="description"
+      content="Free animated lessons on AWS and Azure in English and Sinhala, from the basics to industry level. Plain notes on what each service does, a playground to break things in, and practice questions."
+    />
     <meta property="og:title" content="Cloud in Motion" />
-    <meta property="og:description" content="Learn AWS and Azure from the basics with step-by-step animated lessons, in English and Sinhala." />
+    <meta
+      property="og:description"
+      content="Learn AWS and Azure from the basics with step-by-step animated lessons, in English and Sinhala."
+    />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://cloud-in-motion.vercel.app/" />
     <meta property="og:image" content="https://cloud-in-motion.vercel.app/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0b2340" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <script>
       var c = location.pathname.split('/')[1];
       document.documentElement.dataset.cloud = c === 'aws' || c === 'azure' ? c : 'both';
       try {
         var t = localStorage.getItem('theme');
-        document.documentElement.dataset.theme =
-          t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       } catch (e) {
         document.documentElement.dataset.theme = 'light';
       }

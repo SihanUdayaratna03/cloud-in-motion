@@ -23,6 +23,11 @@ export const onLeft = (x: number, y: number, z: number) => {
   return `matrix(${CX},${CY},0,1,${a},${b})`;
 };
 
+export const onRight = (x: number, y: number, z: number) => {
+  const [a, b] = iso(x, y, z);
+  return `matrix(${CX},${-CY},0,1,${a},${b})`;
+};
+
 /** Footprint radius and height of each kind, used for labels and framing. */
 export const SIZE: Record<Kind, { r: number; h: number }> = {
   server: { r: 0.65, h: 1.9 },
@@ -31,13 +36,13 @@ export const SIZE: Record<Kind, { r: number; h: number }> = {
   tile: { r: 0.8, h: 0.4 },
   card: { r: 0.55, h: 1.7 },
   browser: { r: 0.6, h: 1.6 },
-  person: { r: 0.45, h: 1.5 },
+  person: { r: 0.45, h: 1.6 },
   queue: { r: 1, h: 0.75 },
-  gate: { r: 0.8, h: 1.6 },
+  gate: { r: 0.8, h: 1.65 },
   globe: { r: 0.6, h: 1.7 },
   container: { r: 0.8, h: 1 },
   block: { r: 0.65, h: 1.1 },
-  disk: { r: 0.75, h: 0.55 },
+  disk: { r: 0.75, h: 0.45 },
   building: { r: 1, h: 1.9 },
 };
 
