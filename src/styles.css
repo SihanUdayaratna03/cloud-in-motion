@@ -2234,7 +2234,7 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
     display: none;
   }
 }
-@media (max-width: 78rem) {
+@media (max-width: 84rem) {
   .top nav:not(.few) ~ .tools .langs > .icon,
   .top nav:not(.few) ~ .tools .langs .long {
     display: none;
@@ -2245,6 +2245,34 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
 }
 @media (min-width: 64.01rem) and (max-width: 76rem) {
   .top nav:not(.few) a .icon {
+    display: none;
+  }
+}
+@media (min-width: 64.01rem) and (max-width: 72rem) {
+  .top nav:not(.few) a {
+    padding: 0 0.45rem;
+  }
+}
+/* Small phones */
+@media (max-width: 25.5rem) {
+  .top {
+    gap: 0.35rem;
+    padding: 0 0.6rem;
+  }
+  .top .tools {
+    gap: 0.3rem;
+  }
+  .top .square,
+  .top .search-open {
+    min-width: 2.25rem;
+  }
+  .top .switch a,
+  .langs button {
+    padding: 0 0.45rem;
+  }
+}
+@media (max-width: 21.5rem) {
+  .brand .mark {
     display: none;
   }
 }
@@ -2991,6 +3019,192 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
   font-weight: 600;
 }
 
+.trouble {
+  max-width: 44rem;
+  padding: 0.75rem 1rem;
+  border-left: 0.25rem solid var(--bad);
+  background: var(--paper);
+}
+.exam .trouble {
+  margin-top: 1rem;
+}
+.exam-form .trouble {
+  margin-top: 0;
+}
+.as-link {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.foot-links .as-link {
+  min-height: 0;
+}
+.check-link + .report-open {
+  display: block;
+  margin-top: 0.75rem;
+  color: var(--soft);
+}
+.certificate h3 {
+  margin-top: 2.5rem;
+}
+.certificate h3 + p {
+  margin-top: 0.35rem;
+}
+.certificate-care {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+.share code {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 0.85rem;
+  padding: 0.6rem 0.85rem;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+}
+.relearn p {
+  margin-top: 0.6rem;
+}
+.rename small {
+  color: var(--soft);
+}
+.rename p {
+  flex: 1 1 100%;
+  max-width: 44rem;
+}
+.look {
+  max-width: 34rem;
+  margin-top: 2rem;
+}
+.look + .hint,
+.look ~ .trouble {
+  margin-top: 1.25rem;
+}
+.genuine {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.genuine .icon {
+  flex: none;
+  color: var(--good);
+}
+.exam .plain-facts dd {
+  font-size: 1.375rem;
+}
+
+/* Progress */
+.progress-clouds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 4rem;
+  margin-top: 2rem;
+}
+.progress-clouds li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(4rem, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+}
+.progress-clouds ul {
+  margin: 0.75rem 0 1.25rem;
+}
+.progress-clouds progress {
+  width: 100%;
+  height: 0.5rem;
+}
+.progress-clouds li span {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.progress-clouds li a {
+  grid-column: 2 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.devices {
+  max-width: 46rem;
+  margin-top: 3rem;
+  padding-top: 1.75rem;
+  border-top: 2px solid var(--ink);
+}
+.devices p {
+  margin-top: 0.6rem;
+}
+.devices > .btn,
+.devices .row {
+  margin-top: 1.25rem;
+}
+.devices .rename {
+  margin-top: 1.75rem;
+}
+.sync-code {
+  font: 700 clamp(1.5rem, 6.5vw, 2.25rem)/1.2 var(--font-head);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  user-select: all;
+}
+.kept {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+
+/* Report */
+.report {
+  width: min(34rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--paper);
+  color: var(--ink);
+}
+.report::backdrop {
+  background: rgb(4 12 22 / 0.55);
+}
+.report form {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+.report label {
+  display: grid;
+  gap: 0.5rem;
+}
+.report textarea {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  resize: vertical;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--ground);
+  color: var(--ink);
+  font: inherit;
+}
+
+@media (max-width: 58rem) {
+  .progress-clouds {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 58rem) {
   .exam-bar {
     grid-template-columns: minmax(0, 1fr) auto;

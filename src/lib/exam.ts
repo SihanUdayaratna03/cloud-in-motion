@@ -1,46 +1,31 @@
 import { useSyncExternalStore } from 'react';
-import type { Cloud } from '../clouds/types';
-import { NEEDED, RULES, type ExamQuestion } from '../exams';
+import type { Certificate, Item, Paper, Result } from '../../shared/exam';
+import { call, codeOf } from './api';
 
-/** A question of the sitting: from the exam file, or from the quiz of a lesson. The words come later, in the current language. */
-export interface Pick {
-  own: boolean;
-  slug: string;
-  n: number;
-  /** The order in which the answers appear. */
-  order: number[];
-}
 export interface Sitting {
+  /** Given by the server. Whoever has it can answer this exam, so it stays in this browser. */
+  id: string;
   name: string;
-  /** The date of the exam, as 2026-12-30. */
-  date: string;
-  /** When the clock started, in milliseconds. */
-  started: number;
-  picks: Pick[];
-  /** The chosen answer as its number in the file, or null. */
+  /** When the time is over, by the clock of this device. */
+  ends: number;
+  items: Item[];
+  /** The chosen answer as its place in the order shown, or null. */
   answers: (number | null)[];
   flags: boolean[];
 }
-export interface Result {
-  picks: Pick[];
-  answers: (number | null)[];
-  right: number;
-  passed: boolean;
+/** The last result, with the paper it belongs to. */
+export interface Marked extends Result {
+  items: Item[];
 }
-export interface Certificate {
-  name: string;
-  date: string;
-  /** In percent. */
-  score: number;
-  number: string;
-}
+/** A certificate, and the sitting that it came from. */
+export type Kept = Certificate & { sitting: string };
 interface Saved {
   sitting: Record<string, Sitting | undefined>;
-  result: Record<string, Result | undefined>;
-  certificate: Record<string, Certificate | undefined>;
+  result: Record<string, Marked | undefined>;
+  certificate: Record<string, Kept | undefined>;
 }
 
-const KEY = 'cloud-in-motion-exams';
+const KEY = 'cloud-in-motion-papers';
 const listeners = new Set<() => void>();
 
 function load(): Saved {
@@ -62,81 +47,101 @@ function save(next: Saved) {
   }
   listeners.forEach((l) => l());
 }
+const put = (id: string, part: { sitting?: Sitting | null; result?: Marked | null; certificate?: Kept | null }) => {
+  const next = { ...data };
+  for (const [key, value] of Object.entries(part))
+    Object.assign(next, { [key]: { ...next[key as keyof Saved], [id]: value ?? undefined } });
+  save(next);
+};
 
-export const useExams = () =>
-  useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
+export const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+};
+export const useExams = () => useSyncExternalStore(subscribe, () => data);
+export const examsNow = () => data;
+
+/** Asks the server for a paper. The clock starts when it arrives. */
+export async function start(id: string, name: string, date: string) {
+  const paper = await call<Paper>('POST', 'exam/start', { exam: id, name, date });
+  put(id, {
+    result: null,
+    sitting: {
+      id: paper.id,
+      name,
+      ends: Date.now() + paper.left,
+      items: paper.items,
+      answers: paper.items.map(() => null),
+      flags: paper.items.map(() => false),
     },
-    () => data,
-  );
-
-const shuffle = <T>(list: T[]) => {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
-
-/** All practical questions of the level, and one each from ten of its lessons. */
-export function draw(cloud: Cloud, slugs: string[], own: ExamQuestion[]): Pick[] {
-  const practical = own.map((x, n): Pick => ({ own: true, slug: x.slug, n, order: shuffle(x.options.map((_, i) => i)) }));
-  const lessons = shuffle(slugs)
-    .slice(0, RULES.questions - practical.length)
-    .map((slug): Pick => {
-      const { quiz } = cloud.lessons.find((l) => l.slug === slug)!;
-      const n = Math.floor(Math.random() * quiz.length);
-      return { own: false, slug, n, order: shuffle(quiz[n].options.map((_, i) => i)) };
-    });
-  return shuffle([...practical, ...lessons]);
-}
-
-export const rightAnswer = (cloud: Cloud, p: Pick) => (p.own ? 0 : cloud.lessons.find((l) => l.slug === p.slug)!.quiz[p.n].answer);
-export const endsAt = (s: Sitting) => s.started + RULES.minutes * 60_000;
-
-export function mark(cloud: Cloud, picks: Pick[], answers: (number | null)[]): Result {
-  const right = picks.filter((p, i) => answers[i] === rightAnswer(cloud, p)).length;
-  return { picks, answers, right, passed: right >= NEEDED };
-}
-
-const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const code = () => [...crypto.getRandomValues(new Uint8Array(6))].map((b) => LETTERS[b % LETTERS.length]).join('');
-
-export function start(id: string, who: { name: string; date: string }, picks: Pick[]) {
-  const sitting: Sitting = { ...who, started: Date.now(), picks, answers: picks.map(() => null), flags: picks.map(() => false) };
-  save({ ...data, sitting: { ...data.sitting, [id]: sitting }, result: { ...data.result, [id]: undefined } });
-}
-
-const change = (id: string, edit: (s: Sitting) => Partial<Sitting>) => {
-  const s = data.sitting[id];
-  if (s) save({ ...data, sitting: { ...data.sitting, [id]: { ...s, ...edit(s) } } });
-};
-export const answer = (id: string, at: number, option: number) =>
-  change(id, (s) => ({ answers: s.answers.map((a, i) => (i === at ? option : a)) }));
-export const flag = (id: string, at: number) => change(id, (s) => ({ flags: s.flags.map((f, i) => (i === at ? !f : f)) }));
-
-export function finish(id: string, cloud: Cloud, level: number) {
-  const s = data.sitting[id];
-  if (!s) return;
-  const result = mark(cloud, s.picks, s.answers);
-  const score = Math.round((result.right / s.picks.length) * 100);
-  const before = data.certificate[id];
-  // A second pass replaces the certificate only when it is better.
-  const certificate =
-    result.passed && score > (before?.score ?? 0)
-      ? { name: s.name, date: s.date, score, number: `${cloud.id.toUpperCase()}-${level + 1}-${code()}` }
-      : before;
-  save({
-    sitting: { ...data.sitting, [id]: undefined },
-    result: { ...data.result, [id]: result },
-    certificate: { ...data.certificate, [id]: certificate },
   });
 }
 
-export function rename(id: string, name: string) {
-  const c = data.certificate[id];
-  if (c && name.trim()) save({ ...data, certificate: { ...data.certificate, [id]: { ...c, name: name.trim() } } });
+/* The answers go to the server a few seconds after each change, so that they count even if this browser never comes back. */
+let waiting: { sitting: Sitting; timer: ReturnType<typeof setTimeout> } | undefined;
+function send(closing = false) {
+  if (!waiting) return;
+  const { sitting, timer } = waiting;
+  clearTimeout(timer);
+  waiting = undefined;
+  // A failure here is harmless: the next change, or handing in, sends all answers again.
+  call('POST', 'exam/save', { id: sitting.id, answers: sitting.answers }, closing).catch(() => {});
+}
+if (typeof document !== 'undefined')
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') send(true);
+  });
+
+export function answer(id: string, at: number, option: number) {
+  const s = data.sitting[id];
+  if (!s) return;
+  const sitting = { ...s, answers: s.answers.map((a, i) => (i === at ? option : a)) };
+  put(id, { sitting });
+  if (waiting) clearTimeout(waiting.timer);
+  waiting = { sitting, timer: setTimeout(send, 5_000) };
+}
+export function flag(id: string, at: number) {
+  const s = data.sitting[id];
+  if (s) put(id, { sitting: { ...s, flags: s.flags.map((f, i) => (i === at ? !f : f)) } });
+}
+
+/** Hands in the exam. Says why it did not work, or nothing. */
+export async function finish(id: string): Promise<string | undefined> {
+  const s = data.sitting[id];
+  if (!s) return;
+  if (waiting) clearTimeout(waiting.timer);
+  waiting = undefined;
+  try {
+    const result = await call<Result>('POST', 'exam/finish', { id: s.id, answers: s.answers });
+    const before = data.certificate[id];
+    // A second pass replaces the certificate only when it is better.
+    const better = result.certificate && result.certificate.score > (before?.score ?? 0);
+    put(id, {
+      sitting: null,
+      result: { ...result, items: s.items },
+      certificate: better ? { ...result.certificate!, sitting: s.id } : (before ?? null),
+    });
+  } catch (e) {
+    const code = codeOf(e);
+    if (code === 'unknown') put(id, { sitting: null });
+    return code;
+  }
+}
+
+export async function correctName(id: string, name: string) {
+  const c = data.certificate[id]!;
+  const next = await call<Certificate>('PATCH', 'certificate', { id: c.sitting, name });
+  put(id, { certificate: { ...next, sitting: c.sitting } });
+}
+export async function removeCertificate(id: string) {
+  await call('DELETE', 'certificate', { id: data.certificate[id]!.sitting });
+  put(id, { certificate: null, result: null });
+}
+
+/** Takes over what the server knows. A certificate that is newer than the question to the server stays. */
+export function takeCertificates(found: Record<string, Kept>, asked: Record<string, string>) {
+  const next = { ...found };
+  for (const [k, c] of Object.entries(data.certificate)) if (c && c.sitting !== asked[k] && c.score > (found[k]?.score ?? 0)) next[k] = c;
+  const same = Object.keys({ ...next, ...data.certificate }).every((k) => JSON.stringify(next[k]) === JSON.stringify(data.certificate[k]));
+  if (!same) save({ ...data, certificate: next });
 }

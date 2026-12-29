@@ -8,11 +8,13 @@ import { cloudsNow, t, useLang } from './i18n';
 import { Link, usePath } from './lib/router';
 import { CloudHome } from './pages/CloudHome';
 import { Exam } from './pages/Exam';
+import { CertificatePage } from './pages/CertificatePage';
 import { Compare, Landing } from './pages/Landing';
 import { LessonPage } from './pages/LessonPage';
 import { Notes } from './pages/Notes';
 import { Playground } from './pages/Playground';
 import { Practice } from './pages/Practice';
+import { Progress } from './pages/Progress';
 import { Reference } from './pages/Reference';
 
 const NAME = 'Cloud in Motion';
@@ -48,6 +50,9 @@ function route(path: string) {
   const [first, ...rest] = path.split('/').filter(Boolean);
   if (!first) return { title: t('Learn AWS and Azure, visually'), page: <Landing /> };
   if (first === 'compare') return { title: t('AWS and Azure side by side'), page: <Compare /> };
+  if (first === 'progress') return { title: t('Your progress'), page: <Progress /> };
+  if (first === 'certificate')
+    return { title: t('Check a certificate'), page: <CertificatePage key={rest[0]} number={rest[0] && decodeURIComponent(rest[0])} /> };
   if (isCloud(first)) {
     const hit = inside(clouds[first], ...rest);
     if (hit) return { ...hit, cloud: clouds[first] };

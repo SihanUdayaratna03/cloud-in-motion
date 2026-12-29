@@ -40,11 +40,23 @@ export const markScore = (slug: string, score: number) => {
   if (score > (data.best[slug] ?? -1)) save({ ...data, best: { ...data.best, [slug]: score } });
 };
 
-export const useProgress = () =>
-  useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
-    () => data,
-  );
+export const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+};
+export const useProgress = () => useSyncExternalStore(subscribe, () => data);
+export const progressNow = () => data;
+
+/** Adds what another device has done. */
+export function takeProgress(other: Saved) {
+  const seen = { ...data.seen };
+  const best = { ...data.best };
+  let more = false;
+  for (const [k, steps] of Object.entries(other.seen)) {
+    const mine = seen[k] ?? [];
+    const extra = steps.filter((n) => !mine.includes(n));
+    if (extra.length) [seen[k], more] = [[...mine, ...extra], true];
+  }
+  for (const [k, n] of Object.entries(other.best)) if (n > (best[k] ?? -1)) [best[k], more] = [n, true];
+  if (more) save({ seen, best });
+}

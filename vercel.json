@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "rewrites": [{ "source": "/((?!assets/|.*\\..*).*)", "destination": "/index.html" }]
+  "buildCommand": "npm run migrate && npm run build",
+  "regions": ["sin1"],
+  "headers": [{ "source": "/certificate/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }],
+  "rewrites": [{ "source": "/((?!api/|assets/|.*\\..*).*)", "destination": "/index.html" }]
 }

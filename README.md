@@ -59,13 +59,13 @@ In the [playground](https://cloud-in-motion.vercel.app/azure/playground) you bui
 
 Each level ends with an exam, separately for AWS and for Azure: 40 questions in 60 minutes, and 70% to pass. Most of them show something real, such as an error message, a policy, a route table or a bill, and ask what you would do.
 
-You give your name and the date before you start. If you pass, both go on a certificate that you can download as a PDF.
+You give your name and the date before you start. A server sets the questions, keeps the time and marks the answers. If you pass, you get a certificate with your name, the date, your score and a number of its own. You can download it as a PDF or a picture, and add it to your LinkedIn profile.
 
 <a href="https://cloud-in-motion.vercel.app/aws#lessons"><img src="docs/images/certificates.webp" width="100%" alt="Three certificates of achievement: AWS Builder Level, Azure Builder Level and AWS Industry Level"></a>
 
-The site has no server, so nobody checks who sat the exam. The certificate shows what you learned. It is not an AWS or Microsoft certification.
+Anybody can [check a certificate](https://cloud-in-motion.vercel.app/certificate) by its number. Nobody watches the person who sits the exam, and it is not an AWS or Microsoft certification.
 
-There is also a glossary, a list of commands, and a search over everything (`Ctrl K`). The arrow keys move through a lesson. Your progress stays in your browser.
+There is also a glossary, a list of commands, and a search over everything (`Ctrl K`). The arrow keys move through a lesson. Your progress stays in your browser. To go on with it on a phone or another computer, get a code on the [progress page](https://cloud-in-motion.vercel.app/progress). There is no account and no e-mail address.
 
 ## සිංහලෙන්
 
@@ -166,7 +166,9 @@ npm install
 npm run dev      # start a local server
 ```
 
-`npm test` checks every lesson, and `npm run build` makes the finished site in `dist/`.
+That is all. The exams and the certificates work too, with a small Postgres in memory that starts empty every time. To keep the data, set `DATABASE_URL` to a Postgres database and run `npm run migrate` once.
+
+`npm test` checks every lesson and the server, and `npm run build` makes the finished site in `dist/`.
 
 ## How it is built
 
@@ -189,15 +191,29 @@ lesson({
 
 <p align="center"><img src="docs/images/example.webp" width="62%" alt="The picture that the code draws: a web server and a database in a private network"></p>
 
+The exams, the certificates and the shared progress have a small server: Vercel Functions in `api`, and a Neon Postgres database.
+
+```mermaid
+flowchart LR
+  B[Browser] -->|name and date| S[exam/start]
+  S -->|40 questions, no answers| B
+  B -->|answers| F[exam/finish]
+  F -->|score and certificate| B
+  C[Anybody] -->|certificate number| K[certificate]
+  S & F & K --> D[(Postgres)]
+```
+
 | Folder | What it holds |
 | --- | --- |
 | `src/engine` | The grid, the shapes, the camera and the moving traffic |
 | `src/clouds/aws`, `src/clouds/azure` | Lessons, notes, map and reference for each cloud |
-| `src/exams` | The questions of the six exams, in English and Sinhala |
 | `src/clouds/twins.ts` | Which lesson matches which on the other cloud |
 | `src/i18n` | The language switch, and all Sinhala text in `src/i18n/si` |
 | `src/lib/sim.ts` | The model behind the playground |
 | `src/pages` | One file for each kind of page |
+| `api` | The addresses that the browser talks to |
+| `server` | What they do, and the tables of the database in `schema.sql` |
+| `server/exams` | The questions of the six exams, in English and Sinhala |
 | `tests` | Checks that every scene, flow, link and translation is valid |
 
 <details>
@@ -212,7 +228,20 @@ Write it as above. `src/engine/compact.ts` explains the short notation. Then add
 <details>
 <summary><b>Add an exam question</b></summary>
 
-The exams are plain text in `src/exams/*.txt`. Each question names its lesson and has both languages, and `src/exams/index.ts` explains the marks. `npm test` checks that every question is complete, and that the right answer is not usually the longest one.
+The exams are plain text in `server/exams/*.txt`. Each question names its lesson and has both languages, and `server/read-exam.ts` explains the marks. Run `npm run bank` after a change. `npm test` checks that every question is complete, and that the right answer is not usually the longest one.
+
+</details>
+
+<details>
+<summary><b>Look after the site</b></summary>
+
+Vercel runs `npm run migrate` before each build, so a change in `server/schema.sql` reaches the database with the release. These tables are worth a look in the Neon console:
+
+| Table | What it tells |
+| --- | --- |
+| `reports` | Mistakes that visitors wrote about, with the page |
+| `exam_overview` | How many people started, finished and passed each exam |
+| `hard_questions` | Which questions are answered wrong most often |
 
 </details>
 

@@ -1,18 +1,24 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { covers, NEEDED, RULES } from '../shared/exam';
+import { bank } from '../server/bank';
+import { draw, items } from '../server/exam';
+import { makeBank, printBank } from '../server/make-bank';
 import { cloudList } from '../src/clouds';
-import { loadExam, NEEDED, RULES, covers } from '../src/exams';
 import { pdf } from '../src/lib/certificate';
-import { draw, mark, rightAnswer } from '../src/lib/exam';
 
 const SINHALA = /[\u0d80-\u0dff]/;
 const code = (s: string) => [...s.matchAll(/`[^`]+`/g)].map((m) => m[0]).sort();
 
-describe('exams', async () => {
+describe('exams', () => {
+  it('uses the questions as they are in the files. If not, run `npm run bank`', () => {
+    expect(readFileSync('server/bank.js', 'utf8') === printBank(makeBank(cloudList))).toBe(true);
+  });
+
   for (const c of cloudList)
     for (const [k, level] of c.levels.entries()) {
-      const name = level.name.toLowerCase();
-      const own = await loadExam(c.id, name);
+      const id = `${c.id}/${level.name.toLowerCase()}`;
+      const { own } = bank[id];
 
       it(`${c.name} ${level.name} has the promised questions, about every lesson`, () => {
         expect(own.length).toBe(RULES.practical);
@@ -39,44 +45,42 @@ describe('exams', async () => {
         expect(longest.length).toBeLessThanOrEqual(RULES.practical * 0.45);
       });
 
-      it(`${c.name} ${level.name} draws a full paper and marks it`, () => {
-        const picks = draw(c, level.slugs, own);
+      it(`${c.name} ${level.name} sets a full paper that hides the answers`, () => {
+        const picks = draw(id);
         expect(picks.length).toBe(RULES.questions);
         expect(new Set(picks.map((p) => `${p.own}${p.slug}${p.n}`)).size).toBe(RULES.questions);
-        for (const p of picks) expect([...p.order].sort()).toEqual([0, 1, 2, 3]);
-        const all = picks.map((p) => rightAnswer(c, p));
-        expect(mark(c, picks, all)).toMatchObject({ right: 40, passed: true });
-        expect(
-          mark(
-            c,
-            picks,
-            all.map((a, i) => (i < NEEDED ? a : null)),
-          ),
-        ).toMatchObject({ right: 28, passed: true });
-        expect(
-          mark(
-            c,
-            picks,
-            all.map((a, i) => (i < NEEDED - 1 ? a : (a + 1) % 4)),
-          ),
-        ).toMatchObject({ right: 27, passed: false });
+        for (const p of picks) {
+          expect([...p.order].sort()).toEqual(p.order.map((_, i) => i));
+          const answer = p.own ? 0 : c.lessons.find((l) => l.slug === p.slug)!.quiz[p.n].answer;
+          expect(p.order[p.right]).toBe(answer);
+        }
+        const paper = items(id, picks);
+        expect(JSON.stringify(paper)).not.toMatch(/"(right|why|answer)"/);
+        for (const x of paper) if (x.own) expect(Object.keys(x)).not.toContain('order');
       });
     }
 
+  it('puts the right answer in every place', () => {
+    const places = Array.from({ length: 20 }, () => draw('aws/beginner')).flatMap((x) => x.map((p) => p.right));
+    for (const at of [0, 1, 2, 3]) expect(places.filter((p) => p === at).length).toBeGreaterThan(100);
+  });
+  it('needs 28 right answers', () => expect(NEEDED).toBe(28));
   it('has no stray lines in the exam files', () => {
-    const texts = cloudList.flatMap((c) => c.levels.map((l) => readFileSync(`src/exams/${c.id}-${l.name.toLowerCase()}.txt`, 'utf8')));
+    const texts = cloudList.flatMap((c) => c.levels.map((l) => readFileSync(`server/exams/${c.id}-${l.name.toLowerCase()}.txt`, 'utf8')));
     expect(texts.join('\n')).not.toMatch(/^[^#Qq|=x!\n]/m);
   });
 });
 
 describe('certificate file', () => {
   it('is a PDF whose table of contents points at its parts', () => {
-    const text = new TextDecoder('latin1').decode(pdf(new Uint8Array([255, 216, 255, 217]), 10, 7, ['Title (one)', 'සිංහල නම', 'A \\ B']));
+    const file = pdf(new Uint8Array([255, 216, 255, 217]), 10, 7, ['Title (one)', 'සිංහල නම', 'A \\ B'], 'https://example.com/a');
+    const text = new TextDecoder('latin1').decode(file);
     expect(text.startsWith('%PDF-1.4')).toBe(true);
     const offsets = [...text.matchAll(/^(\d{10}) 00000 n $/gm)].map((m) => +m[1]);
-    expect(offsets.length).toBe(7);
+    expect(offsets.length).toBe(8);
     offsets.forEach((o, i) => expect(text.slice(o, o + 8)).toContain(`${i + 1} 0 obj`));
     expect(text).toContain('(Title \\(one\\))');
+    expect(text).toContain('/URI (https://example.com/a)');
     expect(text.slice(+text.match(/startxref\n(\d+)/)![1]).startsWith('xref')).toBe(true);
   });
 });

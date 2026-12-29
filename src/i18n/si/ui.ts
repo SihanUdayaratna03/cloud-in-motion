@@ -328,8 +328,6 @@ export const ui: Record<string, string> = {
   'Date of the exam': 'Exam එක ලියන දවස',
   'The clock starts when you press the button, and it keeps running if you close the page.':
     'Button එක එබුවාම වෙලාව පටන් ගන්නවා. Page එක වැහුවත් වෙලාව දිගටම යනවා.',
-  'Your answers are saved in this browser as you go. You can change them until you hand in.':
-    'උත්තර මේ browser එකේ save වෙනවා. භාරදෙනකම් ඒවා වෙනස් කරන්න පුළුවන්.',
   'When the time is over, the exam is handed in by itself.': 'වෙලාව ඉවර වුණාම exam එක තනියම භාරදෙනවා.',
   'Start the exam': 'Exam එක පටන් ගන්න',
   'Time left': 'ඉතිරි වෙලාව',
@@ -356,8 +354,6 @@ export const ui: Record<string, string> = {
   'The file could not be made. Try the other format, or another browser.':
     'File එක හදන්න බැරි වුණා. අනික් format එක හරි වෙන browser එකක් හරි try කරන්න.',
   'Save the name': 'නම save කරන්න',
-  'The certificate is kept in this browser only, so download it now.':
-    'Certificate එක තියෙන්නේ මේ browser එකේ විතරයි. ඒ නිසා දැන්ම download කරගන්න.',
   'You passed the {cloud} exam: {level}': '{cloud} exam එක pass: {level}',
   'Not this time': 'මේ පාර නම් බැරි වුණා',
   'You need {n}. The lessons below will get you there.': '{n} ක් හරි වෙන්න ඕනෙ. පහළ තියෙන පාඩම් ආයෙ බැලුවොත් පුළුවන්.',
@@ -368,13 +364,95 @@ export const ui: Record<string, string> = {
   'What you got wrong': 'වැරදුණ ඒවා',
   'Take the exam again': 'Exam එක ආයෙ ලියන්න',
   'Go on to the next level: {level}': 'ඊළඟ මට්ටමට යමු: {level}',
-  'The questions could not be loaded. Check your connection and open the page again.':
-    'ප්‍රශ්න load කරන්න බැරි වුණා. Internet එක බලලා page එක ආයෙ open කරන්න.',
-  'Loading the questions': 'ප්‍රශ්න load වෙනවා',
   '{n} questions, mostly practical, {minutes} minutes, {pass}% to pass':
     'ප්‍රශ්න {n} ක්, වැඩි හරියක් practical, විනාඩි {minutes}, pass වෙන්න {pass}%',
   'Passed with {n}%. Open the certificate': '{n}% කින් pass. Certificate එක බලන්න',
   'Go on with the exam': 'Exam එක දිගටම ලියන්න',
   'Opens after {n} more lessons': 'තව පාඩම් {n} කින් open වෙනවා',
   'Take the exam': 'Exam එක ලියන්න',
+  // Server, certificates and progress
+  'Your answers are saved as you go. You can change them until you hand in.': 'උත්තර දෙන ගමන්ම save වෙනවා. භාරදෙනකම් ඒවා වෙනස් කරන්න පුළුවන්.',
+  'If you pass, anybody with the number of your certificate can see your name, your score and the date.':
+    'Pass වුණොත්, certificate එකේ අංකය දන්න ඕනෙම කෙනෙක්ට ඔයාගේ නම, ලකුණු සහ දවස බලන්න පුළුවන්.',
+  'Getting your questions': 'ප්‍රශ්න ගේනවා',
+  'The server no longer has that exam, so it could not be marked. You can start a new one.':
+    'ඒ exam එක තව server එකේ නැහැ. ඒ නිසා ලකුණු දෙන්න බැරි වුණා. අලුත් එකක් පටන් ගන්න පුළුවන්.',
+  'The time is over': 'වෙලාව ඉවරයි',
+  'Your answers are safe in this browser.': 'ඔයාගේ උත්තර මේ browser එකේ ආරක්ෂිතව තියෙනවා.',
+  'Marking your answers': 'උත්තර බලනවා',
+  'The server did not answer. Check your connection and try again.': 'Server එකෙන් උත්තරයක් ආවේ නැහැ. Internet එක බලලා ආයෙ try කරන්න.',
+  'This name cannot be printed. Use letters, and no more than {n} of them.': 'මේ නම print කරන්න බැහැ. අකුරු විතරක් දාන්න, උපරිමය අකුරු {n} යි.',
+  'The date must be today’s date.': 'අද දවසම දාන්න ඕනෙ.',
+  'Write a few words about the mistake first.': 'මුලින් වැරැද්ද ගැන වචන කීපයක් ලියන්න.',
+  'That was too often in one hour. Try again a little later.': 'මේ පැය ඇතුළේ ගොඩක් වාරයක් කළා. ටිකකින් ආයෙ try කරන්න.',
+  'Something went wrong on the server. Try again in a minute.': 'Server එකේ වැරැද්දක් වුණා. විනාඩියකින් ආයෙ try කරන්න.',
+  'Show it to others': 'අනිත් අයට පෙන්නන්න',
+  'Anybody can open this address and see that the certificate is real.':
+    'මේ address එක open කරාම certificate එක ඇත්ත එකක් කියලා ඕනෙම කෙනෙක්ට බලන්න පුළුවන්.',
+  'Copy the address': 'Address එක copy කරන්න',
+  'Add it to LinkedIn': 'LinkedIn එකට add කරන්න',
+  'Remove the certificate': 'Certificate එක අයින් කරන්න',
+  'You can correct it once, so check the spelling.': 'එක පාරයි හදන්න පුළුවන්. ඒ නිසා අකුරු හරිද බලන්න.',
+  'The certificate and your name are deleted from the site, and its address stops working. This cannot be undone.':
+    'Certificate එකයි ඔයාගේ නමයි site එකෙන් මැකෙනවා. ඒකේ address එකත් වැඩ කරන්නේ නැති වෙනවා. ආපහු ගන්න බැහැ.',
+  'Remove it for good': 'සම්පූර්ණයෙන්ම අයින් කරන්න',
+  'Check a certificate': 'Certificate එකක් check කරන්න',
+  'This certificate is real': 'මේ certificate එක ඇත්ත එකක්',
+  '{name} passed this exam with {n}% on {date}.': '{name} {date} දවසේ {n}% ක් අරගෙන මේ exam එක pass වුණා.',
+  Exam: 'Exam එක',
+  'Certificate number': 'Certificate අංකය',
+  'What it stands for': 'මේකෙන් කියන්නේ මොකක්ද',
+  'The exam has {n} questions, mostly practical, and {minutes} minutes. It takes {pass}% to pass. The server sets the questions, keeps the time and marks the answers. Nobody watches the person who takes it, and it is not an AWS or Microsoft certification.':
+    'Exam එකේ ප්‍රශ්න {n} ක් තියෙනවා, වැඩි හරියක් practical. වෙලාව විනාඩි {minutes} යි. Pass වෙන්න {pass}% ක් ඕනෙ. ප්‍රශ්න දෙන්නේ, වෙලාව බලන්නේ, ලකුණු දෙන්නේ server එකෙන්. Exam එක ලියන කෙනා දිහා කවුරුත් බලන් ඉන්නේ නැහැ. මේක AWS හරි Microsoft හරි දෙන certification එකක් නෙවෙයි.',
+  'See the lessons behind this exam': 'මේ exam එකට අදාළ පාඩම් බලන්න',
+  'Type the number at the bottom right of the certificate to see whether it is real.':
+    'Certificate එකේ යට දකුණු පැත්තේ තියෙන අංකය type කරන්න. එතකොට ඒක ඇත්ත එකක්ද කියලා බලන්න පුළුවන්.',
+  Check: 'බලන්න',
+  'Looking for {number}': '{number} හොයනවා',
+  'There is no certificate with the number {number}. Check the letters and digits, or it may have been removed.':
+    '{number} අංකයෙන් certificate එකක් නැහැ. අකුරු සහ ඉලක්කම් හරිද බලන්න. නැත්නම් ඒක අයින් කරලා වෙන්න පුළුවන්.',
+  'Your progress': 'ඔයාගේ progress එක',
+  '{n} of {all} lessons': 'පාඩම් {all} න් {n} ක්',
+  'Certificate, {n}%': 'Certificate, {n}%',
+  'Go on: {lesson}': 'දිගටම යමු: {lesson}',
+  'Start: {lesson}': 'පටන් ගමු: {lesson}',
+  'No progress is kept under this code. Check the letters and digits.': 'මේ code එකට progress එකක් නැහැ. අකුරු සහ ඉලක්කම් හරිද බලන්න.',
+  'Your code': 'ඔයාගේ code එක',
+  'Open this page on another device and type the code there. Lessons, scores and certificates then stay the same on both.':
+    'වෙන device එකක මේ page එක open කරලා code එක type කරන්න. එතකොට පාඩම්, ලකුණු සහ certificates දෙකේම එක වගේ තියෙනවා.',
+  'Write it down. There is no account and no e-mail address, so a lost code cannot be sent to you again.':
+    'Code එක ලියාගන්න. Account එකක්වත් email එකක්වත් නැති නිසා, නැති වුණොත් ආයෙ එවන්න බැහැ.',
+  Saving: 'Save වෙනවා',
+  'The server does not answer now. Your progress is safe here, and is sent later.':
+    'Server එකෙන් දැන් උත්තරයක් නැහැ. ඔයාගේ progress එක මෙතන ආරක්ෂිතයි, පස්සේ යවනවා.',
+  'Everything is saved.': 'ඔක්කොම save වෙලා.',
+  'The copy on the server is deleted. What you did stays on each device. Certificates stay valid.':
+    'Server එකේ තියෙන copy එක මැකෙනවා. ඔයා කරපු දේවල් හැම device එකකම ඒ විදිහටම තියෙනවා. Certificates වලට මුකුත් වෙන්නේ නැහැ.',
+  'Delete the copy': 'Copy එක මකන්න',
+  'Keep it': 'තියන්න',
+  'Stop on this device': 'මේ device එකේ නවත්තන්න',
+  'Delete the copy on the server': 'Server එකේ copy එක මකන්න',
+  'Use it on more than one device': 'Devices කීපයක පාවිච්චි කරන්න',
+  'The copy was deleted on another device. What you did is still here.': 'වෙන device එකකින් copy එක මකලා. ඔයා කරපු දේවල් තාම මෙතන තියෙනවා.',
+  'Your progress is kept in this browser only. Get a code, and you can go on with it on your phone or another computer.':
+    'ඔයාගේ progress එක තියෙන්නේ මේ browser එකේ විතරයි. Code එකක් ගත්තොත් phone එකෙන් හරි වෙන computer එකකින් හරි දිගටම කරන්න පුළුවන්.',
+  'Get a code': 'Code එකක් ගන්න',
+  'I have a code already': 'මගේ ළඟ code එකක් තියෙනවා',
+  'Open my progress': 'මගේ progress එක ගන්න',
+  'What the server keeps': 'Server එකේ තියාගන්න දේවල්',
+  'For an exam: the name you typed, the date, your answers and the score. An exam that is never handed in is deleted after 30 days.':
+    'Exam එකකට: ඔයා type කරපු නම, දවස, උත්තර සහ ලකුණු. භාර නොදීපු exam එකක් දවස් 30 කින් පස්සේ මැකෙනවා.',
+  'For a certificate: the name, the date and the score. You can remove it on the page of the exam.':
+    'Certificate එකකට: නම, දවස සහ ලකුණු. Exam එකේ page එකෙන් ඒක අයින් කරන්න පුළුවන්.',
+  'For a code: which steps you have seen, your practice scores and your certificates.':
+    'Code එකකට: ඔයා බලපු පියවර, practice ලකුණු සහ certificates.',
+  'For a report: the message and the address of the page.': 'Report එකකට: message එක සහ page එකේ address එක.',
+  'No e-mail address, no advertising and no tracking. Your internet address is not kept. To stop misuse, the site only counts how often it asks for something, in a form that cannot be read back.':
+    'Email එකක් ගන්නේ නැහැ. Ads නැහැ, tracking නැහැ. ඔයාගේ IP address එක තියාගන්නේ නැහැ. වැරදි විදිහට පාවිච්චි කරන එක නවත්තන්න, requests කීයක් එනවද කියලා විතරක් ගණන් කරනවා. ඒකෙන් address එක ආපහු හොයාගන්න බැහැ.',
+  'Report a mistake': 'වැරැද්දක් කියන්න',
+  'Thank you. Your message was sent.': 'ස්තුතියි. ඔයාගේ message එක යැව්වා.',
+  'What is wrong on this page? You can write in Sinhala or English.': 'මේ page එකේ වැරදි මොකක්ද? සිංහලෙන් හරි English වලින් හරි ලියන්න.',
+  'Only the message and the address of the page are sent.': 'යවන්නේ message එකයි page එකේ address එකයි විතරයි.',
+  'Send the message': 'Message එක යවන්න',
+  Close: 'වහන්න',
 };
