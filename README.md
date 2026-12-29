@@ -248,6 +248,10 @@ Icons come from [Tabler Icons](https://tabler.io/icons) (MIT). Add the name to `
 
 </details>
 
+## Security
+
+The site sends a strict Content Security Policy and HSTS, signs people in only through Google, and encrypts what it keeps. Found a problem? Please report it privately, as [SECURITY.md](SECURITY.md) explains.
+
 ## Good to know
 
 This is an independent learning project by [Sihan Udayaratna](https://github.com/SihanUdayaratna03). It is not made or endorsed by Amazon Web Services or Microsoft, and the service names belong to them. Limits and prices change, so check the official [AWS](https://docs.aws.amazon.com/) and [Azure](https://learn.microsoft.com/azure/) documentation before you build.

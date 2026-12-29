@@ -5,11 +5,10 @@ import { Icon } from '../engine/icons';
 import { cloudListNow, t } from '../i18n';
 import { useExams } from '../lib/exam';
 import { Link } from '../lib/router';
-import { lessonState, levelDone } from '../lib/learning';
+import { examId, lessonState, levelDone } from '../lib/learning';
 import { useProgress } from '../lib/store';
 import { deleteAccount, signOut, startSignIn, useAccount } from '../lib/account';
 import { createCode, deleteCopy, leave, openCode, useSaving, useSync } from '../lib/sync';
-import { examId } from './Exam';
 
 function Bar({ n, all, label }: { n: number; all: number; label: string }) {
   return (
@@ -284,7 +283,11 @@ function Me({ name, email, since }: { name: string; email: string; since: string
     const failed = await deleteAccount();
     setState(failed ? { failed } : '');
   };
-  const when = new Date(`${since}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  const when = new Date(since.length === 10 ? `${since}T12:00:00` : since).toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
   return (
     <>
       <header className="profile-head">

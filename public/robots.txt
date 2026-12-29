@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /signin
+Disallow: /profile
+Disallow: /progress
+
+Sitemap: https://cloud-in-motion.vercel.app/sitemap.xml

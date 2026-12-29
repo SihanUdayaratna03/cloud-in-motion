@@ -1,23 +1,27 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
 import { isCloud } from './clouds';
 import { CloudContext } from './clouds/context';
 import type { Cloud } from './clouds/types';
+import { Crash } from './components/Crash';
 import { Header } from './components/Header';
 import { ShapeDefs } from './engine/Shapes';
 import { cloudsNow, t, useLang } from './i18n';
 import { Link, usePath } from './lib/router';
-import { CloudHome } from './pages/CloudHome';
-import { Exam } from './pages/Exam';
-import { CertificatePage } from './pages/CertificatePage';
 import { Compare, Landing } from './pages/Landing';
-import { LessonPage } from './pages/LessonPage';
-import { Notes } from './pages/Notes';
-import { Playground } from './pages/Playground';
-import { Practice } from './pages/Practice';
-import { Privacy, Terms } from './pages/Legal';
-import { Progress } from './pages/Progress';
-import { Signin } from './pages/Signin';
-import { Reference } from './pages/Reference';
+
+// Every page but the start loads when it is first opened, so the start comes up fast.
+const CloudHome = lazy(() => import('./pages/CloudHome').then((m) => ({ default: m.CloudHome })));
+const Exam = lazy(() => import('./pages/Exam').then((m) => ({ default: m.Exam })));
+const CertificatePage = lazy(() => import('./pages/CertificatePage').then((m) => ({ default: m.CertificatePage })));
+const LessonPage = lazy(() => import('./pages/LessonPage').then((m) => ({ default: m.LessonPage })));
+const Notes = lazy(() => import('./pages/Notes').then((m) => ({ default: m.Notes })));
+const Playground = lazy(() => import('./pages/Playground').then((m) => ({ default: m.Playground })));
+const Practice = lazy(() => import('./pages/Practice').then((m) => ({ default: m.Practice })));
+const Progress = lazy(() => import('./pages/Progress').then((m) => ({ default: m.Progress })));
+const Signin = lazy(() => import('./pages/Signin').then((m) => ({ default: m.Signin })));
+const Reference = lazy(() => import('./pages/Reference').then((m) => ({ default: m.Reference })));
+const Privacy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })));
+const Terms = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Terms })));
 
 const NAME = 'Cloud in Motion';
 
@@ -92,6 +96,10 @@ export function App() {
   useEffect(() => {
     document.title = `${title} | ${NAME}`;
   }, [title]);
+  useEffect(() => {
+    // One address for each page, without the language or other extras after a question mark.
+    document.querySelector('link[rel=canonical]')?.setAttribute('href', `https://cloud-in-motion.vercel.app${path}`);
+  }, [path]);
 
   return (
     <CloudContext value={cloud ?? null}>
@@ -101,7 +109,9 @@ export function App() {
       <ShapeDefs />
       <Header path={path} cloud={cloud} />
       <div id="main" tabIndex={-1} key={cloud?.id ?? 'both'}>
-        {page}
+        <Crash path={path}>
+          <Suspense fallback={<main className="page loading" aria-busy="true" />}>{page}</Suspense>
+        </Crash>
       </div>
     </CloudContext>
   );

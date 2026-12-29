@@ -7,7 +7,7 @@ import { lesson } from '../engine/compact';
 import { visibleAt } from '../engine/scene';
 import { Stage } from '../engine/Stage';
 import type { Cat, Flow, NodeItem, SceneDef, StageState } from '../engine/types';
-import { setLang, t, useLang } from '../i18n';
+import { t, useLang } from '../i18n';
 import { Link } from '../lib/router';
 
 /** One click on a shop, followed from the browser to the database and back. */
@@ -222,12 +222,6 @@ export function Journey() {
             {t('Learn {cloud}', { cloud: 'Azure' })}
           </Link>
         </div>
-        {lang === 'en' && (
-          <button type="button" className="in-sinhala" lang="si" onClick={() => setLang('si')}>
-            <Icon name="translate" size={20} />
-            පැහැදිලි කිරීම් සිංහලෙන් කියවන්න
-          </button>
-        )}
       </div>
 
       <Stage

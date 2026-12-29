@@ -98,7 +98,7 @@ export function Header({ path, cloud }: { path: string; cloud?: Cloud }) {
 
   return (
     <header className="top">
-      <Link className="brand" to="/">
+      <Link className="brand" to="/" aria-label={t('Cloud in Motion, home')}>
         <Mark />
         <span>Cloud in Motion</span>
       </Link>

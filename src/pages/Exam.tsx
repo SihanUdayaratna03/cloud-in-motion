@@ -14,7 +14,8 @@ import { useProgress } from '../lib/store';
 import type { Cloud } from '../clouds/types';
 import { Certificate, Share } from '../components/Certificate';
 
-export const examId = (cloud: Cloud, level: number) => `${cloud.id}/${cloud.levels[level].name.toLowerCase()}`;
+import { examId } from '../lib/learning';
+export { examId };
 /** The lessons of a level that still have steps nobody has looked at. */
 export const openLessons = (cloud: Cloud, level: number, seen: Record<string, number[]>) =>
   cloud.lessons.filter((l) => cloud.levels[level].slugs.includes(l.slug) && (seen[`${cloud.id}/${l.slug}`]?.length ?? 0) < l.steps.length);

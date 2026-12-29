@@ -7,10 +7,9 @@ import { Footer } from '../components/Footer';
 import { cloudsNow, t, twinsNow } from '../i18n';
 import { Link } from '../lib/router';
 import { useExams } from '../lib/exam';
-import { lessonState, levelDone, type Done } from '../lib/learning';
+import { examId, lessonState, levelDone, type Done } from '../lib/learning';
 import { useProgress } from '../lib/store';
 import { Icon } from '../engine/icons';
-import { examId } from './Exam';
 import { Journey } from './Journey';
 
 interface Row {
