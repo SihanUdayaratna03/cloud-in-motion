@@ -20,7 +20,7 @@ function Bar({ n, all, label }: { n: number; all: number; label: string }) {
 
 /** Where somebody is with each cloud, and what comes next. */
 function Clouds() {
-  const { seen } = useProgress();
+  const { seen, designs } = useProgress();
   const exams = useExams();
   return (
     <div className="cloud-cards">
@@ -67,6 +67,14 @@ function Clouds() {
                 );
               })}
             </ul>
+            <p className="designs-line">
+              <Icon name="sitemap" size={16} />
+              <Link to={`/${c.id}/scenarios`}>
+                {t('Design scenarios approved: {n}', {
+                  n: Object.entries(designs).filter(([k, v]) => k.startsWith(`${c.id}/`) && v >= 70).length,
+                })}
+              </Link>
+            </p>
             {next ? (
               <Link className="btn primary continue" to={`/${c.id}/learn/${next.lesson.slug}${next.n ? `/${next.n + 1}` : ''}`}>
                 <span>

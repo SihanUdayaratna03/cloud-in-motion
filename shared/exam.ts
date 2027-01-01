@@ -61,6 +61,8 @@ export interface Progress {
   best: Record<string, number>;
   /** The best certificate of each exam. Keys look like aws/beginner. */
   certificates: Record<string, Kept>;
+  /** The best score of each design scenario, in percent. Keys look like aws/sale-day. */
+  designs?: Record<string, number>;
 }
 
 /** What the certificate says was in the exam. It is printed in English. */

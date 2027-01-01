@@ -17,6 +17,7 @@ const LessonPage = lazy(() => import('./pages/LessonPage').then((m) => ({ defaul
 const Notes = lazy(() => import('./pages/Notes').then((m) => ({ default: m.Notes })));
 const Playground = lazy(() => import('./pages/Playground').then((m) => ({ default: m.Playground })));
 const Practice = lazy(() => import('./pages/Practice').then((m) => ({ default: m.Practice })));
+const Scenarios = lazy(() => import('./pages/Scenarios').then((m) => ({ default: m.Scenarios })));
 const Progress = lazy(() => import('./pages/Progress').then((m) => ({ default: m.Progress })));
 const Signin = lazy(() => import('./pages/Signin').then((m) => ({ default: m.Signin })));
 const Reference = lazy(() => import('./pages/Reference').then((m) => ({ default: m.Reference })));
@@ -47,6 +48,8 @@ function inside(cloud: Cloud, area?: string, slug?: string, step?: string) {
       page: <Exam key={`${cloud.id}${level}`} level={level} />,
     };
   }
+  if (area === 'scenarios')
+    return { title: t('{cloud} design scenarios', { cloud: cloud.name }), page: <Scenarios key={slug ?? 'all'} slug={slug} /> };
   if (area === 'reference') return { title: t('{cloud} reference', { cloud: cloud.name }), page: <Reference tab={slug} /> };
   return null;
 }
