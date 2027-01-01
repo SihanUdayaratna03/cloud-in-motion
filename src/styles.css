@@ -4315,6 +4315,52 @@ html[lang='si'] :is(.compare li, .toggle small, .missions small, .options button
 .board-stage > .stage {
   height: 100%;
 }
+.stage.turnable {
+  cursor: grab;
+}
+.stage.is-turning {
+  cursor: grabbing;
+  user-select: none;
+}
+.stage.is-turning .node {
+  transition: none;
+}
+.turn-tools {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--paper) 92%, transparent);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
+  cursor: default;
+}
+.turn-tools button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.25rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.turn-tools button + button {
+  border-left: 1px solid var(--line);
+}
+.turn-tools button:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+.turn-tools button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.turn-tools button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+}
 .board-stage.placing .node.cat-neutral .f-top {
   fill: color-mix(in oklab, var(--accent) 45%, white);
 }
