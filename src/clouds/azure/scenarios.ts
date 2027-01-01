@@ -708,4 +708,455 @@ export const scenarios: Scenario[] = [
       ),
     },
   },
+  {
+    id: 'results-day',
+    level: 1,
+    title: b('Exam results for the whole country', 'මුළු රටටම exam results'),
+    who: b('National Examinations Board', 'ජාතික විභාග මණ්ඩලය'),
+    brief: b(
+      'At 10:00 on results day, about 300,000 students and parents look up results by index number, most of them in the first hour. For the rest of the year the site is almost empty. Results never change once they are out. Last year bots hammered the old server and it fell over before most people got their results. The board wants it fast, fair and cheap.',
+      'Results දවසේ 10:00 ට, සිසුන් සහ දෙමාපියන් 300,000ක් විතර index number එකෙන් results බලනවා, ගොඩක් අය පළවෙනි පැයේදීම. අවුරුද්දේ ඉතුරු කාලේ site එකට එන්නේ නැති තරම්. Results එළියට ආවට පස්සේ කවදාවත් වෙනස් වෙන්නේ නැහැ. පහුගිය අවුරුද්දේ bots පරණ server එකට පහර දුන්නම, ගොඩක් අයට results ලැබෙන්න කලින්ම ඒක වැටුණා. මණ්ඩලයට ඕනේ වේගවත්, සාධාරණ, මිල අඩු දෙයක්.',
+    ),
+    needs: [
+      { text: b('The pages cost almost nothing to keep', 'Pages තියාගන්න වියදම නැති තරම්'), all: [['Static Web Apps', 'Blob Storage']] },
+      { text: b('Answers come from cities near the students', 'උත්තර එන්නේ සිසුන් ළඟ නගර වලින්'), all: [['Front Door'], ['decision:cache']] },
+      {
+        text: b('Look up a result in milliseconds, however many ask', 'කී දෙනෙක් ඇහුවත් result එකක් milliseconds වලින් හොයනවා'),
+        all: [['Cosmos DB']],
+      },
+      { text: b('No servers sized for one morning', 'එක උදෑසනකට ප්‍රමාණය හදපු servers නැහැ'), all: [['Azure Functions']] },
+      { text: b('Bots that hammer the site are slowed down', 'Site එකට පහර දෙන bots හෙමින් කරනවා'), all: [['Web Application Firewall']] },
+      { text: b('Results ready before 10:00, with no rush', '10:00 ට කලින්, හදිසියක් නැතුව results ලෑස්තියි'), all: [['decision:load']] },
+      { text: b('An alert if errors climb', 'Errors වැඩි වුණොත් alert එකක්'), all: [['Application Insights', 'Azure Monitor']] },
+    ],
+    decisions: [
+      {
+        id: 'cache',
+        ask: b(
+          'Results never change. How often does the database answer the same question?',
+          'Results කවදාවත් වෙනස් වෙන්නේ නැහැ. එකම ප්‍රශ්නයට database එක උත්තර දෙන්නේ කී සැරයක්ද?',
+        ),
+        options: [
+          {
+            text: b('Every time: each request goes to the database', 'හැම වෙලේම: හැම request එකක්ම database එකට යනවා'),
+            why: b(
+              'Parents refresh again and again. The database does the same work thousands of times.',
+              'දෙමාපියන් ආයෙ ආයෙ refresh කරනවා. Database එක එකම වැඩේ දහස් ගාණක් සැරයක් කරනවා.',
+            ),
+          },
+          {
+            text: b('Once: Front Door keeps each answer for a few minutes', 'එක සැරයයි: Front Door හැම උත්තරයක්ම විනාඩි කීපයක් තියාගන්නවා'),
+            right: true,
+            why: b(
+              'The second person asking for an index number gets the copy, and the database rests.',
+              'එකම index number එක දෙවෙනියට අහන කෙනාට copy එක ලැබෙනවා, database එකට විවේකයක්.',
+            ),
+          },
+        ],
+      },
+      {
+        id: 'load',
+        ask: b('How do the results get into the database?', 'Results database එකට එන්නේ කොහොමද?'),
+        options: [
+          {
+            text: b('Staff upload them at 09:55', 'Staff 09:55 ට upload කරනවා'),
+            why: b(
+              'Five minutes for 300,000 rows, with the whole country waiting, leaves no room for a mistake.',
+              'මුළු රටම බලාගෙන ඉද්දී පේළි 300,000කට විනාඩි පහක්. වැරැද්දකට ඉඩක් නැහැ.',
+            ),
+          },
+          {
+            text: b('Loaded and checked the night before, and switched on at 10:00', 'කලින් දවසේ රෑ load කරලා check කරලා, 10:00 ට on කරනවා'),
+            right: true,
+            why: b(
+              'The hard work is done in a quiet hour. At 10:00 only a switch changes.',
+              'අමාරු වැඩේ කරන්නේ නිස්කලංක පැයක. 10:00 ට වෙනස් වෙන්නේ switch එකක් විතරයි.',
+            ),
+          },
+        ],
+      },
+    ],
+    answer: {
+      'Azure DNS': b('Points the results domain to Front Door.', 'Results domain එක Front Door එකට යොමු කරනවා.'),
+      'Front Door': b(
+        'Serves the pages and keeps each answer for a few minutes, in cities near the students.',
+        'සිසුන් ළඟ නගර වල pages දෙනවා, හැම උත්තරයක්ම විනාඩි කීපයක් තියාගන්නවා.',
+      ),
+      'Web Application Firewall': b(
+        'A rate rule on Front Door slows any address that asks hundreds of times a minute.',
+        'විනාඩියකට සිය ගාණක් අහන ඕනෙම address එකක් Front Door එකේ rate rule එකකින් හෙමින් කරනවා.',
+      ),
+      'Static Web Apps': b('Hosts the pages at almost no cost.', 'වියදමක් නැති තරම් මුදලකට pages host කරනවා.'),
+      'Azure Functions': b(
+        'Looks up one index number. It runs only while people ask.',
+        'එක index number එකක් හොයනවා. ඒක run වෙන්නේ අය අහන වෙලාවට විතරයි.',
+      ),
+      'Cosmos DB': b(
+        'One item per index number, found in milliseconds at any scale.',
+        'Index number එකකට එක item එකක්, ඕනෙම ප්‍රමාණයකදී milliseconds වලින් හොයාගන්නවා.',
+      ),
+      'Blob Storage': b(
+        'Receives the board’s file the night before, to load into Cosmos DB.',
+        'Cosmos DB එකට load කරන්න, කලින් දවසේ රෑ මණ්ඩලයේ file එක ගන්නවා.',
+      ),
+      'Application Insights': b(
+        'Errors and response times, and an alert for the team on the morning.',
+        'Errors සහ response times, ඒ උදේට team එකට alert එකක්.',
+      ),
+    },
+    avoid: {
+      'Virtual Machines': b(
+        'Servers sized for one morning sit idle for the other 364 days.',
+        'එක උදෑසනකට ප්‍රමාණය හදපු servers අනිත් දවස් 364ම වැඩක් නැතුව තියෙනවා.',
+      ),
+      'Azure SQL Database': b(
+        'There is one question, by index number. A key-value store answers it faster.',
+        'තියෙන්නේ index number එකෙන් අහන එක ප්‍රශ්නයයි. Key-value store එකක් ඒකට වේගයෙන් උත්තර දෙනවා.',
+      ),
+    },
+  },
+  {
+    id: 'sales-reports',
+    level: 1,
+    title: b('Morning sales reports for a supermarket chain', 'Supermarket chain එකකට උදේ sales reports'),
+    who: b('Family Mart, 120 shops across the island', 'Family Mart, දිවයින පුරා shops 120'),
+    brief: b(
+      'Every night each shop sends the day’s sales as a CSV file. The files are messy: dates in different formats, and some columns missing. Managers want reports by 07:00, and the analysts already know SQL and Power BI. The company wants to keep five years of sales and does not want to run a database server for reports that are read once a morning. Each shop may send only its own files.',
+      'හැම රෑකම හැම shop එකක්ම දවසේ sales CSV file එකක් විදිහට එවනවා. Files අවුල්: dates විවිධ format වල, සමහර columns නැහැ. Managers ලට 07:00 වෙද්දී reports ඕනේ, analysts ලා දැනටමත් SQL සහ Power BI දන්නවා. Company එකට අවුරුදු පහක sales තියාගන්න ඕනේ, උදේට එක සැරයක් කියවන reports වෙනුවෙන් database server එකක් run කරන්න ඕනේ නැහැ. හැම shop එකකටම එවන්න පුළුවන් තමන්ගේ files විතරයි.',
+    ),
+    needs: [
+      { text: b('Keep five years of sales files cheaply', 'අවුරුදු පහක sales files අඩු මුදලකට තියාගන්න'), all: [['Blob Storage']] },
+      { text: b('Clean the messy files every night, by itself', 'හැම රෑකම අවුල් files තනියම පිරිසිදු කරන්න'), all: [['Data Factory']] },
+      {
+        text: b('Ask SQL questions and build reports with no database server', 'Database server එකක් නැතුව SQL ප්‍රශ්න අහලා reports හදන්න'),
+        all: [['Microsoft Fabric'], ['decision:warehouse']],
+      },
+      { text: b('Questions read only what they need', 'ප්‍රශ්න කියවන්නේ ඕනේ දේ විතරයි'), all: [['decision:format']] },
+      { text: b('Each shop may send only its own files', 'හැම shop එකකටම එවන්න පුළුවන් තමන්ගේ files විතරයි'), all: [['Azure RBAC']] },
+      { text: b('A warning before the bill grows', 'Bill එක වැඩි වෙන්න කලින් අනතුරු ඇඟවීමක්'), all: [['Cost Management']] },
+    ],
+    decisions: [
+      {
+        id: 'format',
+        ask: b('How are the clean files stored?', 'පිරිසිදු කරපු files තියන්නේ කොහොමද?'),
+        options: [
+          {
+            text: b('As CSV again, one big folder', 'ආයෙත් CSV විදිහට, එක ලොකු folder එකක'),
+            why: b(
+              'Every question reads every file, and gets slower and dearer each year.',
+              'හැම ප්‍රශ්නයක්ම හැම file එකක්ම කියවනවා, හැම අවුරුද්දකම හෙමින් සහ මිල වැඩි වෙනවා.',
+            ),
+          },
+          {
+            text: b('As Delta tables in Parquet, by date and shop', 'Date සහ shop අනුව Parquet වල Delta tables විදිහට'),
+            right: true,
+            why: b(
+              'A question about last week reads last week only, and only the columns it asks for.',
+              'පහුගිය සතිය ගැන ප්‍රශ්නයක් කියවන්නේ පහුගිය සතිය විතරයි, ඒ අහන columns විතරයි.',
+            ),
+          },
+        ],
+      },
+      {
+        id: 'warehouse',
+        ask: b(
+          'Finance asks for a SQL server that runs all day for reports. Is it needed?',
+          'Reports වලට දවස පුරා run වෙන SQL server එකක් finance ඉල්ලනවා. ඒක ඕනෙද?',
+        ),
+        options: [
+          {
+            text: b('Yes, a SQL Managed Instance day and night', 'ඔව්, දවල් රෑ දෙකේම SQL Managed Instance එකක්'),
+            why: b('It costs every hour, for reports read once a morning.', 'උදේට එක සැරයක් කියවන reports වලට, හැම පැයකටම ගෙවන්න වෙනවා.'),
+          },
+          {
+            text: b(
+              'No: Fabric answers SQL straight from the lake, and Power BI reads it',
+              'නැහැ: Fabric lake එකෙන්ම SQL වලට උත්තර දෙනවා, Power BI ඒක කියවනවා',
+            ),
+            right: true,
+            why: b('One copy of the data, and you pay for what runs.', 'Data එකේ එක copy එකයි, ගෙවන්නේ run වෙන දේට.'),
+          },
+        ],
+      },
+    ],
+    answer: {
+      'Blob Storage': b(
+        'A data lake: raw files in one place, clean tables in another, kept for five years.',
+        'Data lake එකක්: raw files එක තැනක, පිරිසිදු tables තව තැනක, අවුරුදු පහක් තියාගන්නවා.',
+      ),
+      'Data Factory': b(
+        'Every night at 02:00, cleans the files into Delta tables.',
+        'හැම රෑකම 02:00 ට files පිරිසිදු කරලා Delta tables කරනවා.',
+      ),
+      'Microsoft Fabric': b(
+        'SQL over the lake, and the Power BI reports the managers open at 07:00.',
+        'Lake එක උඩ SQL, managers 07:00 ට open කරන Power BI reports.',
+      ),
+      'Azure RBAC': b('Each shop may write only to its own folder.', 'හැම shop එකකටම ලියන්න පුළුවන් තමන්ගේ folder එකට විතරයි.'),
+      'Azure Monitor': b('An alert if a night’s clean-up fails.', 'රෑක පිරිසිදු කිරීම fail වුණොත් alert එකක්.'),
+      'Cost Management': b('Warns if the month costs more than planned.', 'මාසෙට සැලසුම් කළාට වඩා වියදම් වුණොත් අනතුරු අඟවනවා.'),
+    },
+    avoid: {
+      'SQL Managed Instance': b(
+        'A database server that runs all day for reports read once a morning.',
+        'උදේට එක සැරයක් කියවන reports වෙනුවෙන් දවස පුරා run වෙන database server එකක්.',
+      ),
+      'Virtual Machines': b(
+        'Data Factory and Fabric do the work with no server to run.',
+        'Run කරන්න server එකක් නැතුව Data Factory සහ Fabric වැඩේ කරනවා.',
+      ),
+    },
+  },
+  {
+    id: 'hospital-records',
+    level: 2,
+    title: b('Patient records for a hospital group', 'Hospital group එකක patient records'),
+    who: b('Lanka General Hospitals, five hospitals', 'Lanka General Hospitals, hospitals පහක්'),
+    brief: b(
+      'Doctors and nurses in five hospitals use one patient records system, day and night. It must keep working if a data centre fails. Records and X-ray scans must never be lost, even to ransomware or a careless admin. Everything is encrypted with the group’s own keys, every opening of a record is logged, the database can never be reached from the internet, and staff sign in with their work accounts and MFA.',
+      'Hospitals පහක doctors ලා සහ nurses ලා දවල් රෑ දෙකේම පාවිච්චි කරන්නේ එකම patient records system එකක්. Data centre එකක් වැටුණත් ඒක දිගටම වැඩ කරන්න ඕනේ. Records සහ X-ray scans කවදාවත් නැති වෙන්න බැහැ, ransomware එකකින් හරි නොසැලකිලිමත් admin කෙනෙක් නිසා හරි. හැම දෙයක්ම encrypt කරන්නේ group එකේම keys වලින්, record එකක් open කරන හැම සැරයක්ම log වෙනවා, database එක කවදාවත් internet එකෙන් reach කරන්න බැහැ, staff sign in වෙන්නේ තමන්ගේ work accounts සහ MFA එක්ක.',
+    ),
+    needs: [
+      { text: b('Staff sign in with work accounts and MFA', 'Staff work accounts සහ MFA එක්ක sign in වෙනවා'), all: [['Entra ID']] },
+      {
+        text: b('Bad web requests filtered before the app', 'නරක web requests app එකට එන්න කලින් පෙරනවා'),
+        all: [['Web Application Firewall'], ['Application Gateway', 'Front Door']],
+      },
+      {
+        text: b('Keeps working when a data centre fails', 'Data centre එකක් වැටුණත් දිගටම වැඩ කරනවා'),
+        all: [['App Service', 'Container Apps'], ['decision:zones']],
+      },
+      {
+        text: b('Records in a database that survives a zone failure', 'Zone එකක් වැටුණත් නැති නොවෙන database එකක records'),
+        all: [['Azure SQL Database', 'Database for PostgreSQL']],
+      },
+      {
+        text: b('The database is never reachable from the internet', 'Database එක කවදාවත් internet එකෙන් reach කරන්න බැහැ'),
+        all: [['Virtual Network'], ['decision:private']],
+      },
+      { text: b('X-ray scans kept safely', 'X-ray scans ආරක්ෂිතව තියාගන්නවා'), all: [['Blob Storage']] },
+      {
+        text: b('Backups that nobody can delete, not even an admin', 'Admin කෙනෙක්ටවත් delete කරන්න බැරි backups'),
+        all: [['Azure Backup'], ['decision:backup']],
+      },
+      { text: b('Everything encrypted with the group’s own keys', 'හැම දෙයක්ම group එකේම keys වලින් encrypt කරලා'), all: [['Key Vault']] },
+      {
+        text: b('Every opening of a record is logged', 'Record එකක් open කරන හැම සැරයක්ම log වෙනවා'),
+        all: [['Azure Monitor', 'Application Insights']],
+      },
+    ],
+    decisions: [
+      {
+        id: 'zones',
+        ask: b('How are the app and the database placed?', 'App එකයි database එකයි තියන්නේ කොහොමද?'),
+        options: [
+          {
+            text: b('In one zone', 'එක zone එකක'),
+            why: b('One zone failing would stop every ward in five hospitals.', 'එක zone එකක් වැටුණොත් hospitals පහේම හැම ward එකක්ම නවතිනවා.'),
+          },
+          {
+            text: b('Zone redundant: copies spread across the zones', 'Zone redundant: zones පුරා copies බෙදලා'),
+            right: true,
+            why: b(
+              'If one zone has trouble, the copies in the others carry on with every record.',
+              'එක zone එකක ප්‍රශ්නයක් ආවොත් අනිත් zones වල copies හැම record එකක්ම එක්ක දිගටම වැඩ කරනවා.',
+            ),
+          },
+        ],
+      },
+      {
+        id: 'private',
+        ask: b('How does the app reach the database?', 'App එක database එකට යන්නේ කොහොමද?'),
+        options: [
+          {
+            text: b('Over its public address, with a firewall rule', 'Firewall rule එකක් එක්ක, ඒකේ public address එක හරහා'),
+            why: b(
+              'The database still has an address anyone can try. The rules forbid it.',
+              'Database එකට තවමත් ඕනෙම කෙනෙක්ට try කරන්න පුළුවන් address එකක් තියෙනවා. නීති වලින් ඒක තහනම්.',
+            ),
+          },
+          {
+            text: b('Through a private endpoint, with public access off', 'Public access off කරලා, private endpoint එකක් හරහා'),
+            right: true,
+            why: b(
+              'The database has a private address only. There is no way in from the internet.',
+              'Database එකට තියෙන්නේ private address එකක් විතරයි. Internet එකේ ඉඳන් ඇතුළට එන්න විදිහක් නැහැ.',
+            ),
+          },
+        ],
+      },
+      {
+        id: 'backup',
+        ask: b('How are the backups protected?', 'Backups ආරක්ෂා කරන්නේ කොහොමද?'),
+        options: [
+          {
+            text: b('A normal vault, where admins can delete backups', 'Admins ලට backups delete කරන්න පුළුවන් සාමාන්‍ය vault එකක්'),
+            why: b(
+              'Ransomware with an admin’s password deletes the backups first.',
+              'Admin කෙනෙක්ගේ password එක තියෙන ransomware එකක් මුලින්ම delete කරන්නේ backups.',
+            ),
+          },
+          {
+            text: b(
+              'An immutable vault with soft delete, locked so nobody can turn it off',
+              'කාටවත් off කරන්න බැරි විදිහට lock කරපු, soft delete තියෙන immutable vault එකක්',
+            ),
+            right: true,
+            why: b(
+              'Nobody can delete a backup before its time, not even an owner of the subscription.',
+              'Backup එකක් ඒකේ කාලේ ඉවර වෙන්න කලින් කාටවත් delete කරන්න බැහැ, subscription එකේ owner කෙනෙක්ටවත්.',
+            ),
+          },
+        ],
+      },
+    ],
+    answer: {
+      'Entra ID': b('Staff work accounts, with MFA and access by role.', 'MFA සහ role අනුව access එක්ක staff work accounts.'),
+      'Application Gateway': b('The one public door, zone redundant.', 'Zone redundant, එකම public දොර.'),
+      'Web Application Firewall': b('Stops common attacks before they reach the app.', 'සාමාන්‍ය ප්‍රහාර app එකට එන්න කලින් නවත්තනවා.'),
+      'Virtual Network': b(
+        'Holds the gateway, the app’s connection and the private endpoints.',
+        'Gateway එක, app එකේ connection එක සහ private endpoints තියාගන්නවා.',
+      ),
+      'App Service': b('Runs the records app, zone redundant.', 'Records app එක zone redundant විදිහට run කරනවා.'),
+      'Azure SQL Database': b(
+        'Patient records, zone redundant, reached only through a private endpoint.',
+        'Patient records, zone redundant, private endpoint එකකින් විතරක් යන්න පුළුවන්.',
+      ),
+      'Blob Storage': b(
+        'X-ray scans, with an immutability policy so nobody can overwrite them.',
+        'X-ray scans, කාටවත් overwrite කරන්න බැරි වෙන්න immutability policy එකක් එක්ක.',
+      ),
+      'Azure Backup': b('Daily backups in an immutable, locked vault.', 'Immutable, lock කරපු vault එකක දිනපතා backups.'),
+      'Key Vault': b(
+        'The group’s own keys for the database, the scans and the backups.',
+        'Database එකට, scans වලට සහ backups වලට group එකේම keys.',
+      ),
+      'Azure Monitor': b(
+        'Keeps the audit log of who opened which record, and the alerts.',
+        'කවුද මොන record එකද open කළේ කියන audit log එක සහ alerts තියාගන්නවා.',
+      ),
+    },
+    avoid: {
+      'Cosmos DB': b(
+        'The records are already in a relational database. A second one adds risk for nothing.',
+        'Records දැනටමත් relational database එකක තියෙනවා. දෙවෙනි එකකින් අමතර අවදානමක් විතරයි.',
+      ),
+      'Virtual Machines': b(
+        'Servers to patch in a hospital, when App Service runs the app for you.',
+        'App Service ඔයා වෙනුවෙන් app එක run කරද්දී, hospital එකක patch කරන්න servers.',
+      ),
+    },
+  },
+  {
+    id: 'live-rides',
+    level: 2,
+    title: b('Live locations for a ride app', 'Ride app එකක live locations'),
+    who: b('TukGo, three-wheeler rides in Colombo', 'TukGo, කොළඹ three-wheeler rides'),
+    brief: b(
+      'Twenty thousand drivers send their location every four seconds, which is about 5,000 updates a second. Riders must see the nearest drivers move on the map. When it starts to rain, demand doubles in minutes. Every trip must be kept so the team can study routes and set fair prices later. Drivers and riders sign in, and the team wants to pay for what it uses.',
+      'Drivers ලා 20,000ක් තත්පර හතරකට සැරයක් තමන්ගේ location එක එවනවා. ඒ කියන්නේ තත්පරයකට updates 5,000ක් විතර. Riders ලට map එකේ ළඟම drivers ලා යන හැටි පේන්න ඕනේ. වැස්ස පටන් ගත්තම විනාඩි කීපයකින් ඉල්ලුම දෙගුණ වෙනවා. පස්සේ routes අධ්‍යයනය කරලා සාධාරණ මිල දාන්න, හැම trip එකක්ම තියාගන්න ඕනේ. Drivers ලා සහ riders ලා sign in වෙනවා, team එකට ගෙවන්න ඕනේ පාවිච්චි කරන දේට විතරයි.',
+    ),
+    needs: [
+      { text: b('Drivers and riders sign in', 'Drivers ලා සහ riders ලා sign in වෙනවා'), all: [['Entra ID']] },
+      { text: b('One door for the apps', 'Apps වලට එක දොරක්'), all: [['API Management']] },
+      {
+        text: b('Take in 5,000 updates a second without losing any', 'තත්පරයකට updates 5,000ක් කිසිවක් නැති නොකර ගන්නවා'),
+        all: [['Event Hubs'], ['decision:where']],
+      },
+      { text: b('Handle each update with no servers', 'Servers නැතුව හැම update එකක්ම handle කරනවා'), all: [['Azure Functions']] },
+      {
+        text: b('Each driver’s latest position, read in milliseconds', 'හැම driver කෙනෙක්ගෙම අලුත්ම තැන, milliseconds වලින් කියවනවා'),
+        all: [['Cosmos DB', 'Azure Managed Redis']],
+      },
+      { text: b('Grows by itself when it rains', 'වැස්සකදී තනියම ලොකු වෙනවා'), all: [['decision:rain']] },
+      {
+        text: b('Keep every trip cheaply, and ask questions of it later', 'හැම trip එකක්ම අඩු මුදලකට තියාගෙන, පස්සේ ප්‍රශ්න අහනවා'),
+        all: [['Blob Storage'], ['Microsoft Fabric']],
+      },
+      { text: b('See delays and errors', 'Delays සහ errors බලනවා'), all: [['Application Insights', 'Azure Monitor']] },
+    ],
+    decisions: [
+      {
+        id: 'where',
+        ask: b('Where do the drivers’ apps send their location?', 'Drivers ලාගේ apps location එක යවන්නේ කොහෙටද?'),
+        options: [
+          {
+            text: b('Straight into the trips database', 'කෙලින්ම trips database එකට'),
+            why: b(
+              '5,000 writes a second would swamp it, and one slow moment drops updates.',
+              'තත්පරයකට writes 5,000ක් ඒක යට කරනවා, එක හෙමින් මොහොතකින් updates නැති වෙනවා.',
+            ),
+          },
+          {
+            text: b(
+              'Into Event Hubs; readers keep the latest position and archive the rest',
+              'Event Hubs එකට; කියවන අය අලුත්ම තැන තියාගෙන ඉතුරු ඒවා archive කරනවා',
+            ),
+            right: true,
+            why: b(
+              'Event Hubs holds every update for a day, so a slow reader catches up instead of losing data.',
+              'Event Hubs හැම update එකක්ම දවසක් තියාගන්නවා. ඒ නිසා හෙමින් කියවන කෙනා data නැති නොකර අල්ලගන්නවා.',
+            ),
+          },
+        ],
+      },
+      {
+        id: 'rain',
+        ask: b('It starts to rain and demand doubles in minutes. What happens?', 'වැස්ස පටන් අරන් විනාඩි කීපයකින් ඉල්ලුම දෙගුණ වෙනවා. මොකද වෙන්නේ?'),
+        options: [
+          {
+            text: b('Someone adds capacity by hand', 'කවුරුහරි අතින් capacity එකතු කරනවා'),
+            why: b('By the time someone notices, riders have waited and gone.', 'කවුරුහරි දකිනකොට riders ලා බලාගෙන ඉඳලා ගිහින්.'),
+          },
+          {
+            text: b(
+              'Auto-inflate and autoscale: Event Hubs, Functions and Cosmos DB grow by themselves',
+              'Auto-inflate සහ autoscale: Event Hubs, Functions සහ Cosmos DB තනියම ලොකු වෙනවා',
+            ),
+            right: true,
+            why: b(
+              'Each part follows the traffic, and the bill follows it back down after the rain.',
+              'හැම කොටසක්ම traffic එකට අනුව යනවා, වැස්සෙන් පස්සේ bill එකත් ආපහු අඩු වෙනවා.',
+            ),
+          },
+        ],
+      },
+    ],
+    answer: {
+      'Entra ID': b('Entra External ID: sign-in for drivers and riders.', 'Entra External ID: drivers ලට සහ riders ලට sign-in.'),
+      'API Management': b('The apps’ one door, with limits per app.', 'App එකකට limits එක්ක, apps වල එකම දොර.'),
+      'Event Hubs': b('Takes in every location update and holds it for a day.', 'හැම location update එකක්ම අරන් දවසක් තියාගන්නවා.'),
+      'Azure Functions': b(
+        'Reads the stream, saves each driver’s latest position and pushes it to nearby riders.',
+        'Stream එක කියවලා, හැම driver කෙනෙක්ගෙම අලුත්ම තැන save කරලා, ළඟ riders ලට push කරනවා.',
+      ),
+      'Cosmos DB': b(
+        'The latest position of each driver, and the trips, with autoscale.',
+        'හැම driver කෙනෙක්ගෙම අලුත්ම තැන සහ trips, autoscale එක්ක.',
+      ),
+      'Blob Storage': b(
+        'Every trip and location, captured from Event Hubs and kept for years.',
+        'Event Hubs එකෙන් අල්ලගත්ත හැම trip එකක්ම සහ location එකක්ම, අවුරුදු ගාණක් තියාගන්නවා.',
+      ),
+      'Microsoft Fabric': b(
+        'The team asks SQL questions of past trips to set fair prices.',
+        'සාධාරණ මිල දාන්න team එක පරණ trips ගැන SQL ප්‍රශ්න අහනවා.',
+      ),
+      'Application Insights': b(
+        'Traces each update and shows how far the readers are behind.',
+        'හැම update එකක්ම යන හැටි පෙන්නලා, කියවන අය කොච්චර පිටිපස්සෙන්ද කියලා පෙන්නනවා.',
+      ),
+    },
+    avoid: {
+      'Azure SQL Database': b(
+        'A relational server would struggle with 5,000 writes a second.',
+        'තත්පරයකට writes 5,000ක් relational server එකකට අමාරුයි.',
+      ),
+      'Virtual Machines': b(
+        'Servers to size for the rain and to patch. The serverless parts grow by themselves.',
+        'වැස්සට ප්‍රමාණය හදන්නයි patch කරන්නයි servers. Serverless කොටස් තනියම ලොකු වෙනවා.',
+      ),
+    },
+  },
 ];

@@ -702,4 +702,462 @@ export const scenarios: Scenario[] = [
       'AWS Batch': b('Batch works through jobs later. Payments must happen now.', 'Batch වැඩ කරන්නේ පස්සේ කරන jobs. Payments දැන්ම වෙන්න ඕනේ.'),
     },
   },
+  {
+    id: 'results-day',
+    level: 1,
+    title: b('Exam results for the whole country', 'මුළු රටටම exam results'),
+    who: b('National Examinations Board', 'ජාතික විභාග මණ්ඩලය'),
+    brief: b(
+      'At 10:00 on results day, about 300,000 students and parents look up results by index number, most of them in the first hour. For the rest of the year the site is almost empty. Results never change once they are out. Last year bots hammered the old server and it fell over before most people got their results. The board wants it fast, fair and cheap.',
+      'Results දවසේ 10:00 ට, සිසුන් සහ දෙමාපියන් 300,000ක් විතර index number එකෙන් results බලනවා, ගොඩක් අය පළවෙනි පැයේදීම. අවුරුද්දේ ඉතුරු කාලේ site එකට එන්නේ නැති තරම්. Results එළියට ආවට පස්සේ කවදාවත් වෙනස් වෙන්නේ නැහැ. පහුගිය අවුරුද්දේ bots පරණ server එකට පහර දුන්නම, ගොඩක් අයට results ලැබෙන්න කලින්ම ඒක වැටුණා. මණ්ඩලයට ඕනේ වේගවත්, සාධාරණ, මිල අඩු දෙයක්.',
+    ),
+    needs: [
+      { text: b('The pages cost almost nothing to keep', 'Pages තියාගන්න වියදම නැති තරම්'), all: [['S3']] },
+      { text: b('Answers come from cities near the students', 'උත්තර එන්නේ සිසුන් ළඟ නගර වලින්'), all: [['CloudFront'], ['decision:cache']] },
+      {
+        text: b('Look up a result in milliseconds, however many ask', 'කී දෙනෙක් ඇහුවත් result එකක් milliseconds වලින් හොයනවා'),
+        all: [['DynamoDB']],
+      },
+      { text: b('No servers sized for one morning', 'එක උදෑසනකට ප්‍රමාණය හදපු servers නැහැ'), all: [['Lambda'], ['API Gateway']] },
+      { text: b('Bots that hammer the site are slowed down', 'Site එකට පහර දෙන bots හෙමින් කරනවා'), all: [['WAF']] },
+      { text: b('Results ready before 10:00, with no rush', '10:00 ට කලින්, හදිසියක් නැතුව results ලෑස්තියි'), all: [['decision:load']] },
+      { text: b('An alarm if errors climb', 'Errors වැඩි වුණොත් alarm එකක්'), all: [['CloudWatch']] },
+    ],
+    decisions: [
+      {
+        id: 'cache',
+        ask: b(
+          'Results never change. How often does the database answer the same question?',
+          'Results කවදාවත් වෙනස් වෙන්නේ නැහැ. එකම ප්‍රශ්නයට database එක උත්තර දෙන්නේ කී සැරයක්ද?',
+        ),
+        options: [
+          {
+            text: b('Every time: each request goes to the database', 'හැම වෙලේම: හැම request එකක්ම database එකට යනවා'),
+            why: b(
+              'Parents refresh again and again. The database does the same work thousands of times.',
+              'දෙමාපියන් ආයෙ ආයෙ refresh කරනවා. Database එක එකම වැඩේ දහස් ගාණක් සැරයක් කරනවා.',
+            ),
+          },
+          {
+            text: b('Once: CloudFront keeps each answer for a few minutes', 'එක සැරයයි: CloudFront හැම උත්තරයක්ම විනාඩි කීපයක් තියාගන්නවා'),
+            right: true,
+            why: b(
+              'The second person asking for an index number gets the copy, and the database rests.',
+              'එකම index number එක දෙවෙනියට අහන කෙනාට copy එක ලැබෙනවා, database එකට විවේකයක්.',
+            ),
+          },
+        ],
+      },
+      {
+        id: 'load',
+        ask: b('How do the results get into the database?', 'Results database එකට එන්නේ කොහොමද?'),
+        options: [
+          {
+            text: b('Staff upload them at 09:55', 'Staff 09:55 ට upload කරනවා'),
+            why: b(
+              'Five minutes for 300,000 rows, with the whole country waiting, leaves no room for a mistake.',
+              'මුළු රටම බලාගෙන ඉද්දී පේළි 300,000කට විනාඩි පහක්. වැරැද්දකට ඉඩක් නැහැ.',
+            ),
+          },
+          {
+            text: b('Loaded and checked the night before, and switched on at 10:00', 'කලින් දවසේ රෑ load කරලා check කරලා, 10:00 ට on කරනවා'),
+            right: true,
+            why: b(
+              'The hard work is done in a quiet hour. At 10:00 only a switch changes.',
+              'අමාරු වැඩේ කරන්නේ නිස්කලංක පැයක. 10:00 ට වෙනස් වෙන්නේ switch එකක් විතරයි.',
+            ),
+          },
+        ],
+      },
+    ],
+    answer: {
+      'Route 53': b('Points the results domain to CloudFront.', 'Results domain එක CloudFront එකට යොමු කරනවා.'),
+      CloudFront: b(
+        'Serves the pages and keeps each answer for a few minutes, in cities near the students.',
+        'සිසුන් ළඟ නගර වල pages දෙනවා, හැම උත්තරයක්ම විනාඩි කීපයක් තියාගන්නවා.',
+      ),
+      WAF: b(
+        'A rate rule slows any address that asks hundreds of times a minute.',
+        'විනාඩියකට සිය ගාණක් අහන ඕනෙම address එකක් rate rule එකකින් හෙමින් කරනවා.',
+      ),
+      S3: b('Keeps the pages and the file the board sends the night before.', 'Pages සහ කලින් දවසේ රෑ මණ්ඩලය එවන file එක තියාගන්නවා.'),
+      'API Gateway': b('The one door for results lookups.', 'Results හොයන්න තියෙන එකම දොර.'),
+      Lambda: b(
+        'Looks up one index number. It runs only while people ask.',
+        'එක index number එකක් හොයනවා. ඒක run වෙන්නේ අය අහන වෙලාවට විතරයි.',
+      ),
+      DynamoDB: b(
+        'One item per index number, found in milliseconds at any scale.',
+        'Index number එකකට එක item එකක්, ඕනෙම ප්‍රමාණයකදී milliseconds වලින් හොයාගන්නවා.',
+      ),
+      CloudWatch: b(
+        'Errors and response times, and an alarm for the team on the morning.',
+        'Errors සහ response times, ඒ උදේට team එකට alarm එකක්.',
+      ),
+    },
+    avoid: {
+      EC2: b(
+        'Servers sized for one morning sit idle for the other 364 days.',
+        'එක උදෑසනකට ප්‍රමාණය හදපු servers අනිත් දවස් 364ම වැඩක් නැතුව තියෙනවා.',
+      ),
+      RDS: b(
+        'There is one question, by index number. A key-value table answers it faster, with no server.',
+        'තියෙන්නේ index number එකෙන් අහන එක ප්‍රශ්නයයි. Key-value table එකක් ඒකට වේගයෙන්, server එකක් නැතුව උත්තර දෙනවා.',
+      ),
+    },
+  },
+  {
+    id: 'sales-reports',
+    level: 1,
+    title: b('Morning sales reports for a supermarket chain', 'Supermarket chain එකකට උදේ sales reports'),
+    who: b('Family Mart, 120 shops across the island', 'Family Mart, දිවයින පුරා shops 120'),
+    brief: b(
+      'Every night each shop sends the day’s sales as a CSV file. The files are messy: dates in different formats, and some columns missing. Managers want reports by 07:00, and the analysts already know SQL. The company wants to keep five years of sales and does not want to run a database server for reports that are read once a morning. Each shop may send only its own files.',
+      'හැම රෑකම හැම shop එකක්ම දවසේ sales CSV file එකක් විදිහට එවනවා. Files අවුල්: dates විවිධ format වල, සමහර columns නැහැ. Managers ලට 07:00 වෙද්දී reports ඕනේ, analysts ලා දැනටමත් SQL දන්නවා. Company එකට අවුරුදු පහක sales තියාගන්න ඕනේ, උදේට එක සැරයක් කියවන reports වෙනුවෙන් database server එකක් run කරන්න ඕනේ නැහැ. හැම shop එකකටම එවන්න පුළුවන් තමන්ගේ files විතරයි.',
+    ),
+    needs: [
+      { text: b('Keep five years of sales files cheaply', 'අවුරුදු පහක sales files අඩු මුදලකට තියාගන්න'), all: [['S3']] },
+      { text: b('Clean the messy files and list what is there', 'අවුල් files පිරිසිදු කරලා තියෙන දේ list කරන්න'), all: [['Glue']] },
+      {
+        text: b('Ask SQL questions with no database server', 'Database server එකක් නැතුව SQL ප්‍රශ්න අහන්න'),
+        all: [['Athena'], ['decision:warehouse']],
+      },
+      { text: b('Questions read only what they need', 'ප්‍රශ්න කියවන්නේ ඕනේ දේ විතරයි'), all: [['decision:format']] },
+      { text: b('The clean-up runs every night by itself', 'පිරිසිදු කිරීම හැම රෑකම තනියම run වෙනවා'), all: [['EventBridge', 'Step Functions']] },
+      { text: b('Each shop may send only its own files', 'හැම shop එකකටම එවන්න පුළුවන් තමන්ගේ files විතරයි'), all: [['IAM']] },
+      { text: b('A warning before the bill grows', 'Bill එක වැඩි වෙන්න කලින් අනතුරු ඇඟවීමක්'), all: [['AWS Budgets']] },
+    ],
+    decisions: [
+      {
+        id: 'format',
+        ask: b('How are the clean files stored?', 'පිරිසිදු කරපු files තියන්නේ කොහොමද?'),
+        options: [
+          {
+            text: b('As CSV again, one big folder', 'ආයෙත් CSV විදිහට, එක ලොකු folder එකක'),
+            why: b(
+              'Athena reads, and charges for, every file for every question.',
+              'හැම ප්‍රශ්නයකටම Athena හැම file එකක්ම කියවනවා, ඒකට ගෙවන්නත් වෙනවා.',
+            ),
+          },
+          {
+            text: b('As Parquet, in folders by date and shop', 'Parquet විදිහට, date සහ shop අනුව folders වල'),
+            right: true,
+            why: b(
+              'A question about last week reads last week only, and only the columns it asks for.',
+              'පහුගිය සතිය ගැන ප්‍රශ්නයක් කියවන්නේ පහුගිය සතිය විතරයි, ඒ අහන columns විතරයි.',
+            ),
+          },
+        ],
+      },
+      {
+        id: 'warehouse',
+        ask: b(
+          'Finance asks for a data warehouse that runs all day. Is it needed now?',
+          'දවස පුරා run වෙන data warehouse එකක් finance ඉල්ලනවා. දැන් ඒක ඕනෙද?',
+        ),
+        options: [
+          {
+            text: b('Yes, run Redshift day and night', 'ඔව්, Redshift දවල් රෑ දෙකේම run කරන්න'),
+            why: b('It costs every hour, for reports read once a morning.', 'උදේට එක සැරයක් කියවන reports වලට, හැම පැයකටම ගෙවන්න වෙනවා.'),
+          },
+          {
+            text: b(
+              'Not yet: Athena answers from S3, and a warehouse comes when questions get heavy',
+              'තාම නැහැ: Athena S3 එකෙන් උත්තර දෙනවා, ප්‍රශ්න බර වුණාම warehouse එකක් එනවා',
+            ),
+            right: true,
+            why: b('You pay per question today, and keep the door open for later.', 'අද ගෙවන්නේ ප්‍රශ්නයකට, පස්සේ ඕනේ වුණොත් දොර ඇරලා තියෙනවා.'),
+          },
+        ],
+      },
+    ],
+    answer: {
+      S3: b(
+        'Raw files in one place, clean Parquet files in another, kept for five years.',
+        'Raw files එක තැනක, පිරිසිදු Parquet files තව තැනක, අවුරුදු පහක් තියාගන්නවා.',
+      ),
+      Glue: b('Cleans the files into Parquet and keeps the list of tables.', 'Files පිරිසිදු කරලා Parquet කරනවා, tables list එක තියාගන්නවා.'),
+      Athena: b('Answers the analysts’ SQL straight from the files.', 'Analysts ලාගේ SQL වලට files වලින්ම උත්තර දෙනවා.'),
+      EventBridge: b('Starts the clean-up at 02:00 every night.', 'හැම රෑකම 02:00 ට පිරිසිදු කිරීම පටන් ගන්නවා.'),
+      IAM: b('One role per shop, allowed to write only to its own folder.', 'Shop එකකට එක role එකක්, තමන්ගේ folder එකට විතරක් ලියන්න පුළුවන්.'),
+      CloudWatch: b('An alarm if a night’s clean-up fails.', 'රෑක පිරිසිදු කිරීම fail වුණොත් alarm එකක්.'),
+      'AWS Budgets': b('Warns if questions start costing more than planned.', 'ප්‍රශ්න වලට සැලසුම් කළාට වඩා වියදම් වෙන්න ගත්තොත් අනතුරු අඟවනවා.'),
+    },
+    avoid: {
+      RDS: b(
+        'A database server that runs all day for reports read once a morning.',
+        'උදේට එක සැරයක් කියවන reports වෙනුවෙන් දවස පුරා run වෙන database server එකක්.',
+      ),
+      EC2: b('Glue and Athena do the work with no server to run.', 'Run කරන්න server එකක් නැතුව Glue සහ Athena වැඩේ කරනවා.'),
+    },
+  },
+  {
+    id: 'hospital-records',
+    level: 2,
+    title: b('Patient records for a hospital group', 'Hospital group එකක patient records'),
+    who: b('Lanka General Hospitals, five hospitals', 'Lanka General Hospitals, hospitals පහක්'),
+    brief: b(
+      'Doctors and nurses in five hospitals use one patient records system, day and night. It must keep working if a data centre fails. Records and X-ray scans must never be lost, even to ransomware or a careless admin. Everything is encrypted with the group’s own keys, every opening of a record is logged, the database can never be reached from the internet, and staff sign in with MFA.',
+      'Hospitals පහක doctors ලා සහ nurses ලා දවල් රෑ දෙකේම පාවිච්චි කරන්නේ එකම patient records system එකක්. Data centre එකක් වැටුණත් ඒක දිගටම වැඩ කරන්න ඕනේ. Records සහ X-ray scans කවදාවත් නැති වෙන්න බැහැ, ransomware එකකින් හරි නොසැලකිලිමත් admin කෙනෙක් නිසා හරි. හැම දෙයක්ම encrypt කරන්නේ group එකේම keys වලින්, record එකක් open කරන හැම සැරයක්ම log වෙනවා, database එක කවදාවත් internet එකෙන් reach කරන්න බැහැ, staff sign in වෙන්නේ MFA එක්ක.',
+    ),
+    needs: [
+      { text: b('Staff sign in with MFA', 'Staff MFA එක්ක sign in වෙනවා'), all: [['Cognito', 'IAM Identity Center']] },
+      {
+        text: b('Bad web requests filtered before the app', 'නරක web requests app එකට එන්න කලින් පෙරනවා'),
+        all: [['WAF'], ['Elastic Load Balancing']],
+      },
+      { text: b('Keeps working when a data centre fails', 'Data centre එකක් වැටුණත් දිගටම වැඩ කරනවා'), all: [['VPC'], ['decision:zones']] },
+      {
+        text: b('Records kept in a database with a standby', 'Records තියාගන්නේ standby එකක් තියෙන database එකක'),
+        all: [['RDS', 'Aurora'], ['decision:standby']],
+      },
+      {
+        text: b('The database is never reachable from the internet', 'Database එක කවදාවත් internet එකෙන් reach කරන්න බැහැ'),
+        all: [['decision:private']],
+      },
+      { text: b('X-ray scans kept safely', 'X-ray scans ආරක්ෂිතව තියාගන්නවා'), all: [['S3']] },
+      {
+        text: b('Backups that nobody can delete, not even an admin', 'Admin කෙනෙක්ටවත් delete කරන්න බැරි backups'),
+        all: [['AWS Backup'], ['decision:backup']],
+      },
+      { text: b('Everything encrypted with the group’s own keys', 'හැම දෙයක්ම group එකේම keys වලින් encrypt කරලා'), all: [['KMS']] },
+      { text: b('Every opening of a record is logged', 'Record එකක් open කරන හැම සැරයක්ම log වෙනවා'), all: [['CloudTrail', 'CloudWatch']] },
+    ],
+    decisions: [
+      {
+        id: 'zones',
+        board: 'app-two-zones',
+        ask: b('How many Availability Zones do the app servers use?', 'App servers පාවිච්චි කරන්නේ Availability Zones කීයක්ද?'),
+        options: [
+          {
+            text: b('One', 'එකයි'),
+            why: b('One zone failing would stop every ward in five hospitals.', 'එක zone එකක් වැටුණොත් hospitals පහේම හැම ward එකක්ම නවතිනවා.'),
+          },
+          {
+            text: b('Two, with servers in both', 'දෙකක්, දෙකේම servers'),
+            right: true,
+            why: b('If one zone has trouble, the other carries on.', 'එක zone එකක ප්‍රශ්නයක් ආවොත් අනිත් එක දිගටම වැඩ කරනවා.'),
+          },
+        ],
+      },
+      {
+        id: 'standby',
+        board: 'db-two-zones',
+        ask: b('Is there a standby copy of the database in the other zone?', 'අනිත් zone එකේ database එකේ standby copy එකක් තියෙනවද?'),
+        options: [
+          {
+            text: b('No, one copy is enough', 'නැහැ, එක copy එකක් ඇති'),
+            why: b(
+              'When that zone fails, nobody can open a record until it is restored.',
+              'ඒ zone එක වැටුණම, restore කරනකම් කාටවත් record එකක් open කරන්න බැහැ.',
+            ),
+          },
+          {
+            text: b('Yes: Multi-AZ, a standby in the second zone', 'ඔව්: Multi-AZ, දෙවෙනි zone එකේ standby එකක්'),
+            right: true,
+            why: b(
+              'The standby takes over in a minute or two, with every record.',
+              'හැම record එකක්ම එක්ක, විනාඩියක් දෙකකින් standby එක වැඩේ බාර ගන්නවා.',
+            ),
+          },
+        ],
+      },
+      {
+        id: 'private',
+        board: 'db-private',
+        ask: b('Which subnet does the database go in?', 'Database එක යන්නේ මොන subnet එකටද?'),
+        options: [
+          {
+            text: b('A public subnet, to make support easier', 'Support ලේසි කරන්න public subnet එකක'),
+            why: b(
+              'Then it can be reached from the internet, which the rules forbid.',
+              'එතකොට ඒක internet එකෙන් reach කරන්න පුළුවන්. නීති වලින් ඒක තහනම්.',
+            ),
+          },
+          {
+            text: b('Private subnets only', 'Private subnets වල විතරයි'),
+            right: true,
+            why: b(
+              'There is no route from the internet, and only the app may connect.',
+              'Internet එකේ ඉඳන් පාරක් නැහැ, connect වෙන්න පුළුවන් app එකට විතරයි.',
+            ),
+          },
+        ],
+      },
+      {
+        id: 'backup',
+        ask: b('How are the backups protected?', 'Backups ආරක්ෂා කරන්නේ කොහොමද?'),
+        options: [
+          {
+            text: b('Kept in the same account, where admins can delete them', 'Admins ලට delete කරන්න පුළුවන් එකම account එකේ තියාගන්නවා'),
+            why: b(
+              'Ransomware with an admin’s password deletes the backups first.',
+              'Admin කෙනෙක්ගේ password එක තියෙන ransomware එකක් මුලින්ම delete කරන්නේ backups.',
+            ),
+          },
+          {
+            text: b(
+              'A backup vault with a lock, copied to a separate account',
+              'Lock එකක් තියෙන backup vault එකක්, වෙනම account එකකට copy කරලා',
+            ),
+            right: true,
+            why: b(
+              'Nobody can delete a locked backup before its time, not even the root user.',
+              'Lock කරපු backup එකක් ඒකේ කාලේ ඉවර වෙන්න කලින් කාටවත් delete කරන්න බැහැ, root user ටවත්.',
+            ),
+          },
+        ],
+      },
+    ],
+    answer: {
+      Cognito: b('Sign-in for staff, with MFA.', 'Staff ලට MFA එක්ක sign-in.'),
+      WAF: b('Stops common attacks before they reach the load balancer.', 'සාමාන්‍ය ප්‍රහාර load balancer එකට එන්න කලින් නවත්තනවා.'),
+      'Elastic Load Balancing': b('The one public door, sharing work between both zones.', 'Zones දෙක අතරේ වැඩ බෙදන එකම public දොර.'),
+      VPC: b(
+        'Public subnets for the load balancer, private ones for the app and database.',
+        'Load balancer එකට public subnets, app එකටයි database එකටයි private subnets.',
+      ),
+      EC2: b('The app servers, in both zones.', 'App servers, zones දෙකේම.'),
+      'EC2 Auto Scaling': b('Keeps enough healthy servers in each zone.', 'හැම zone එකකම හොඳින් වැඩ කරන servers ඇති තරම් තියාගන්නවා.'),
+      RDS: b(
+        'Patient records, Multi-AZ, in private subnets, encrypted with the group’s key.',
+        'Patient records, Multi-AZ, private subnets වල, group එකේ key එකෙන් encrypt කරලා.',
+      ),
+      S3: b(
+        'X-ray scans, with versions and Object Lock so nobody can overwrite them.',
+        'X-ray scans, කාටවත් overwrite කරන්න බැරි වෙන්න versions සහ Object Lock එක්ක.',
+      ),
+      'AWS Backup': b(
+        'Daily backups in a locked vault, copied to a second account.',
+        'Lock කරපු vault එකක දිනපතා backups, දෙවෙනි account එකකට copy කරලා.',
+      ),
+      KMS: b(
+        'The group’s own keys for the database, the scans and the backups.',
+        'Database එකට, scans වලට සහ backups වලට group එකේම keys.',
+      ),
+      CloudTrail: b('Logs every action, and every opening of a scan.', 'හැම ක්‍රියාවක්ම, scan එකක් open කරන හැම සැරයක්ම log කරනවා.'),
+      CloudWatch: b(
+        'The app’s own log of who opened which record, and alarms.',
+        'කවුද මොන record එකද open කළේ කියන app එකේම log එක, සහ alarms.',
+      ),
+    },
+    avoid: {
+      DynamoDB: b(
+        'The records are already in a relational database. A second one adds risk for nothing.',
+        'Records දැනටමත් relational database එකක තියෙනවා. දෙවෙනි එකකින් අමතර අවදානමක් විතරයි.',
+      ),
+      Lambda: b('Nothing here needs it: the app servers do the work.', 'මෙතන ඒක ඕනේ දෙයක් නැහැ: වැඩේ කරන්නේ app servers.'),
+    },
+  },
+  {
+    id: 'live-rides',
+    level: 2,
+    title: b('Live locations for a ride app', 'Ride app එකක live locations'),
+    who: b('TukGo, three-wheeler rides in Colombo', 'TukGo, කොළඹ three-wheeler rides'),
+    brief: b(
+      'Twenty thousand drivers send their location every four seconds, which is about 5,000 updates a second. Riders must see the nearest drivers move on the map. When it starts to rain, demand doubles in minutes. Every trip must be kept so the team can study routes and set fair prices later. Drivers and riders sign in, and the team wants to pay for what it uses.',
+      'Drivers ලා 20,000ක් තත්පර හතරකට සැරයක් තමන්ගේ location එක එවනවා. ඒ කියන්නේ තත්පරයකට updates 5,000ක් විතර. Riders ලට map එකේ ළඟම drivers ලා යන හැටි පේන්න ඕනේ. වැස්ස පටන් ගත්තම විනාඩි කීපයකින් ඉල්ලුම දෙගුණ වෙනවා. පස්සේ routes අධ්‍යයනය කරලා සාධාරණ මිල දාන්න, හැම trip එකක්ම තියාගන්න ඕනේ. Drivers ලා සහ riders ලා sign in වෙනවා, team එකට ගෙවන්න ඕනේ පාවිච්චි කරන දේට විතරයි.',
+    ),
+    needs: [
+      { text: b('Drivers and riders sign in', 'Drivers ලා සහ riders ලා sign in වෙනවා'), all: [['Cognito']] },
+      {
+        text: b('One door for the apps, with live updates pushed to riders', 'Apps වලට එක දොරක්, riders ලට live updates push කරනවා'),
+        all: [['API Gateway']],
+      },
+      {
+        text: b('Take in 5,000 updates a second without losing any', 'තත්පරයකට updates 5,000ක් කිසිවක් නැති නොකර ගන්නවා'),
+        all: [['Kinesis'], ['decision:where']],
+      },
+      { text: b('Handle each update with no servers', 'Servers නැතුව හැම update එකක්ම handle කරනවා'), all: [['Lambda']] },
+      {
+        text: b('Each driver’s latest position, read in milliseconds', 'හැම driver කෙනෙක්ගෙම අලුත්ම තැන, milliseconds වලින් කියවනවා'),
+        all: [['DynamoDB', 'ElastiCache']],
+      },
+      { text: b('Grows by itself when it rains', 'වැස්සකදී තනියම ලොකු වෙනවා'), all: [['decision:rain']] },
+      {
+        text: b('Keep every trip cheaply, and ask questions of it later', 'හැම trip එකක්ම අඩු මුදලකට තියාගෙන, පස්සේ ප්‍රශ්න අහනවා'),
+        all: [['S3'], ['Athena']],
+      },
+      { text: b('See delays and errors', 'Delays සහ errors බලනවා'), all: [['CloudWatch']] },
+    ],
+    decisions: [
+      {
+        id: 'where',
+        ask: b('Where do the drivers’ apps send their location?', 'Drivers ලාගේ apps location එක යවන්නේ කොහෙටද?'),
+        options: [
+          {
+            text: b('Straight into the trips database', 'කෙලින්ම trips database එකට'),
+            why: b(
+              '5,000 writes a second would swamp it, and one slow moment drops updates.',
+              'තත්පරයකට writes 5,000ක් ඒක යට කරනවා, එක හෙමින් මොහොතකින් updates නැති වෙනවා.',
+            ),
+          },
+          {
+            text: b(
+              'Into a stream; readers keep the latest position and archive the rest',
+              'Stream එකකට; කියවන අය අලුත්ම තැන තියාගෙන ඉතුරු ඒවා archive කරනවා',
+            ),
+            right: true,
+            why: b(
+              'The stream holds every update for a day, so a slow reader catches up instead of losing data.',
+              'Stream එක හැම update එකක්ම දවසක් තියාගන්නවා. ඒ නිසා හෙමින් කියවන කෙනා data නැති නොකර අල්ලගන්නවා.',
+            ),
+          },
+        ],
+      },
+      {
+        id: 'rain',
+        ask: b('It starts to rain and demand doubles in minutes. What happens?', 'වැස්ස පටන් අරන් විනාඩි කීපයකින් ඉල්ලුම දෙගුණ වෙනවා. මොකද වෙන්නේ?'),
+        options: [
+          {
+            text: b('Someone adds capacity by hand', 'කවුරුහරි අතින් capacity එකතු කරනවා'),
+            why: b('By the time someone notices, riders have waited and gone.', 'කවුරුහරි දකිනකොට riders ලා බලාගෙන ඉඳලා ගිහින්.'),
+          },
+          {
+            text: b(
+              'On-demand capacity: the stream, the table and Lambda grow by themselves',
+              'On-demand capacity: stream එක, table එක සහ Lambda තනියම ලොකු වෙනවා',
+            ),
+            right: true,
+            why: b(
+              'Each part follows the traffic, and the bill follows it back down after the rain.',
+              'හැම කොටසක්ම traffic එකට අනුව යනවා, වැස්සෙන් පස්සේ bill එකත් ආපහු අඩු වෙනවා.',
+            ),
+          },
+        ],
+      },
+    ],
+    answer: {
+      Cognito: b('Sign-in for drivers and riders.', 'Drivers ලට සහ riders ලට sign-in.'),
+      'API Gateway': b(
+        'The apps’ door: an HTTP API, and a WebSocket API that pushes drivers to riders.',
+        'Apps වල දොර: HTTP API එකක්, drivers ලා riders ලට push කරන WebSocket API එකක්.',
+      ),
+      Kinesis: b('Takes in every location update and holds it for a day.', 'හැම location update එකක්ම අරන් දවසක් තියාගන්නවා.'),
+      Lambda: b(
+        'Reads the stream, saves each driver’s latest position and pushes it to nearby riders.',
+        'Stream එක කියවලා, හැම driver කෙනෙක්ගෙම අලුත්ම තැන save කරලා, ළඟ riders ලට push කරනවා.',
+      ),
+      DynamoDB: b(
+        'The latest position of each driver, and the trips, in on-demand mode.',
+        'හැම driver කෙනෙක්ගෙම අලුත්ම තැන සහ trips, on-demand mode එකේ.',
+      ),
+      S3: b('Every trip and location, kept for years at a low price.', 'හැම trip එකක්ම සහ location එකක්ම, අඩු මිලකට අවුරුදු ගාණක් තියාගන්නවා.'),
+      Athena: b('The team asks SQL questions of past trips to set fair prices.', 'සාධාරණ මිල දාන්න team එක පරණ trips ගැන SQL ප්‍රශ්න අහනවා.'),
+      CloudWatch: b(
+        'Watches how far the readers are behind the stream, and alarms.',
+        'Stream එකට වඩා කියවන අය කොච්චර පිටිපස්සෙන්ද කියලා බලාගෙන alarms දෙනවා.',
+      ),
+    },
+    avoid: {
+      RDS: b(
+        'A relational server would struggle with 5,000 writes a second and costs all day.',
+        'තත්පරයකට writes 5,000ක් relational server එකකට අමාරුයි, දවස පුරා ගෙවන්නත් වෙනවා.',
+      ),
+      EC2: b(
+        'Servers to size for the rain and to patch. The serverless parts grow by themselves.',
+        'වැස්සට ප්‍රමාණය හදන්නයි patch කරන්නයි servers. Serverless කොටස් තනියම ලොකු වෙනවා.',
+      ),
+    },
+  },
 ];

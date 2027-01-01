@@ -23,8 +23,9 @@ describe.each(cloudList.map((c) => [c.id, c] as const))('%s design scenarios', (
   const list = sets[id];
   const names = new Set(cloud.services.map((s) => s.name));
 
-  it('has two scenarios at each level, with the same ids on both clouds', () => {
-    expect([0, 1, 2].map((k) => list.filter((s) => s.level === k).length)).toEqual([2, 2, 2]);
+  it('has scenarios at every level, with the same ids on both clouds', () => {
+    expect([0, 1, 2].map((k) => list.filter((s) => s.level === k).length)).toEqual([2, 4, 4]);
+    expect(new Set(list.map((s) => s.id)).size).toBe(list.length);
     expect(list.map((s) => s.id)).toEqual(aws.map((s) => s.id));
   });
 

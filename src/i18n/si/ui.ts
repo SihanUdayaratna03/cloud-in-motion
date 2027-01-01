@@ -667,4 +667,19 @@ export const ui: Record<string, string> = {
   'Take out {name} from {place}': '{place} එකෙන් {name} අයින් කරන්න',
   'Your board answers this one: it depends on where you placed things.':
     'මේකට උත්තරය ඔයාගේ board එකෙන් ලැබෙනවා: ඒක රඳා පවතින්නේ ඔයා දේවල් තිබ්බ තැන් මත.',
+  // Board tools
+  'Undone.': 'ආපහු හැරෙව්වා.',
+  'Done again.': 'ආයෙ කළා.',
+  'The board is empty. Undo brings it all back.': 'Board එක හිස්. Undo කළොත් ඔක්කොම ආපහු එනවා.',
+  'Read the brief': 'Brief එක කියවන්න',
+  Board: 'Board එක',
+  'Undo (Ctrl+Z)': 'ආපහු හරවන්න (Ctrl+Z)',
+  Undo: 'Undo',
+  'Redo (Ctrl+Y)': 'ආයෙ කරන්න (Ctrl+Y)',
+  Redo: 'Redo',
+  'Clear the board': 'Board එක හිස් කරන්න',
+  'Choose a service on the board to move it or take it out. Made a mistake? Undo, or press Ctrl+Z.':
+    'Board එකේ service එකක් තෝරලා ඒක මාරු කරන්න හරි අයින් කරන්න හරි පුළුවන්. වැරදුණාද? Undo ඔබන්න, නැත්නම් Ctrl+Z.',
+  'Check your design': 'ඔයාගේ design එක check කරන්න',
+  "1 service": "Service 1",
 };
