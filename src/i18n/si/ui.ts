@@ -687,4 +687,10 @@ export const ui: Record<string, string> = {
   'Turn left': 'වමට කරකවන්න',
   'Turn right': 'දකුණට කරකවන්න',
   'Front view': 'ඉස්සරහින් බලන්න',
+  // Privacy
+  'An exam that you never hand in is deleted after three days, with the name.':
+    'ඔයා hand in නොකරපු exam එකක් දවස් තුනකින් නමත් එක්කම delete වෙනවා.',
+  'When you report a mistake': 'ඔයා වැරැද්දක් report කරද්දී',
+  'Your message and the page it is about are kept for up to a year. Please leave personal details out of it.':
+    'ඔයාගේ message එකයි ඒකට අදාළ page එකයි උපරිම අවුරුද්දක් තියාගන්නවා. ඒකේ පෞද්ගලික විස්තර ලියන්න එපා.',
 };
