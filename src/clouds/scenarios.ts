@@ -42,8 +42,11 @@ export interface Scenario {
   avoid: Record<string, Both>;
 }
 
+/** The scenarios of a cloud, easiest first. */
 export const scenariosOf = async (cloud: CloudId): Promise<Scenario[]> =>
-  cloud === 'aws' ? (await import('./aws/scenarios')).scenarios : (await import('./azure/scenarios')).scenarios;
+  [...(cloud === 'aws' ? (await import('./aws/scenarios')).scenarios : (await import('./azure/scenarios')).scenarios)].sort(
+    (a, b) => a.level - b.level,
+  );
 
 /** What a design gets right, what it misses, and its score. */
 export function mark(s: Scenario, picked: Set<string>, answers: Record<string, number>) {

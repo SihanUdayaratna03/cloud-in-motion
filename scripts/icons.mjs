@@ -27,6 +27,10 @@ const WANTED = {
   search: 'search',
   sun: 'sun',
   translate: 'language',
+  undo: 'arrow-back-up',
+  redo: 'arrow-forward-up',
+  trash: 'trash',
+  move: 'arrows-move',
 
   // Things in the pictures
   bell: 'bell',

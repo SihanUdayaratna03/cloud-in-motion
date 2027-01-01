@@ -232,11 +232,59 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
   const best = useProgress().designs[key];
   const next = all[all.indexOf(s) + 1];
 
-  const change = (d: Draft) => {
+  // Every change to the board can be taken back, and put back again.
+  const [past, setPast] = useState<Draft[]>([]);
+  const [future, setFuture] = useState<Draft[]>([]);
+  const save = (d: Draft) => {
     setDraft(d);
     writeDraft(key, d);
     setChecked(false);
   };
+  const change = (d: Draft) => {
+    if (d.placed !== draft.placed || d.network !== draft.network) {
+      setPast((p) => [...p.slice(-49), draft]);
+      setFuture([]);
+    }
+    save(d);
+  };
+  const undo = () => {
+    const last = past[past.length - 1];
+    if (!last) return;
+    setPast(past.slice(0, -1));
+    setFuture([{ ...draft }, ...future]);
+    save({ ...last, answers: draft.answers });
+    setPlacing(undefined);
+    setChosen(undefined);
+    setSay(t('Undone.'));
+  };
+  const redo = () => {
+    const [first, ...rest] = future;
+    if (!first) return;
+    setFuture(rest);
+    setPast([...past, draft]);
+    save({ ...first, answers: draft.answers });
+    setSay(t('Done again.'));
+  };
+  const clear = () => {
+    change({ ...draft, placed: [], network: false });
+    setPlacing(undefined);
+    setChosen(undefined);
+    setSay(t('The board is empty. Undo brings it all back.'));
+  };
+  // Keys: Ctrl+Z takes back, Ctrl+Y or Ctrl+Shift+Z puts back, Delete takes out the chosen service, Escape stops placing.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (el.closest('input, textarea, select')) return;
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) (e.preventDefault(), undo());
+      else if (mod && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) (e.preventDefault(), redo());
+      else if ((e.key === 'Delete' || e.key === 'Backspace') && chosen) (e.preventDefault(), remove(chosen));
+      else if (e.key === 'Escape' && (placing || chosen)) (setPlacing(undefined), setChosen(undefined));
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  });
   const put = (name: string, spot: Spot, slot: number) => {
     const moving = chosen ? draft.placed.filter((p) => `${p.spot}:${p.slot}` !== chosen) : draft.placed;
     change({ ...draft, placed: [...moving, { name, spot, slot }] });
@@ -300,6 +348,9 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
         <p className="who">{w(s.who)}</p>
       </header>
 
+      <h2 className="step-title">
+        <span>1</span> {t('Read the brief')}
+      </h2>
       <div className="scenario-top">
         <section className="brief" aria-labelledby="brief-title">
           <h2 id="brief-title">{t('The brief')}</h2>
@@ -324,7 +375,7 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
       </div>
 
       <h2 className="step-title">
-        <span>1</span> {t('Build it on the board')}
+        <span>2</span> {t('Build it on the board')}
       </h2>
       <div className="builder">
         <Palette
@@ -335,8 +386,21 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
         />
         <div className="canvas">
           <div className="canvas-head">
-            <h3>{t('Your design')}</h3>
-            <span>{t('{n} services', { n: picked.size })}</span>
+            <div>
+              <h3>{t('Your design')}</h3>
+              <span>{picked.size === 1 ? t('1 service') : t('{n} services', { n: picked.size })}</span>
+            </div>
+            <div className="board-tools" role="toolbar" aria-label={t('Board')}>
+              <button type="button" className="btn" onClick={undo} disabled={!past.length} title={t('Undo (Ctrl+Z)')}>
+                <Icon name="undo" size={18} /> {t('Undo')}
+              </button>
+              <button type="button" className="btn" onClick={redo} disabled={!future.length} title={t('Redo (Ctrl+Y)')}>
+                <Icon name="redo" size={18} /> {t('Redo')}
+              </button>
+              <button type="button" className="btn" onClick={clear} disabled={!draft.placed.length && !draft.network}>
+                <Icon name="trash" size={18} /> {t('Clear the board')}
+              </button>
+            </div>
           </div>
           <Board3D
             placed={draft.placed}
@@ -352,6 +416,11 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
           <p className="board-say" role="status">
             {say}
           </p>
+          {!say && (
+            <p className="hint board-help">
+              {t('Choose a service on the board to move it or take it out. Made a mistake? Undo, or press Ctrl+Z.')}
+            </p>
+          )}
           {placing && (
             <div className="board-bar">
               <ServiceBadge icon={placing.icon} cat={placing.cat} size={30} />
@@ -369,11 +438,11 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
               </span>
               {spotsFor(serviceOf(chosenPlaced.name)!).length > 1 && (
                 <button type="button" className="btn" onClick={() => setPlacing(serviceOf(chosenPlaced.name))}>
-                  {t('Move')}
+                  <Icon name="move" size={18} /> {t('Move')}
                 </button>
               )}
               <button type="button" className="btn bad-line" onClick={() => remove(chosen!)}>
-                {t('Take it out')}
+                <Icon name="trash" size={18} /> {t('Take it out')}
               </button>
             </div>
           )}
@@ -403,7 +472,7 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
       </div>
 
       <h2 className="step-title">
-        <span>2</span> {t('Make the decisions')}
+        <span>3</span> {t('Make the decisions')}
       </h2>
       <div className="decisions">
         {s.decisions.map((d) => {
@@ -453,6 +522,9 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
         })}
       </div>
 
+      <h2 className="step-title">
+        <span>4</span> {t('Check your design')}
+      </h2>
       <div className="check-bar">
         <button type="button" className="btn primary big" onClick={check} disabled={!picked.size}>
           <Icon name="checklist" size={20} /> {t('Check my design')}

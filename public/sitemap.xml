@@ -52,6 +52,10 @@
   <url><loc>https://cloud-in-motion.vercel.app/aws/scenarios/wedding-photos</loc></url>
   <url><loc>https://cloud-in-motion.vercel.app/aws/scenarios/bank-loans</loc></url>
   <url><loc>https://cloud-in-motion.vercel.app/aws/scenarios/payments-region</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/aws/scenarios/results-day</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/aws/scenarios/sales-reports</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/aws/scenarios/hospital-records</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/aws/scenarios/live-rides</loc></url>
   <url><loc>https://cloud-in-motion.vercel.app/azure</loc></url>
   <url><loc>https://cloud-in-motion.vercel.app/azure/notes</loc></url>
   <url><loc>https://cloud-in-motion.vercel.app/azure/playground</loc></url>
@@ -101,4 +105,8 @@
   <url><loc>https://cloud-in-motion.vercel.app/azure/scenarios/wedding-photos</loc></url>
   <url><loc>https://cloud-in-motion.vercel.app/azure/scenarios/bank-loans</loc></url>
   <url><loc>https://cloud-in-motion.vercel.app/azure/scenarios/payments-region</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/azure/scenarios/results-day</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/azure/scenarios/sales-reports</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/azure/scenarios/hospital-records</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/azure/scenarios/live-rides</loc></url>
 </urlset>
