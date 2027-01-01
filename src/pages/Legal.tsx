@@ -2,7 +2,7 @@ import { Footer } from '../components/Footer';
 import { t } from '../i18n';
 import { Link } from '../lib/router';
 
-const UPDATED = '30 December 2026';
+const UPDATED = '1 January 2027';
 
 function Page({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -52,6 +52,9 @@ export function Privacy() {
           'For an exam the server keeps the name and the date that you type, until you hand it in. If you pass, they are on your certificate, which anybody with its number can see. If you do not pass, the name is deleted. Your answers stay, without a name, so that weak questions can be improved.',
         )}
       </p>
+      <p>{t('An exam that you never hand in is deleted after three days, with the name.')}</p>
+      <h2>{t('When you report a mistake')}</h2>
+      <p>{t('Your message and the page it is about are kept for up to a year. Please leave personal details out of it.')}</p>
       <h2>{t('What is never done')}</h2>
       <ul>
         <li>{t('No advertising, no tracking and no analytics.')}</li>

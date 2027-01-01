@@ -17,7 +17,7 @@ Please test only with your own account and your own certificates. Do not read or
 
 ## How the site protects people
 
-- A strict Content Security Policy: the site runs only its own scripts, and talks only to its own API.
+- A strict Content Security Policy: the site runs only its own scripts, talks only to its own API, and with Trusted Types the browser refuses to turn text into code.
 - Sign-in is only through Google. The API checks every ID token against Google's keys, the client id, its age, a verified e-mail address and a nonce that it gave out once.
-- Names, e-mail addresses and progress are encrypted in the database (AES-256-GCM), each with a key that the database does not hold.
-- Every request to the API is limited per hour, and only a fingerprint of the address is kept, for a day.
+- Names, e-mail addresses and progress are encrypted in the database (AES-256-GCM), each with a key that the database does not hold. The key of an account also needs a secret of the server.
+- Every request to the API is limited per hour, for each address and for everybody together where rows are added, and only a fingerprint of the address is kept, for a day.
