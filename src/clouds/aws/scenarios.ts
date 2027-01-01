@@ -239,6 +239,7 @@ export const scenarios: Scenario[] = [
     decisions: [
       {
         id: 'zones',
+        board: 'app-two-zones',
         ask: b('How many Availability Zones do the servers use?', 'Servers පාවිච්චි කරන්නේ Availability Zones කීයක්ද?'),
         options: [
           {
@@ -257,6 +258,7 @@ export const scenarios: Scenario[] = [
       },
       {
         id: 'database',
+        board: 'db-two-zones',
         ask: b('How is the orders database set up?', 'Orders database එක හදන්නේ කොහොමද?'),
         options: [
           {
@@ -461,6 +463,7 @@ export const scenarios: Scenario[] = [
     decisions: [
       {
         id: 'subnet',
+        board: 'db-private',
         ask: b('Where does the database go?', 'Database එක තියන්නේ කොහෙද?'),
         options: [
           {
@@ -656,6 +659,10 @@ export const scenarios: Scenario[] = [
       'Route 53': b(
         'Health checks on both regions. If one fails, it sends everyone to the other.',
         'Regions දෙකේම health checks. එකක් වැටුණොත් හැමෝම අනිත් එකට යවනවා.',
+      ),
+      VPC: b(
+        'Private subnets in both regions for the containers and the database.',
+        'Regions දෙකේම containers සහ database එකට private subnets.',
       ),
       Aurora: b(
         'A global database. The second region gets each payment in about a second.',
