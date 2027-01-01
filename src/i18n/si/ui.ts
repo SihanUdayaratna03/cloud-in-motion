@@ -678,8 +678,13 @@ export const ui: Record<string, string> = {
   'Redo (Ctrl+Y)': 'ආයෙ කරන්න (Ctrl+Y)',
   Redo: 'Redo',
   'Clear the board': 'Board එක හිස් කරන්න',
-  'Choose a service on the board to move it or take it out. Made a mistake? Undo, or press Ctrl+Z.':
-    'Board එකේ service එකක් තෝරලා ඒක මාරු කරන්න හරි අයින් කරන්න හරි පුළුවන්. වැරදුණාද? Undo ඔබන්න, නැත්නම් Ctrl+Z.',
+  'Choose a service on the board to move it or take it out. Drag the board with the mouse to turn it. Made a mistake? Undo, or press Ctrl+Z.':
+    'Board එකේ service එකක් තෝරලා ඒක මාරු කරන්න හරි අයින් කරන්න හරි පුළුවන්. Mouse එකෙන් board එක අදිලා කරකවන්න. වැරදුණාද? Undo ඔබන්න, නැත්නම් Ctrl+Z.',
   'Check your design': 'ඔයාගේ design එක check කරන්න',
-  "1 service": "Service 1",
+  '1 service': 'Service 1',
+  // Turning the board
+  'Turn the design': 'Design එක කරකවන්න',
+  'Turn left': 'වමට කරකවන්න',
+  'Turn right': 'දකුණට කරකවන්න',
+  'Front view': 'ඉස්සරහින් බලන්න',
 };

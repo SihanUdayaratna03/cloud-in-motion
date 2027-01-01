@@ -112,6 +112,7 @@ function Board3D({
         pickRole="button"
         maxScale={1}
         follow={false}
+        turnable
       />
     </div>
   );
@@ -418,7 +419,9 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
           </p>
           {!say && (
             <p className="hint board-help">
-              {t('Choose a service on the board to move it or take it out. Made a mistake? Undo, or press Ctrl+Z.')}
+              {t(
+                'Choose a service on the board to move it or take it out. Drag the board with the mouse to turn it. Made a mistake? Undo, or press Ctrl+Z.',
+              )}
             </p>
           )}
           {placing && (

@@ -11,6 +11,47 @@ export type Pt = [number, number];
 
 export const iso = (x: number, y: number, z = 0): Pt => [(x - y) * U * CX, (x + y) * U * CY - z * U];
 
+/** A turn of the whole scene about a point on the ground, in radians. Shapes keep facing the camera. */
+export interface Turn {
+  a: number;
+  cx: number;
+  cy: number;
+}
+
+const spin = (t: Turn | undefined, x: number, y: number): Pt => {
+  if (!t?.a) return [x, y];
+  const c = Math.cos(t.a);
+  const s = Math.sin(t.a);
+  const dx = x - t.cx;
+  const dy = y - t.cy;
+  return [t.cx + dx * c - dy * s, t.cy + dx * s + dy * c];
+};
+
+/** Where a point of the scene lands on screen once the scene is turned. */
+export const place = (t: Turn | undefined, x: number, y: number, z = 0): Pt => iso(...spin(t, x, y), z);
+
+/** How near the camera a point of the scene is, once turned: more is nearer. */
+export const depth = (t: Turn | undefined, x: number, y: number) => {
+  const [a, b] = spin(t, x, y);
+  return a + b;
+};
+
+/** Does a side of the scene that faces this way on the ground face the camera once turned? */
+export const facing = (t: Turn | undefined, nx: number, ny: number) => {
+  const [a, b] = spin(t ? { ...t, cx: 0, cy: 0 } : undefined, nx, ny);
+  return a + b > 1e-6;
+};
+
+/** Lay flat artwork on the ground of a turned scene. */
+export const onGround = (t: Turn | undefined, x: number, y: number, z: number) => {
+  const [a, b] = place(t, x, y, z);
+  const r = t?.a ?? 0;
+  const c = Math.cos(r);
+  const s = Math.sin(r);
+  const f = (n: number) => n.toFixed(4);
+  return `matrix(${f((c - s) * CX)},${f((c + s) * CY)},${f((-s - c) * CX)},${f((c - s) * CY)},${a},${b})`;
+};
+
 export const pts = (list: Pt[]) => list.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' ');
 
 /** Lay flat artwork on the ground, on the left-facing wall or on the right-facing wall. */
@@ -54,22 +95,22 @@ export const heightAt = (def: SceneDef, x: number, y: number) => def.plates.filt
 export const plateLevel = (def: SceneDef, p: PlateItem) =>
   def.plates.filter((q) => q.x <= p.x && q.y <= p.y && q.x + q.w >= p.x + p.w && q.y + q.d >= p.y + p.d).length;
 
-export function linkPoints(def: SceneDef, l: LinkItem): Pt[] {
+export function linkPoints(def: SceneDef, l: LinkItem, t?: Turn): Pt[] {
   const a = def.nodes.find((n) => n.id === l.from);
   const b = def.nodes.find((n) => n.id === l.to);
   if (!a || !b) throw new Error(`Link ${l.id} joins a missing node (${l.from} → ${l.to})`);
   const corners: Pt[] = l.via ?? (a.x === b.x || a.y === b.y ? [] : [[b.x, a.y]]);
   const grid: Pt[] = [[a.x, a.y], ...corners, [b.x, b.y]];
-  return grid.map(([x, y]) => iso(x, y, heightAt(def, x, y) + 0.04));
+  return grid.map(([x, y]) => place(t, x, y, heightAt(def, x, y) + 0.04));
 }
 
-export function flowPath(def: SceneDef, path: string[]): { d: string; length: number } {
+export function flowPath(def: SceneDef, path: string[], t?: Turn): { d: string; length: number } {
   const all: Pt[] = [];
   for (const raw of path) {
     const back = raw.startsWith('-');
     const l = def.links.find((k) => k.id === raw.replace(/^-/, ''));
     if (!l) throw new Error(`Flow uses a missing link: ${raw}`);
-    const p = linkPoints(def, l);
+    const p = linkPoints(def, l, t);
     if (back) p.reverse();
     p.forEach((q) => {
       const last = all[all.length - 1];
@@ -99,7 +140,7 @@ export const signWidth = (text: string) => {
   return w;
 };
 
-export function boundsOf(def: SceneDef, ids: Iterable<string>, notes: Record<string, string> = {}, signScale = 1): Box | null {
+export function boundsOf(def: SceneDef, ids: Iterable<string>, notes: Record<string, string> = {}, signScale = 1, t?: Turn): Box | null {
   const set = new Set(ids);
   const b: Box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   const eat = (x: number, y: number) => {
@@ -116,12 +157,12 @@ export function boundsOf(def: SceneDef, ids: Iterable<string>, notes: Record<str
       [p.x, p.y + p.d],
       [p.x + p.w, p.y + p.d],
     ])
-      eat(...iso(x, y));
+      eat(...place(t, x, y));
   }
   for (const n of def.nodes) {
     if (!set.has(n.id)) continue;
     const s = SIZE[n.kind];
-    const [x, y] = iso(n.x, n.y, heightAt(def, n.x, n.y));
+    const [x, y] = place(t, n.x, n.y, heightAt(def, n.x, n.y));
     const half = Math.max(s.r * U * 1.2, (signWidth(n.label ?? '') / 2) * signScale);
     eat(x - half, y - s.h * U - 12);
     eat(x + half, y + s.r * U + 30 * signScale);
@@ -135,13 +176,13 @@ export function boundsOf(def: SceneDef, ids: Iterable<string>, notes: Record<str
   return Number.isFinite(b.x0) ? b : null;
 }
 
-export const signAnchor = (def: SceneDef, n: NodeItem): Pt => {
-  const [x, y] = iso(n.x, n.y, heightAt(def, n.x, n.y));
+export const signAnchor = (def: SceneDef, n: NodeItem, t?: Turn): Pt => {
+  const [x, y] = place(t, n.x, n.y, heightAt(def, n.x, n.y));
   return [x, y + SIZE[n.kind].r * U * 0.95 + 4];
 };
 
-export const noteAnchor = (def: SceneDef, n: NodeItem): Pt => {
-  const [x, y] = iso(n.x, n.y, heightAt(def, n.x, n.y));
+export const noteAnchor = (def: SceneDef, n: NodeItem, t?: Turn): Pt => {
+  const [x, y] = place(t, n.x, n.y, heightAt(def, n.x, n.y));
   return [x, y - SIZE[n.kind].h * U - 14];
 };
 
@@ -158,6 +199,7 @@ export function layoutSigns(
   notes: Record<string, string> = {},
   k: number,
   only?: string[],
+  t?: Turn,
 ): Record<string, number> {
   const placed: Box[] = [];
   const out: Record<string, number> = {};
@@ -169,17 +211,17 @@ export function layoutSigns(
   };
   const nodes = def.nodes
     .filter((n) => visible.has(n.id) && (!only?.length || only.includes(n.id)))
-    .sort((a, b) => a.x + a.y - (b.x + b.y));
+    .sort((a, b) => depth(t, a.x, a.y) - depth(t, b.x, b.y));
   for (const n of nodes) {
     if (!n.label) continue;
-    const [x, y] = signAnchor(def, n);
+    const [x, y] = signAnchor(def, n, t);
     const w = (signWidth(n.label) / 2) * k;
     place(n.id, (d) => ({ x0: x - w, x1: x + w, y0: y + d, y1: y + d + 21 * k }), [0, 6, 12, 18, 24]);
   }
   for (const n of nodes) {
     const text = notes[n.id];
     if (!text) continue;
-    const [x, y] = noteAnchor(def, n);
+    const [x, y] = noteAnchor(def, n, t);
     const w = (signWidth(text) / 2) * k;
     place(`note-${n.id}`, (d) => ({ x0: x - w, x1: x + w, y0: y + d - 24 * k, y1: y + d + 4 * k }), LIFTS);
   }
