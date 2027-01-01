@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Both } from '../shared/exam';
 import { cloudList } from '../src/clouds';
 import { mark } from '../src/clouds/scenarios';
+import { autoPlace, boardAnswers, inZone, NETWORKS, SLOTS, spotsFor } from '../src/lib/board';
 import { scenarios as aws } from '../src/clouds/aws/scenarios';
 import { scenarios as azure } from '../src/clouds/azure/scenarios';
 
@@ -53,6 +54,32 @@ describe.each(cloudList.map((c) => [c.id, c] as const))('%s design scenarios', (
     expect(model.needs.filter((n) => !n.met).map((n) => n.need.text.en)).toEqual([]);
     expect(model).toMatchObject({ score: 100, passed: true, extra: [] });
     expect(mark(s, new Set(), {})).toMatchObject({ score: 0, passed: false });
+  });
+
+  it.each(list.map((s) => [s.id, s]))('%s builds the model design on the board, and the board answers its own decisions', (_, s) => {
+    const names = Object.keys(s.answer);
+    const placed = autoPlace(s, cloud, names);
+    const network = names.some((n) => NETWORKS.has(n));
+    // Every service of the model has a place, and no two share one.
+    expect(names.filter((n) => !NETWORKS.has(n) && !placed.some((p) => p.name === n))).toEqual([]);
+    expect(new Set(placed.map((p) => `${p.spot}:${p.slot}`)).size).toBe(placed.length);
+    for (const p of placed) expect(SLOTS[p.spot][p.slot]).toBeDefined();
+    if (!network) expect(placed.filter((p) => inZone(p.spot))).toEqual([]);
+    const asked = Object.fromEntries(s.decisions.filter((d) => !d.board).map((d) => [d.id, d.options.findIndex((o) => o.right)]));
+    const result = mark(s, new Set(names), { ...asked, ...boardAnswers(s, cloud, placed) });
+    expect(result.score).toBe(100);
+    // A database left in one zone, or in a public subnet, is caught.
+    for (const d of s.decisions.filter((x) => x.board)) {
+      const worse =
+        d.board === 'db-private'
+          ? placed.map((p) => (['RDS', 'Aurora'].includes(p.name) ? { ...p, spot: 'public-a' as const, slot: 1 } : p))
+          : placed.filter((p) => p.spot.slice(-1) !== 'b');
+      expect(d.options[boardAnswers(s, cloud, worse)[d.id]].right).toBeFalsy();
+    }
+  });
+
+  it('has a place on the board for every service', () => {
+    for (const sv of cloud.services) if (!NETWORKS.has(sv.name)) expect(spotsFor(sv).length).toBeGreaterThan(0);
   });
 
   it.each(list.map((s) => [s.id, s]))('%s takes points off for services nobody asked for', (_, s) => {

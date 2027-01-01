@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Both } from '../../shared/exam';
 import { useCloud } from '../clouds/context';
 import { areas } from '../clouds/notes';
@@ -7,6 +7,8 @@ import type { Cloud, Service } from '../clouds/types';
 import { ServiceBadge } from '../components/Badge';
 import { Footer } from '../components/Footer';
 import { Icon } from '../engine/icons';
+import { Stage } from '../engine/Stage';
+import { autoPlace, boardAnswers, drawBoard, freeSlot, inZone, NETWORKS, spotsFor, type Names, type Placed, type Spot } from '../lib/board';
 import { t, useLang } from '../i18n';
 import { Link } from '../lib/router';
 import { markDesign, useProgress } from '../lib/store';
@@ -34,99 +36,104 @@ function useScenarios(cloud: Cloud) {
   return { list, failed };
 }
 
-/* Where a service sits in the picture: in front, doing the work, keeping the data, or around all three. */
-const FRONT = new Set([
-  'Route 53',
-  'CloudFront',
-  'API Gateway',
-  'Elastic Load Balancing',
-  'WAF',
-  'Certificate Manager',
-  'Front Door',
-  'Azure DNS',
-  'Application Gateway',
-  'Load Balancer',
-  'API Management',
-  'Web Application Firewall',
-  'Static Web Apps',
-]);
-type Tier = 'front' | 'app' | 'data' | 'flow' | 'guard' | 'run';
-function tierOf(s: Service): Tier {
-  if (FRONT.has(s.name)) return 'front';
-  const area = areas.find((a) => a.name === s.area)?.id;
-  if (area === 'compute' || area === 'containers') return 'app';
-  if (area === 'storage' || area === 'databases' || area === 'data') return 'data';
-  if (area === 'messages') return 'flow';
-  if (area === 'operate') return 'run';
-  return 'guard';
-}
-const TIERS: { id: Tier; name: string }[] = [
-  { id: 'front', name: 'Front door' },
-  { id: 'app', name: 'Does the work' },
-  { id: 'data', name: 'Keeps the data' },
-  { id: 'flow', name: 'Passes messages' },
-  { id: 'guard', name: 'Network and security' },
-  { id: 'run', name: 'Builds and watches' },
-];
-
-/** The design as an architecture picture: users, then the front door, the work and the data, with the rest around them. */
-function Diagram({ names, notes, label }: { names: string[]; notes?: Record<string, string>; label: string }) {
+/** The names on the board, in the language being read. */
+function useNames(): Names {
   const cloud = useCloud();
-  const services = names.flatMap((n) => cloud.services.filter((s) => s.name === n));
-  const of = (tier: Tier) => services.filter((s) => tierOf(s) === tier);
-  const card = (s: Service) => (
-    <li key={s.name}>
-      <ServiceBadge icon={s.icon} cat={s.cat} size={34} />
-      <span>
-        <strong>{s.name}</strong>
-        {notes?.[s.name] && <small>{notes[s.name]}</small>}
-      </span>
-    </li>
-  );
-  const box = (tier: Tier) => {
-    const list = of(tier);
-    return (
-      <section className={`tier tier-${tier} ${list.length ? '' : 'empty'}`} aria-label={t(TIERS.find((x) => x.id === tier)!.name)}>
-        <h4>{t(TIERS.find((x) => x.id === tier)!.name)}</h4>
-        {list.length ? <ul>{list.map(card)}</ul> : <p>{t('Nothing here yet')}</p>}
-      </section>
-    );
+  useLang();
+  return {
+    edge: t('Internet and edge'),
+    region: cloud.play.region,
+    zone: cloud.play.zone,
+    publicNet: t('Public subnet'),
+    privateNet: t('Private subnet'),
+    managed: t('Run for you by {cloud}', { cloud: cloud.name }),
+    account: t('Across the whole account'),
+    users: t('Users'),
   };
+}
+
+function placeName(spot: Spot, n: Names) {
+  if (spot === 'edge') return n.edge;
+  if (spot === 'managed') return n.managed;
+  if (spot === 'account') return n.account;
+  const [kind, zone] = spot.split('-');
+  return `${n.zone} ${zone.toUpperCase()}, ${kind === 'public' ? n.publicNet : n.privateNet}`;
+}
+
+/** The design in 3D, drawn like the lessons. While a service is being placed, markers show where it may go. */
+function Board3D({
+  placed,
+  network,
+  placing,
+  label,
+  onSlot,
+  onNode,
+}: {
+  placed: Placed[];
+  network: boolean;
+  placing?: Service;
+  label: string;
+  onSlot?: (spot: Spot, slot: number) => void;
+  onNode?: (id: string) => void;
+}) {
+  const cloud = useCloud();
+  const names = useNames();
+  const { def, visible, flows, ids } = useMemo(
+    () => drawBoard(cloud, placed, network, names, placing),
+    [cloud, placed, network, names, placing],
+  );
+  const pick = (id: string) => {
+    if (id.startsWith('slot|')) {
+      const [spot, slot] = id.slice(5).split(':');
+      onSlot?.(spot as Spot, Number(slot));
+    } else if (ids[id]) onNode?.(id);
+  };
+  const pickLabel = (id: string) => {
+    if (id.startsWith('slot|') && placing)
+      return t('Place {name} here: {place}', { name: placing.name, place: placeName(id.slice(5).split(':')[0] as Spot, names) });
+    if (ids[id] && onNode)
+      return t('{name}, in {place}. Choose to move or remove it.', { name: ids[id], place: placeName(id.split(':')[0] as Spot, names) });
+    return undefined;
+  };
+  const box = useRef<HTMLDivElement>(null);
+  // On a phone the board is wider than the screen: start in the middle of it.
+  useEffect(() => {
+    const el = box.current;
+    if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  }, []);
   return (
-    <figure className={`diagram ${notes ? 'with-notes' : ''}`} aria-label={label}>
-      <div className="flow-row">
-        <div className="users">
-          <Icon name="users" size={26} />
-          <span>{t('Users')}</span>
-        </div>
-        {box('front')}
-        {box('app')}
-        {box('data')}
-      </div>
-      <div className="around">
-        {of('flow').length > 0 && box('flow')}
-        {box('guard')}
-        {box('run')}
-      </div>
-    </figure>
+    <div className={`board-stage ${placing ? 'placing' : ''}`} ref={box}>
+      <Stage
+        def={def}
+        state={{ visible, flows }}
+        label={label}
+        onPick={onSlot || onNode ? pick : undefined}
+        pickLabel={pickLabel}
+        pickRole="button"
+        maxScale={1}
+        follow={false}
+      />
+    </div>
   );
 }
 
 /** A design that is being worked on, kept in this browser so that a reload does not lose it. */
 const DRAFTS = 'cloud-in-motion-design-drafts';
 interface Draft {
-  picked: string[];
+  placed: Placed[];
+  network: boolean;
   answers: Record<string, number>;
 }
 function readDraft(key: string): Draft {
   try {
     const all = JSON.parse(localStorage.getItem(DRAFTS) ?? '{}');
     const d = all[key];
-    if (d && Array.isArray(d.picked) && d.answers && typeof d.answers === 'object') return d;
+    if (d && Array.isArray(d.placed) && d.answers && typeof d.answers === 'object')
+      return { placed: d.placed, network: !!d.network, answers: d.answers };
   } catch {
     /* A broken or missing draft starts empty. */
   }
-  return { picked: [], answers: {} };
+  return { placed: [], network: false, answers: {} };
 }
 function writeDraft(key: string, d: Draft) {
   try {
@@ -138,14 +145,26 @@ function writeDraft(key: string, d: Draft) {
   }
 }
 
-function Palette({ picked, toggle }: { picked: Set<string>; toggle: (name: string) => void }) {
+function Palette({
+  count,
+  network,
+  placing,
+  choose,
+}: {
+  count: (name: string) => number;
+  network: boolean;
+  placing?: string;
+  choose: (s: Service) => void;
+}) {
   const cloud = useCloud();
   const [find, setFind] = useState('');
   const shown = cloud.services.filter((s) => s.name.toLowerCase().includes(find.trim().toLowerCase()));
   return (
     <section className="palette" aria-labelledby="palette-title">
       <h3 id="palette-title">{t('{cloud} services', { cloud: cloud.name })}</h3>
-      <p className="hint">{t('Pick every service your design needs. Pick one again to take it out.')}</p>
+      <p className="hint">
+        {t('Choose a service, then choose where it goes on the board. Servers and databases go in a zone, so add the network first.')}
+      </p>
       <label className="find">
         <Icon name="search" size={18} />
         <span className="sr">{t('Find a service')}</span>
@@ -159,15 +178,25 @@ function Palette({ picked, toggle }: { picked: Set<string>; toggle: (name: strin
             <div key={a.id} className="palette-group">
               <h4>{t(a.name)}</h4>
               <ul>
-                {list.map((s) => (
-                  <li key={s.name}>
-                    <button type="button" aria-pressed={picked.has(s.name)} onClick={() => toggle(s.name)} title={s.what}>
-                      <ServiceBadge icon={s.icon} cat={s.cat} size={26} />
-                      <span>{s.name}</span>
-                      {picked.has(s.name) && <Icon name="check" size={16} />}
-                    </button>
-                  </li>
-                ))}
+                {list.map((s) => {
+                  const n = NETWORKS.has(s.name) ? Number(network) : count(s.name);
+                  return (
+                    <li key={s.name}>
+                      <button
+                        type="button"
+                        aria-pressed={placing === s.name || n > 0}
+                        className={placing === s.name ? 'placing' : ''}
+                        onClick={() => choose(s)}
+                        title={s.what}
+                      >
+                        <ServiceBadge icon={s.icon} cat={s.cat} size={26} />
+                        <span>{s.name}</span>
+                        {n > 1 && <b className="count">{n}</b>}
+                        {n === 1 && <Icon name="check" size={16} />}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           );
@@ -184,9 +213,22 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
   const key = `${cloud.id}/${s.id}`;
   const [draft, setDraft] = useState<Draft>(() => readDraft(key));
   const [checked, setChecked] = useState(false);
-  const [model, setModel] = useState(false);
-  const picked = useMemo(() => new Set(draft.picked), [draft]);
-  const result = useMemo(() => mark(s, picked, draft.answers), [s, picked, draft]);
+  const [placing, setPlacing] = useState<Service>();
+  const [chosen, setChosen] = useState<string>();
+  const [say, setSay] = useState('');
+  const names = useNames();
+  const serviceOf = (name: string) => cloud.services.find((x) => x.name === name);
+  // What counts: every service on the board that can be seen, and the network if it is there.
+  const shown = useMemo(() => draft.placed.filter((p) => draft.network || !inZone(p.spot)), [draft]);
+  const picked = useMemo(
+    () => new Set([...shown.map((p) => p.name), ...(draft.network ? [cloud.services.find((x) => NETWORKS.has(x.name))!.name] : [])]),
+    [shown, draft.network, cloud],
+  );
+  const answers = useMemo(() => ({ ...draft.answers, ...boardAnswers(s, cloud, shown) }), [draft.answers, s, cloud, shown]);
+  const result = useMemo(() => mark(s, picked, answers), [s, picked, answers]);
+  const model = useMemo(() => autoPlace(s, cloud, Object.keys(s.answer)), [s, cloud]);
+  const modelNetwork = Object.keys(s.answer).some((n) => NETWORKS.has(n));
+  const [showModel, setShowModel] = useState(false);
   const best = useProgress().designs[key];
   const next = all[all.indexOf(s) + 1];
 
@@ -195,15 +237,55 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
     writeDraft(key, d);
     setChecked(false);
   };
-  const toggle = (name: string) =>
-    change({ ...draft, picked: picked.has(name) ? draft.picked.filter((x) => x !== name) : [...draft.picked, name] });
+  const put = (name: string, spot: Spot, slot: number) => {
+    const moving = chosen ? draft.placed.filter((p) => `${p.spot}:${p.slot}` !== chosen) : draft.placed;
+    change({ ...draft, placed: [...moving, { name, spot, slot }] });
+    setSay(t('{name} placed in {place}.', { name, place: placeName(spot, names) }));
+    setPlacing(undefined);
+    setChosen(undefined);
+  };
+  const choose = (sv: Service) => {
+    setChosen(undefined);
+    if (NETWORKS.has(sv.name)) {
+      change({ ...draft, network: !draft.network });
+      setSay(
+        t(
+          draft.network
+            ? '{name} taken out. What was inside it is hidden.'
+            : '{name} added: its zones now have a public and a private subnet.',
+          { name: sv.name },
+        ),
+      );
+      return;
+    }
+    if (placing?.name === sv.name) return setPlacing(undefined);
+    const spots = spotsFor(sv);
+    // A service with one sensible place goes straight there. One that runs in a zone needs a choice.
+    if (!spots.some(inZone)) {
+      const free = freeSlot(draft.placed, spots, draft.network);
+      if (free) return put(sv.name, free.spot, free.slot);
+      return setSay(t('There is no more room there. Take something out first.'));
+    }
+    if (!draft.network && spots.every(inZone)) {
+      const net = cloud.services.find((x) => NETWORKS.has(x.name))!.name;
+      return setSay(t('{name} runs inside a network. Add {net} first.', { name: sv.name, net }));
+    }
+    setPlacing(sv);
+    setSay(t('Choose where {name} goes: the markers on the board show the places it can run.', { name: sv.name }));
+  };
+  const remove = (id: string) => {
+    change({ ...draft, placed: draft.placed.filter((p) => `${p.spot}:${p.slot}` !== id) });
+    setChosen(undefined);
+  };
+  const chosenPlaced = chosen ? draft.placed.find((p) => `${p.spot}:${p.slot}` === chosen) : undefined;
   const check = () => {
     setChecked(true);
+    setPlacing(undefined);
     markDesign(key, result.score);
     requestAnimationFrame(() => document.getElementById('design-result')?.focus());
   };
-  const serviceOf = (name: string) => cloud.services.find((x) => x.name === name);
-  const answered = s.decisions.every((d) => draft.answers[d.id] !== undefined);
+  const asked = s.decisions.filter((d) => !d.board);
+  const answered = asked.every((d) => draft.answers[d.id] !== undefined);
 
   return (
     <main className="page scenario">
@@ -242,16 +324,81 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
       </div>
 
       <h2 className="step-title">
-        <span>1</span> {t('Pick the services')}
+        <span>1</span> {t('Build it on the board')}
       </h2>
       <div className="builder">
-        <Palette picked={picked} toggle={toggle} />
+        <Palette
+          count={(name) => draft.placed.filter((p) => p.name === name && (draft.network || !inZone(p.spot))).length}
+          network={draft.network}
+          placing={placing?.name}
+          choose={choose}
+        />
         <div className="canvas">
           <div className="canvas-head">
             <h3>{t('Your design')}</h3>
             <span>{t('{n} services', { n: picked.size })}</span>
           </div>
-          <Diagram names={draft.picked} label={t('Your design')} />
+          <Board3D
+            placed={draft.placed}
+            network={draft.network}
+            placing={placing}
+            label={t('Your design')}
+            onSlot={(spot, slot) => placing && put(placing.name, spot, slot)}
+            onNode={(id) => {
+              setPlacing(undefined);
+              setChosen(chosen === id ? undefined : id);
+            }}
+          />
+          <p className="board-say" role="status">
+            {say}
+          </p>
+          {placing && (
+            <div className="board-bar">
+              <ServiceBadge icon={placing.icon} cat={placing.cat} size={30} />
+              <span>{t('Placing {name}: choose a marker on the board.', { name: placing.name })}</span>
+              <button type="button" className="btn" onClick={() => setPlacing(undefined)}>
+                {t('Cancel')}
+              </button>
+            </div>
+          )}
+          {chosenPlaced && !placing && (
+            <div className="board-bar">
+              <ServiceBadge icon={serviceOf(chosenPlaced.name)!.icon} cat={serviceOf(chosenPlaced.name)!.cat} size={30} />
+              <span>
+                <strong>{chosenPlaced.name}</strong> {placeName(chosenPlaced.spot, names)}
+              </span>
+              {spotsFor(serviceOf(chosenPlaced.name)!).length > 1 && (
+                <button type="button" className="btn" onClick={() => setPlacing(serviceOf(chosenPlaced.name))}>
+                  {t('Move')}
+                </button>
+              )}
+              <button type="button" className="btn bad-line" onClick={() => remove(chosen!)}>
+                {t('Take it out')}
+              </button>
+            </div>
+          )}
+          {shown.length > 0 && (
+            <details className="placed-list">
+              <summary>{t('Everything on the board, as a list')}</summary>
+              <ul>
+                {shown.map((p) => (
+                  <li key={`${p.spot}:${p.slot}`}>
+                    <span>
+                      <strong>{p.name}</strong> {placeName(p.spot, names)}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn small"
+                      onClick={() => remove(`${p.spot}:${p.slot}`)}
+                      aria-label={t('Take out {name} from {place}', { name: p.name, place: placeName(p.spot, names) })}
+                    >
+                      <Icon name="cross" size={16} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       </div>
 
@@ -260,18 +407,34 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
       </h2>
       <div className="decisions">
         {s.decisions.map((d) => {
-          const chosen = draft.answers[d.id];
+          const pickedOption = answers[d.id];
+          if (d.board) {
+            const o = checked ? d.options[pickedOption] : undefined;
+            return (
+              <div key={d.id} className={`board-decision ${o ? (o.right ? 'right' : 'wrong') : ''}`}>
+                <h3>{w(d.ask)}</h3>
+                <p className="hint">
+                  <Icon name="cube" size={16} /> {t('Your board answers this one: it depends on where you placed things.')}
+                </p>
+                {o && (
+                  <p>
+                    <strong>{t(o.right ? 'Right.' : 'Not this one.')}</strong> {w(o.text)}. {w(o.why)}
+                  </p>
+                )}
+              </div>
+            );
+          }
           return (
             <fieldset key={d.id}>
               <legend>{w(d.ask)}</legend>
               {d.options.map((o, i) => {
-                const state = checked && chosen === i ? (o.right ? 'right' : 'wrong') : '';
+                const state = checked && pickedOption === i ? (o.right ? 'right' : 'wrong') : '';
                 return (
                   <label key={i} className={`option ${state}`}>
                     <input
                       type="radio"
                       name={`${s.id}-${d.id}`}
-                      checked={chosen === i}
+                      checked={draft.answers[d.id] === i}
                       onChange={() => change({ ...draft, answers: { ...draft.answers, [d.id]: i } })}
                     />
                     <span>
@@ -297,7 +460,7 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
         <button
           type="button"
           className="btn"
-          onClick={() => change({ picked: [], answers: {} })}
+          onClick={() => change({ placed: [], network: false, answers: {} })}
           disabled={!picked.size && !Object.keys(draft.answers).length}
         >
           <Icon name="retry" size={18} /> {t('Start again')}
@@ -352,8 +515,8 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
             </div>
           )}
           <div className="row">
-            <button type="button" className="btn" aria-expanded={model} onClick={() => setModel(!model)}>
-              <Icon name={model ? 'eye' : 'sitemap'} size={18} /> {t(model ? 'Hide the model design' : 'Show the model design')}
+            <button type="button" className="btn" aria-expanded={showModel} onClick={() => setShowModel(!showModel)}>
+              <Icon name={showModel ? 'eye' : 'sitemap'} size={18} /> {t(showModel ? 'Hide the model design' : 'Show the model design')}
             </button>
             {next && (
               <Link className="btn primary" to={`/${cloud.id}/scenarios/${next.id}`}>
@@ -364,15 +527,26 @@ function Board({ scenario: s, all }: { scenario: Scenario; all: Scenario[] }) {
         </section>
       )}
 
-      {checked && model && (
+      {checked && showModel && (
         <section className="model" aria-labelledby="model-title">
           <h2 id="model-title">{t('The model design')}</h2>
           <p className="hint">{t('One good answer. Real teams argue about details, but each service here is there for a reason.')}</p>
-          <Diagram
-            names={Object.keys(s.answer)}
-            notes={Object.fromEntries(Object.entries(s.answer).map(([k, v]) => [k, w(v)]))}
-            label={t('The model design')}
-          />
+          <div className="canvas">
+            <Board3D placed={model} network={modelNetwork} label={t('The model design')} />
+          </div>
+          <ul className="model-why">
+            {Object.entries(s.answer).map(([name, why]) => {
+              const sv = serviceOf(name);
+              return (
+                <li key={name}>
+                  {sv && <ServiceBadge icon={sv.icon} cat={sv.cat} size={34} />}
+                  <span>
+                    <strong>{name}</strong> {w(why)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
       <Footer />

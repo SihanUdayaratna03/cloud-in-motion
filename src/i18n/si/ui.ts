@@ -640,4 +640,31 @@ export const ui: Record<string, string> = {
   'Best {n}%': 'හොඳම {n}%',
   'There is no such scenario': 'එහෙම scenario එකක් නැහැ',
   'Design scenarios approved: {n}': 'Approve වුණු design scenarios: {n}',
+  // Design board
+  'Internet and edge': 'Internet සහ edge',
+  'Public subnet': 'Public subnet',
+  'Private subnet': 'Private subnet',
+  'Run for you by {cloud}': '{cloud} ඔයා වෙනුවෙන් run කරන ඒවා',
+  'Across the whole account': 'මුළු account එකටම',
+  'Place {name} here: {place}': '{name} මෙතන තියන්න: {place}',
+  '{name}, in {place}. Choose to move or remove it.': '{name}, {place}. ඒක මාරු කරන්න හරි අයින් කරන්න හරි තෝරන්න.',
+  'Choose a service, then choose where it goes on the board. Servers and databases go in a zone, so add the network first.':
+    'Service එකක් තෝරලා, ඒක board එකේ කොහෙද යන්නේ කියලා තෝරන්න. Servers සහ databases යන්නේ zone එකකට, ඒ නිසා මුලින්ම network එක දාන්න.',
+  '{name} placed in {place}.': '{name} {place} එකේ තිබ්බා.',
+  '{name} taken out. What was inside it is hidden.': '{name} අයින් කළා. ඒක ඇතුළේ තිබ්බ ඒවා හැංගිලා.',
+  '{name} added: its zones now have a public and a private subnet.':
+    '{name} එකතු කළා: දැන් zones වල public subnet එකකුයි private subnet එකකුයි තියෙනවා.',
+  'There is no more room there. Take something out first.': 'එතන තව ඉඩ නැහැ. මුලින්ම මොකක් හරි අයින් කරන්න.',
+  '{name} runs inside a network. Add {net} first.': '{name} run වෙන්නේ network එකක් ඇතුළේ. මුලින්ම {net} දාන්න.',
+  'Choose where {name} goes: the markers on the board show the places it can run.':
+    '{name} යන්නේ කොහෙද කියලා තෝරන්න: board එකේ markers වලින් ඒක run වෙන්න පුළුවන් තැන් පෙන්නනවා.',
+  'Build it on the board': 'Board එකේ හදන්න',
+  'Placing {name}: choose a marker on the board.': '{name} තියනවා: board එකේ marker එකක් තෝරන්න.',
+  Cancel: 'Cancel කරන්න',
+  Move: 'මාරු කරන්න',
+  'Take it out': 'අයින් කරන්න',
+  'Everything on the board, as a list': 'Board එකේ තියෙන ඔක්කොම, list එකක් විදිහට',
+  'Take out {name} from {place}': '{place} එකෙන් {name} අයින් කරන්න',
+  'Your board answers this one: it depends on where you placed things.':
+    'මේකට උත්තරය ඔයාගේ board එකෙන් ලැබෙනවා: ඒක රඳා පවතින්නේ ඔයා දේවල් තිබ්බ තැන් මත.',
 };

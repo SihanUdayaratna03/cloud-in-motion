@@ -57,9 +57,9 @@ In the [playground](https://cloud-in-motion.vercel.app/azure/playground) you bui
 
 ## Design a real system
 
-Twelve [design scenarios](https://cloud-in-motion.vercel.app/aws/scenarios), six for each cloud, from a bakery’s website to payments that survive the loss of a whole region. Each one is a brief from a customer: what they need, what went wrong last year, and what the rules say. You pick the services, make the decisions that no list of services shows, such as how many zones to use or where the database goes, and check your design. It shows which needs are met, which services nobody asked for, and a model design with the reason for each part.
+Twelve [design scenarios](https://cloud-in-motion.vercel.app/aws/scenarios), six for each cloud, from a bakery’s website to payments that survive the loss of a whole region. Each one is a brief from a customer: what they need, what went wrong last year, and what the rules say. You build the design on a 3D board drawn like the lessons: load balancers go in a public subnet, servers and databases in the private subnets of one zone or both, and the rest at the edge, among the services the cloud runs for you, or across the account. Traffic starts to flow as soon as there is a path. Then you check it: which needs are met, whether the board spreads over two zones and keeps the database private, which services nobody asked for, and a model design, built on the same board, with the reason for each part.
 
-<a href="https://cloud-in-motion.vercel.app/aws/scenarios/sale-day"><img src="docs/images/scenarios.webp" width="100%" alt="A design for an online shop on sale day: AWS services picked on the left, and the architecture they make on the right"></a>
+<a href="https://cloud-in-motion.vercel.app/aws/scenarios/sale-day"><img src="docs/images/scenarios.webp" width="100%" alt="An online shop designed on the 3D board: a load balancer in a public subnet, servers and a database in both zones, CloudFront and S3, while a Fargate service waits to be placed"></a>
 
 ## Take the exam
 

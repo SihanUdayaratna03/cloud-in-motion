@@ -13,6 +13,8 @@ export interface Decision {
   id: string;
   ask: Both;
   options: Choice[];
+  /** Answered by where things are placed on the board, not by a question. */
+  board?: 'app-two-zones' | 'db-two-zones' | 'db-private';
 }
 
 /**
