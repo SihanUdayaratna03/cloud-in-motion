@@ -45,6 +45,13 @@
   <url><loc>https://cloud-in-motion.vercel.app/aws/learn/bedrock</loc></url>
   <url><loc>https://cloud-in-motion.vercel.app/aws/learn/disaster-recovery</loc></url>
   <url><loc>https://cloud-in-motion.vercel.app/aws/learn/well-architected</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/aws/scenarios</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/aws/scenarios/bakery-website</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/aws/scenarios/accounting-files</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/aws/scenarios/sale-day</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/aws/scenarios/wedding-photos</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/aws/scenarios/bank-loans</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/aws/scenarios/payments-region</loc></url>
   <url><loc>https://cloud-in-motion.vercel.app/azure</loc></url>
   <url><loc>https://cloud-in-motion.vercel.app/azure/notes</loc></url>
   <url><loc>https://cloud-in-motion.vercel.app/azure/playground</loc></url>
@@ -87,4 +94,11 @@
   <url><loc>https://cloud-in-motion.vercel.app/azure/learn/ai-foundry</loc></url>
   <url><loc>https://cloud-in-motion.vercel.app/azure/learn/disaster-recovery</loc></url>
   <url><loc>https://cloud-in-motion.vercel.app/azure/learn/well-architected</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/azure/scenarios</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/azure/scenarios/bakery-website</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/azure/scenarios/accounting-files</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/azure/scenarios/sale-day</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/azure/scenarios/wedding-photos</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/azure/scenarios/bank-loans</loc></url>
+  <url><loc>https://cloud-in-motion.vercel.app/azure/scenarios/payments-region</loc></url>
 </urlset>

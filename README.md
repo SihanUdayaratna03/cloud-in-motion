@@ -55,6 +55,12 @@ In the [playground](https://cloud-in-motion.vercel.app/azure/playground) you bui
   </tr>
 </table>
 
+## Design a real system
+
+Twelve [design scenarios](https://cloud-in-motion.vercel.app/aws/scenarios), six for each cloud, from a bakery’s website to payments that survive the loss of a whole region. Each one is a brief from a customer: what they need, what went wrong last year, and what the rules say. You pick the services, make the decisions that no list of services shows, such as how many zones to use or where the database goes, and check your design. It shows which needs are met, which services nobody asked for, and a model design with the reason for each part.
+
+<a href="https://cloud-in-motion.vercel.app/aws/scenarios/sale-day"><img src="docs/images/scenarios.webp" width="100%" alt="A design for an online shop on sale day: AWS services picked on the left, and the architecture they make on the right"></a>
+
 ## Take the exam
 
 Each level ends with an exam, separately for AWS and for Azure: 40 questions in 60 minutes, and 70% to pass. Most of them show something real, such as an error message, a policy, a route table or a bill, and ask what you would do.

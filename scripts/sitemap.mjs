@@ -14,6 +14,9 @@ for (const cloud of ['aws', 'azure']) {
     paths.push(`/${cloud}/exam/${level.split('/')[1]}`);
     for (const slug of Object.keys(inside)) paths.push(`/${cloud}/learn/${slug}`);
   }
+  paths.push(`/${cloud}/scenarios`);
+  const scenarios = readFileSync(`src/clouds/${cloud}/scenarios.ts`, 'utf8');
+  for (const [, id] of scenarios.matchAll(/^    id: '([a-z0-9-]+)',$/gm)) paths.push(`/${cloud}/scenarios/${id}`);
 }
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
